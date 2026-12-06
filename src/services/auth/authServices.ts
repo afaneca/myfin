@@ -37,6 +37,7 @@ export type UserSession = {
   currency: CurrencyCode;
   apiVersion: string;
   is_demo?: boolean;
+  annual_planning_enabled?: boolean;
 };
 
 export type AttemptLoginDto = {
@@ -107,8 +108,16 @@ const changeCurrency = (currency: string) => {
   });
 };
 
+const setAnnualPlanning = (enabled: boolean) => {
+  return axios.put<{ annual_planning_enabled: boolean }>(
+    '/users/annual-planning',
+    { enabled },
+  );
+};
+
 export default {
   attemptLogin,
+  setAnnualPlanning,
   register,
   validateSession,
   changePassword,

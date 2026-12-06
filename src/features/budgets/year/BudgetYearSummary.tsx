@@ -5,12 +5,14 @@ import {
   Search,
   Star,
   StarBorder,
+  Tune,
 } from '@mui/icons-material';
 import {
   Alert,
   alpha,
   Box,
   Button,
+  Divider,
   IconButton,
   InputAdornment,
   Paper,
@@ -27,8 +29,12 @@ import { useTranslation } from 'react-i18next';
 import PageHeader from '../../../components/PageHeader.tsx';
 import localStore from '../../../data/localStore.ts';
 import { useUserData } from '../../../providers/UserProvider.tsx';
-import { useGetBudgetYearSummary } from '../../../services/budget/budgetHooks.ts';
+import {
+  useGetAnnualPlanOverview,
+  useGetBudgetYearSummary,
+} from '../../../services/budget/budgetHooks.ts';
 import type {
+  AnnualPlanCategory,
   BudgetYearSummaryCategory,
   BudgetYearSummaryMonth,
 } from '../../../services/budget/budgetServices.ts';
@@ -39,6 +45,14 @@ import {
   getMonthsShortName,
 } from '../../../utils/dateUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
+import AnnualMarginsDialog from './AnnualMarginsDialog.tsx';
+import {
+  PlanCompact,
+  PlanHeadline,
+  PoolStatement,
+  paceColor,
+  paceRank,
+} from './AnnualPlanBlocks.tsx';
 
 /** Spending within this share of the plan (or 1 currency unit) counts as "on plan". */
 const ON_PLAN_TOLERANCE = 0.02;
@@ -436,6 +450,9 @@ type CategoryProps = {
   lastMonthToDate: number;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  plan?: AnnualPlanCategory;
+  yearFraction: number;
+  currentMonth: number;
 };
 
 const FavoriteCategoryCard = ({
@@ -443,6 +460,9 @@ const FavoriteCategoryCard = ({
   lastMonthToDate,
   isFavorite,
   onToggleFavorite,
+  plan,
+  yearFraction,
+  currentMonth: planCurrentMonth,
 }: CategoryProps) => {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -460,7 +480,9 @@ const FavoriteCategoryCard = ({
         border: '1px solid',
         borderColor: 'divider',
         borderLeft: '4px solid',
-        borderLeftColor: statusColor(theme, status),
+        borderLeftColor: plan
+          ? paceColor(theme, plan.pace)
+          : statusColor(theme, status),
         borderRadius: 1,
         minWidth: 0,
       }}
@@ -482,8 +504,20 @@ const FavoriteCategoryCard = ({
         <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />
       </Stack>
 
+      {plan && (
+        <>
+          <PlanHeadline plan={plan} yearFraction={yearFraction} />
+          <Box mt={1.5} mb={2}>
+            <PoolStatement plan={plan} currentMonth={planCurrentMonth} />
+          </Box>
+          <Divider sx={{ mb: 1.5 }} />
+          <Typography variant="caption" color="text.secondary">
+            {t('budgetYear.plan.sinceJanuary')}
+          </Typography>
+        </>
+      )}
       <Typography
-        variant="h6"
+        variant={plan ? 'subtitle1' : 'h6'}
         fontWeight={700}
         sx={{ color: statusColor(theme, status), lineHeight: 1.3 }}
       >
@@ -536,6 +570,7 @@ const CategoryRow = ({
   lastMonthToDate,
   isFavorite,
   onToggleFavorite,
+  plan,
 }: CategoryProps) => {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -602,8 +637,11 @@ const CategoryRow = ({
           direction={{ xs: 'row', md: 'column' }}
           justifyContent="space-between"
           alignItems={{ xs: 'baseline', md: 'flex-end' }}
+          flexWrap="wrap"
+          columnGap={1}
           sx={{ width: { md: 210 }, flexShrink: 0 }}
         >
+          {plan && <PlanCompact plan={plan} />}
           <Typography variant="body2">
             <strong>
               {formatNumberAsCurrency.invoke(category.actual_ytd)}
@@ -691,14 +729,66 @@ const BudgetYearSummary = () => {
   const { favoriteIds, toggleFavorite } = useFavoriteCategories();
   const summaryRequest = useGetBudgetYearSummary(year);
   const summary = summaryRequest.data;
+  const overviewRequest = useGetAnnualPlanOverview(year);
+  const overview = overviewRequest.data?.enabled
+    ? overviewRequest.data
+    : undefined;
+  const [isMarginsDialogOpen, setMarginsDialogOpen] = useState(false);
+
+  const planById = useMemo(
+    () =>
+      new Map(
+        (overview?.categories ?? []).map((plan) => [
+          plan.category_id.toString(),
+          plan,
+        ]),
+      ),
+    [overview],
+  );
 
   const { favorites, others } = useMemo(() => {
     const normalizedQuery = normalizeText(query.trim());
-    const visible = sortCategories(summary?.categories ?? []).filter(
-      (category) =>
-        !normalizedQuery ||
-        normalizeText(category.name).includes(normalizedQuery),
+    const summaryCategories = summary?.categories ?? [];
+    const listedIds = new Set(
+      summaryCategories.map((category) => category.category_id.toString()),
     );
+    // Categories with a yearly margin but nothing planned or spent yet still get a row.
+    const planOnlyCategories: BudgetYearSummaryCategory[] = [
+      ...planById.values(),
+    ]
+      .filter((plan) => !listedIds.has(plan.category_id.toString()))
+      .map((plan) => ({
+        category_id: plan.category_id,
+        name: plan.name,
+        type: plan.type,
+        color_gradient: plan.color_gradient,
+        icon_key: plan.icon_key,
+        exclude_from_budgets: plan.exclude_from_budgets,
+        months: plan.months.map((month) => ({
+          month: month.month,
+          has_budget: month.has_budget,
+          planned: month.has_budget ? month.planned : 0,
+          actual: month.actual,
+        })),
+        planned_ytd: 0,
+        actual_ytd: 0,
+        unbudgeted_actual_ytd: 0,
+        planned_year: 0,
+      }));
+    const visible = sortCategories([
+      ...summaryCategories,
+      ...planOnlyCategories,
+    ])
+      .filter(
+        (category) =>
+          !normalizedQuery ||
+          normalizeText(category.name).includes(normalizedQuery),
+      )
+      .sort(
+        (left, right) =>
+          paceRank(planById.get(left.category_id.toString())?.pace) -
+          paceRank(planById.get(right.category_id.toString())?.pace),
+      );
     return {
       favorites: visible.filter((category) =>
         favoriteIds.includes(category.category_id.toString()),
@@ -707,7 +797,7 @@ const BudgetYearSummary = () => {
         (category) => !favoriteIds.includes(category.category_id.toString()),
       ),
     };
-  }, [summary, query, favoriteIds]);
+  }, [summary, query, favoriteIds, planById]);
 
   const totals = summary?.totals;
   const lastMonthToDate = summary?.last_month_to_date ?? 0;
@@ -720,7 +810,8 @@ const BudgetYearSummary = () => {
   const plannedRestOfYear = totals
     ? roundCents(totals.planned_year - totals.planned_ytd)
     : 0;
-  const hasCategories = (summary?.categories.length ?? 0) > 0;
+  const hasCategories =
+    (summary?.categories.length ?? 0) > 0 || planById.size > 0;
   const hasMatches = favorites.length + others.length > 0;
 
   const categoryProps = (category: BudgetYearSummaryCategory) => {
@@ -729,6 +820,9 @@ const BudgetYearSummary = () => {
       lastMonthToDate,
       isFavorite: favoriteIds.includes(category.category_id.toString()),
       onToggleFavorite: () => toggleFavorite(category.category_id),
+      plan: planById.get(category.category_id.toString()),
+      yearFraction: overview?.year_fraction ?? 0,
+      currentMonth: overview?.current_month ?? 0,
     };
     return props;
   };
@@ -748,6 +842,17 @@ const BudgetYearSummary = () => {
           subtitle={t('budgetYear.strapLine')}
         />
         <Stack direction="row" alignItems="center" gap={0.5}>
+          {overview && (
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<Tune />}
+              onClick={() => setMarginsDialogOpen(true)}
+              sx={{ mr: 1 }}
+            >
+              {t('budgetYear.margins.open')}
+            </Button>
+          )}
           <IconButton
             size="small"
             aria-label={t('budgetYear.previousYear')}
@@ -808,7 +913,38 @@ const BudgetYearSummary = () => {
               {t('budgetYear.nothingToDate')}
             </Alert>
           )}
+          {overview && overview.categories.length === 0 && (
+            <Alert
+              severity="info"
+              sx={{ mb: 2 }}
+              action={
+                <Button
+                  color="inherit"
+                  onClick={() => setMarginsDialogOpen(true)}
+                >
+                  {t('budgetYear.margins.open')}
+                </Button>
+              }
+            >
+              {t('budgetYear.plan.noPlannedCategories')}
+            </Alert>
+          )}
           <Stack direction="row" flexWrap="wrap" gap={1.5} mb={2}>
+            {overview && overview.categories.length > 0 && (
+              <Stat
+                label={t('budgetYear.plan.freeNowTotal')}
+                value={formatNumberAsCurrency.invoke(overview.totals.free_now)}
+                hint={t('budgetYear.plan.freeNowHint')}
+              />
+            )}
+            {overview && overview.totals.categories_to_watch > 0 && (
+              <Stat
+                label={t('budgetYear.plan.toWatch')}
+                value={String(overview.totals.categories_to_watch)}
+                color={theme.palette.warning.main}
+                hint={t('budgetYear.plan.toWatchHint')}
+              />
+            )}
             <Stat
               label={t('budgetYear.plannedToDate')}
               value={formatNumberAsCurrency.invoke(totals.planned_ytd)}
@@ -922,6 +1058,13 @@ const BudgetYearSummary = () => {
             </Box>
           )}
         </>
+      )}
+      {overview && (
+        <AnnualMarginsDialog
+          year={year}
+          open={isMarginsDialogOpen}
+          onClose={() => setMarginsDialogOpen(false)}
+        />
       )}
     </Paper>
   );

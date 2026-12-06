@@ -162,6 +162,10 @@
     "changeLanguageStrapLine": "Choose the language to be used on this platform",
     "changeCurrency": "Change Currency",
     "changeCurrencyStrapline": "Choose the currency to be used on this platform",
+    "annualPlanning": "Annual planning",
+    "annualPlanningStrapline": "Yearly margins for categories with irregular spending",
+    "annualPlanningDescription": "Gives the categories you choose a yearly margin on top of their monthly plans. Money left unspent in finished months stays available and overspending eats into it. The Year to date page then shows how much is free to spend now and whether spending is ahead of the year's pace. Turning this off hides all of it; the margins you set are kept.",
+    "annualPlanningSwitch": "Use annual planning",
     "changeTheme": "Change Theme",
     "darkTheme": "Classic Dark",
     "lightTheme": "Light",
@@ -578,7 +582,41 @@
     "legendWayOver": "More than {{percentage}}% over",
     "legendNoBudget": "Month without a budget",
     "noData": "No planned or spent expenses in {{year}}.",
-    "loadFailed": "The year summary could not be loaded."
+    "loadFailed": "The year summary could not be loaded.",
+    "margins": {
+      "open": "Yearly margins",
+      "title": "Yearly margins for {{year}}",
+      "description": "Pick the categories you want to follow over the whole year and give each one a margin: extra money for the year on top of the monthly plans. Leave the margin at 0 to only carry unspent money from month to month.",
+      "inherited": "These are the margins from {{fromYear}}. Saving makes them the margins for {{year}}.",
+      "conflict": "These margins were changed somewhere else. The latest version was loaded; check it and save again.",
+      "enableFor": "Follow {{category}} over the year",
+      "marginLabel": "Margin",
+      "marginFor": "Yearly margin for {{category}}",
+      "save": "Save"
+    },
+    "plan": {
+      "freeNow": "Free now",
+      "freeNowTotal": "Free now in planned categories",
+      "freeNowHint": "For every category with annual planning: its margin, plus what was left (or overspent) in finished months, plus what is left this month.",
+      "toWatch": "Ahead of pace",
+      "toWatchHint": "Categories spending faster than planned for this point of the year, or that already used up their money for the year.",
+      "sinceJanuary": "Planned vs spent since January",
+      "noPlannedCategories": "Annual planning is on, but no category has a yearly margin for this year yet.",
+      "paceSentence": "{{spent}}% of the {{envelope}} for the year spent, with {{year}}% of the year gone",
+      "envelopeBarTooltip": "Spent {{spent}} of {{envelope}}. The line marks {{expected}}, what was expected by now.",
+      "pace": {
+        "green": "On pace",
+        "amber": "Spending faster than planned",
+        "red": "Money for the year used up"
+      },
+      "statement": {
+        "margin": "Yearly margin",
+        "closedMonths": "Planned − spent, {{from}} to {{to}}",
+        "received": "Received from other categories",
+        "routedOut": "Sent to other categories",
+        "thisMonth": "Left in {{month}}"
+      }
+    }
   },
   "investments": {
     "investments": "Investments",

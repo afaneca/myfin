@@ -162,6 +162,10 @@
     "changeLanguageStrapLine": "Escolha a linguagem a ser utilizada na plataforma",
     "changeCurrency": "Alterar Moeda",
     "changeCurrencyStrapline": "Escolha a moeda a ser utilizada na plataforma",
+    "annualPlanning": "Planeamento anual",
+    "annualPlanningStrapline": "Margens anuais para categorias com gastos irregulares",
+    "annualPlanningDescription": "Dá às categorias que escolheres uma margem anual além dos planos mensais. O que fica por gastar nos meses terminados continua disponível e os excessos descontam-se. A página Acumulado do ano passa a mostrar quanto está livre para gastar agora e se o gasto vai à frente do ritmo do ano. Desligado, tudo isto fica escondido; as margens definidas são guardadas.",
+    "annualPlanningSwitch": "Usar planeamento anual",
     "changeTheme": "Alterar Tema",
     "darkTheme": "Escuro Clássico",
     "lightTheme": "Claro",
@@ -578,7 +582,41 @@
     "legendWayOver": "Mais de {{percentage}}% acima",
     "legendNoBudget": "Mês sem orçamento",
     "noData": "Sem despesas planeadas ou gastas em {{year}}.",
-    "loadFailed": "Não foi possível carregar o resumo do ano."
+    "loadFailed": "Não foi possível carregar o resumo do ano.",
+    "margins": {
+      "open": "Margens anuais",
+      "title": "Margens anuais de {{year}}",
+      "description": "Escolhe as categorias que queres acompanhar ao longo do ano e dá a cada uma uma margem: dinheiro extra para o ano, além dos planos mensais. Deixa a margem a 0 para apenas transportar o que sobra de mês para mês.",
+      "inherited": "Estas são as margens de {{fromYear}}. Ao guardar passam a ser as margens de {{year}}.",
+      "conflict": "As margens foram alteradas noutro lado. Foi carregada a versão mais recente; revê e guarda de novo.",
+      "enableFor": "Acompanhar {{category}} ao longo do ano",
+      "marginLabel": "Margem",
+      "marginFor": "Margem anual de {{category}}",
+      "save": "Guardar"
+    },
+    "plan": {
+      "freeNow": "Livre agora",
+      "freeNowTotal": "Livre agora nas categorias planeadas",
+      "freeNowHint": "Em cada categoria com planeamento anual: a margem, mais o que sobrou (ou se gastou a mais) nos meses terminados, mais o que resta deste mês.",
+      "toWatch": "À frente do ritmo",
+      "toWatchHint": "Categorias a gastar mais depressa do que o planeado para esta altura do ano, ou que já esgotaram o dinheiro do ano.",
+      "sinceJanuary": "Planeado vs gasto desde janeiro",
+      "noPlannedCategories": "O planeamento anual está ligado, mas nenhuma categoria tem ainda margem anual para este ano.",
+      "paceSentence": "Gasto {{spent}}% dos {{envelope}} do ano; o ano vai em {{year}}%",
+      "envelopeBarTooltip": "Gasto {{spent}} de {{envelope}}. A linha marca {{expected}}, o esperado até agora.",
+      "pace": {
+        "green": "Dentro do ritmo",
+        "amber": "A gastar mais depressa do que o planeado",
+        "red": "Dinheiro do ano esgotado"
+      },
+      "statement": {
+        "margin": "Margem anual",
+        "closedMonths": "Planeado − gasto, {{from}} a {{to}}",
+        "received": "Recebido de outras categorias",
+        "routedOut": "Enviado para outras categorias",
+        "thisMonth": "Resta em {{month}}"
+      }
+    }
   },
   "investments": {
     "investments": "Investimentos",

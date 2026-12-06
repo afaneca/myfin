@@ -168,6 +168,84 @@ export type BudgetYearSummaryResponse = {
   totals: BudgetYearSummaryTotals;
 };
 
+export type AnnualPlanPace = 'green' | 'amber' | 'red' | 'none';
+
+export type AnnualPlanMonth = {
+  month: number;
+  has_budget: boolean;
+  is_estimate: boolean;
+  is_closed: boolean;
+  planned: number;
+  actual: number;
+  routed_out: number;
+  received: number;
+};
+
+export type AnnualPlanCategory = Pick<
+  Category,
+  | 'category_id'
+  | 'name'
+  | 'type'
+  | 'color_gradient'
+  | 'icon_key'
+  | 'exclude_from_budgets'
+> & {
+  margin: number;
+  closed_pool: number;
+  this_month_remaining: number;
+  free_now: number;
+  envelope: number;
+  spent_ytd: number;
+  expected_to_date: number;
+  received: number;
+  routed_out: number;
+  routed_to_savings: number;
+  pace: AnnualPlanPace;
+  received_from: Array<{ category_id: bigint; amount: number }>;
+  routed_to: Array<{ category_id: bigint | null; amount: number }>;
+  months: AnnualPlanMonth[];
+};
+
+export type AnnualPlanOverviewResponse =
+  | { enabled: false; year: number }
+  | {
+      enabled: true;
+      year: number;
+      current_month: number;
+      closed_months: number;
+      year_fraction: number;
+      inherited: boolean;
+      categories: AnnualPlanCategory[];
+      totals: {
+        free_now: number;
+        categories_to_watch: number;
+        routed: number;
+        set_aside_to_savings: number;
+      };
+    };
+
+export type AnnualPlanRoute = {
+  source_category_id: bigint;
+  destination_category_id: bigint | null;
+  percent: number;
+};
+
+export type AnnualPlanConfig = {
+  year: number;
+  version: number;
+  inherited: boolean;
+  inherited_from_year: number | null;
+  plans: Array<{ category_id: bigint; margin: number }>;
+  routes: AnnualPlanRoute[];
+};
+
+export type SaveAnnualPlanConfigRequest = {
+  year: number;
+  version: number;
+  plans: Array<{ category_id: bigint; margin: number }>;
+  routes: AnnualPlanRoute[];
+};
+
 export type UpdateBudgetMatrixCellRequest = BudgetBreakdowns & {
   budget_id: bigint;
   category_id: bigint;
@@ -291,6 +369,36 @@ const getBudgetYearSummary = (year: number, signal?: AbortSignal) => {
   );
 };
 
+const getAnnualPlanOverview = (year: number, signal?: AbortSignal) => {
+  return axios.get<AnnualPlanOverviewResponse>(`/budgets/annual/${year}`, {
+    signal,
+  });
+};
+
+const getAnnualPlanConfig = (year: number, signal?: AbortSignal) => {
+  return axios.get<AnnualPlanConfig>(`/budgets/annual/${year}/config`, {
+    signal,
+  });
+};
+
+const saveAnnualPlanConfig = (request: SaveAnnualPlanConfigRequest) => {
+  return axios.put<AnnualPlanConfig>(`/budgets/annual/${request.year}/config`, {
+    version: request.version,
+    plans: request.plans.map((plan) => ({
+      category_id: plan.category_id.toString(),
+      margin: plan.margin,
+    })),
+    routes: request.routes.map((route) => ({
+      source_category_id: route.source_category_id.toString(),
+      destination_category_id:
+        route.destination_category_id === null
+          ? null
+          : route.destination_category_id.toString(),
+      percent: route.percent,
+    })),
+  });
+};
+
 const updateBudgetMatrixCell = (request: UpdateBudgetMatrixCellRequest) => {
   return axios.put<string>(`/budgets/${request.budget_id}`, {
     category_id: request.category_id,
@@ -318,6 +426,9 @@ export default {
   getBudgetListSummary,
   getBudgetMatrix,
   getBudgetYearSummary,
+  getAnnualPlanOverview,
+  getAnnualPlanConfig,
+  saveAnnualPlanConfig,
   updateBudgetMatrixCell,
   updateBudgetDescription,
 };

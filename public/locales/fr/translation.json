@@ -161,6 +161,10 @@
     "changeLanguageStrapLine": "Choisissez la langue utilisée sur cette plateforme",
     "changeCurrency": "Changer de devise",
     "changeCurrencyStrapline": "Choisissez la devise utilisée sur cette plateforme",
+    "annualPlanning": "Planification annuelle",
+    "annualPlanningStrapline": "Marges annuelles pour les catégories aux dépenses irrégulières",
+    "annualPlanningDescription": "Donne aux catégories de votre choix une marge annuelle en plus de leurs budgets mensuels. Ce qui n'a pas été dépensé dans les mois terminés reste disponible et les dépassements s'en déduisent. La page Cumul annuel montre alors combien est disponible maintenant et si les dépenses vont plus vite que l'année. Désactivé, tout cela est masqué ; les marges définies sont conservées.",
+    "annualPlanningSwitch": "Utiliser la planification annuelle",
     "changeTheme": "Changer de thème",
     "darkTheme": "Thème sombre",
     "lightTheme": "Thème clair",
@@ -574,7 +578,41 @@
     "legendWayOver": "Plus de {{percentage}} % au-dessus",
     "legendNoBudget": "Mois sans budget",
     "noData": "Aucune dépense prévue ou effectuée en {{year}}.",
-    "loadFailed": "Le résumé de l'année n'a pas pu être chargé."
+    "loadFailed": "Le résumé de l'année n'a pas pu être chargé.",
+    "margins": {
+      "open": "Marges annuelles",
+      "title": "Marges annuelles {{year}}",
+      "description": "Choisissez les catégories à suivre sur toute l'année et donnez à chacune une marge : de l'argent en plus pour l'année, au-delà des budgets mensuels. Laissez la marge à 0 pour seulement reporter ce qui reste d'un mois à l'autre.",
+      "inherited": "Ce sont les marges de {{fromYear}}. En enregistrant, elles deviennent les marges de {{year}}.",
+      "conflict": "Ces marges ont été modifiées ailleurs. La dernière version a été chargée ; vérifiez-la et enregistrez à nouveau.",
+      "enableFor": "Suivre {{category}} sur l'année",
+      "marginLabel": "Marge",
+      "marginFor": "Marge annuelle de {{category}}",
+      "save": "Enregistrer"
+    },
+    "plan": {
+      "freeNow": "Disponible maintenant",
+      "freeNowTotal": "Disponible maintenant dans les catégories planifiées",
+      "freeNowHint": "Pour chaque catégorie planifiée : sa marge, plus ce qui est resté (ou a été dépassé) dans les mois terminés, plus ce qui reste ce mois-ci.",
+      "toWatch": "En avance sur le rythme",
+      "toWatchHint": "Catégories qui dépensent plus vite que prévu pour ce moment de l'année, ou qui ont déjà épuisé l'argent de l'année.",
+      "sinceJanuary": "Prévu et dépensé depuis janvier",
+      "noPlannedCategories": "La planification annuelle est activée, mais aucune catégorie n'a encore de marge annuelle pour cette année.",
+      "paceSentence": "{{spent}} % des {{envelope}} de l'année dépensés ; {{year}} % de l'année écoulée",
+      "envelopeBarTooltip": "{{spent}} dépensés sur {{envelope}}. La ligne indique {{expected}}, ce qui était attendu à ce jour.",
+      "pace": {
+        "green": "Dans le rythme",
+        "amber": "Dépense plus vite que prévu",
+        "red": "Argent de l'année épuisé"
+      },
+      "statement": {
+        "margin": "Marge annuelle",
+        "closedMonths": "Prévu − dépensé, de {{from}} à {{to}}",
+        "received": "Reçu d'autres catégories",
+        "routedOut": "Envoyé vers d'autres catégories",
+        "thisMonth": "Reste en {{month}}"
+      }
+    }
   },
   "investments": {
     "investments": "Investissements",
