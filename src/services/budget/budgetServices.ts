@@ -133,6 +133,41 @@ export type BudgetMatrixResponse = {
   budgets: BudgetMatrixItem[];
 };
 
+export type BudgetYearSummaryMonth = {
+  month: number;
+  has_budget: boolean;
+  planned: number;
+  actual: number;
+};
+
+export type BudgetYearSummaryTotals = {
+  planned_ytd: number;
+  actual_ytd: number;
+  unbudgeted_actual_ytd: number;
+  planned_year: number;
+};
+
+export type BudgetYearSummaryCategory = BudgetYearSummaryTotals &
+  Pick<
+    Category,
+    | 'category_id'
+    | 'name'
+    | 'type'
+    | 'color_gradient'
+    | 'icon_key'
+    | 'exclude_from_budgets'
+  > & {
+    months: BudgetYearSummaryMonth[];
+  };
+
+export type BudgetYearSummaryResponse = {
+  year: number;
+  last_month_to_date: number;
+  budget_months: number[];
+  categories: BudgetYearSummaryCategory[];
+  totals: BudgetYearSummaryTotals;
+};
+
 export type UpdateBudgetMatrixCellRequest = BudgetBreakdowns & {
   budget_id: bigint;
   category_id: bigint;
@@ -249,6 +284,13 @@ const getBudgetMatrix = (budgetIds: bigint[], signal?: AbortSignal) => {
   });
 };
 
+const getBudgetYearSummary = (year: number, signal?: AbortSignal) => {
+  return axios.get<BudgetYearSummaryResponse>(
+    `/budgets/annual/${year}/summary`,
+    { signal },
+  );
+};
+
 const updateBudgetMatrixCell = (request: UpdateBudgetMatrixCellRequest) => {
   return axios.put<string>(`/budgets/${request.budget_id}`, {
     category_id: request.category_id,
@@ -275,6 +317,7 @@ export default {
   createBudgetStep1,
   getBudgetListSummary,
   getBudgetMatrix,
+  getBudgetYearSummary,
   updateBudgetMatrixCell,
   updateBudgetDescription,
 };

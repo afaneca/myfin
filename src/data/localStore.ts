@@ -11,6 +11,7 @@ const sessionDataTag = 'sessionData';
 const userAccountsTag = 'accounts';
 const uiModeTag = 'uiMode';
 const lastTrxTag = 'lastTrxTag';
+const favoriteCategoriesTag = 'favoriteCategories';
 
 export type CachedTransaction = {
   account_from_id?: bigint;
@@ -94,6 +95,28 @@ const localStore = {
       `${storagePrefix}.${lastTrxTag}`,
       JSON.stringify(trx),
     );
+  },
+  getFavoriteCategoryIds: (userId: bigint | string): string[] => {
+    try {
+      const stored = JSON.parse(
+        window.localStorage.getItem(
+          `${storagePrefix}.${favoriteCategoriesTag}.${userId}`,
+        ) ?? '[]',
+      );
+      return Array.isArray(stored) ? stored.map(String) : [];
+    } catch {
+      return [];
+    }
+  },
+  setFavoriteCategoryIds: (userId: bigint | string, categoryIds: string[]) => {
+    try {
+      window.localStorage.setItem(
+        `${storagePrefix}.${favoriteCategoriesTag}.${userId}`,
+        JSON.stringify(categoryIds),
+      );
+    } catch {
+      // Favorites are a convenience; ignore storage being unavailable.
+    }
   },
 };
 

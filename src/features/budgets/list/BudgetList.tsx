@@ -1,6 +1,7 @@
 import {
   AddCircleOutline,
   ArrowOutward,
+  CalendarMonth,
   Delete,
   Lock,
   LockOpen,
@@ -33,6 +34,7 @@ import {
   ROUTE_BUDGET_DETAILS,
   ROUTE_BUDGET_MATRIX,
   ROUTE_BUDGET_NEW,
+  ROUTE_BUDGET_YEAR_SUMMARY,
 } from '../../../providers/RoutesProvider.tsx';
 import {
   AlertSeverity,
@@ -125,6 +127,9 @@ const BudgetList = () => {
   };
   const handleBudgetMatrixClick = () => {
     navigate(ROUTE_BUDGET_MATRIX);
+  };
+  const handleBudgetYearSummaryClick = () => {
+    navigate(ROUTE_BUDGET_YEAR_SUMMARY);
   };
 
   const handleRemoveBudgetClick = (budget: Budget) => {
@@ -388,6 +393,21 @@ const BudgetList = () => {
                   }}
                 >
                   <TableView fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title={t('budgets.yearToDateView')} placement="top">
+                <IconButton
+                  size="small"
+                  color="primary"
+                  aria-label={t('budgets.yearToDateView')}
+                  onClick={handleBudgetYearSummaryClick}
+                  sx={{
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: 1,
+                  }}
+                >
+                  <CalendarMonth fontSize="small" />
                 </IconButton>
               </Tooltip>
               <FormGroup sx={{ m: 0 }}>

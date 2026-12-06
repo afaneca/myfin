@@ -13,6 +13,8 @@ const QUERY_KEY_CLONE_BUDGET = 'QUERY_KEY_CLONE_BUDGET';
 const QUERY_KEY_CREATE_BUDGET_STEP0 = 'QUERY_KEY_CREATE_BUDGET_STEP0';
 const QUERY_KEY_GET_BUDGET_LIST_SUMMARY = 'QUERY_KEY_GET_BUDGET_LIST_SUMMARY';
 export const QUERY_KEY_GET_BUDGET_MATRIX = 'QUERY_KEY_GET_BUDGET_MATRIX';
+export const QUERY_KEY_GET_BUDGET_YEAR_SUMMARY =
+  'QUERY_KEY_GET_BUDGET_YEAR_SUMMARY';
 export function useGetBudgets(
   page: number,
   pageSize: number,
@@ -46,6 +48,9 @@ export function useRemoveBudget() {
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
     });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY],
+    });
 
     return request;
   }
@@ -72,6 +77,9 @@ export function useUpdateBudgetStatus() {
     });
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY],
     });
     return request;
   }
@@ -121,6 +129,9 @@ export function useUpdateBudget() {
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
     });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY],
+    });
 
     return request;
   }
@@ -158,6 +169,9 @@ export function useCreateBudgetStep1() {
 
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY],
     });
 
     return request.data;
@@ -221,6 +235,19 @@ export function useGetBudgetMatrix(budgetIds: bigint[]) {
   });
 }
 
+export function useGetBudgetYearSummary(year: number) {
+  async function getBudgetYearSummary({ signal }: { signal: AbortSignal }) {
+    const data = await BudgetServices.getBudgetYearSummary(year, signal);
+    return data.data;
+  }
+
+  return useQuery({
+    queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY, year],
+    queryFn: getBudgetYearSummary,
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useUpdateBudgetMatrixCell() {
   async function updateBudgetMatrixCell(request: UpdateBudgetMatrixCellRequest) {
     const response = await BudgetServices.updateBudgetMatrixCell(request);
@@ -229,6 +256,9 @@ export function useUpdateBudgetMatrixCell() {
     });
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY],
     });
     return response.data;
   }
@@ -246,6 +276,9 @@ export function useUpdateBudgetDescription() {
     });
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY],
     });
     return response.data;
   }
