@@ -265,7 +265,7 @@ const BudgetCategoryRow = memo(function BudgetCategoryRow({
   const format = useFormatNumberAsCurrency();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
-  // Expanded only to look at the year, without opening the items editor.
+  // Keeps the year section open in a closed budget without items, where the editor stays shut.
   const [yearOpen, setYearOpen] = useState(false);
   const expanded = breakdownOpen || yearOpen;
   const toggleExpanded = () => {
@@ -275,8 +275,8 @@ const BudgetCategoryRow = memo(function BudgetCategoryRow({
       return;
     }
     if (annual) setYearOpen(true);
-    // Without items, the editor only opens here when there is no year to show; the menu still opens it.
-    if (items.length || !annual) setBreakdownOpen(true);
+    // The items editor opens with the year section, as before; a closed budget without items has nothing to show there.
+    if (isOpen || items.length) setBreakdownOpen(true);
   };
   const [breakdownValid, setBreakdownValid] = useState(true);
   const items =
