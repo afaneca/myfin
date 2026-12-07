@@ -1,5 +1,6 @@
 import { queryClient } from '../../data/react-query.ts';
 import AuthServices from './authServices.ts';
+import { QUERY_KEY_GET_ANNUAL_PLAN } from '../budget/budgetHooks.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useUserData } from '../../providers/UserProvider.tsx';
 import i18next from 'i18next';
@@ -158,6 +159,20 @@ export function useInitSetup() {
 
   return useMutation({
     mutationFn: initSetup,
+  });
+}
+
+export function useSetAnnualPlanning() {
+  async function setAnnualPlanning(enabled: boolean) {
+    const resp = await AuthServices.setAnnualPlanning(enabled);
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_ANNUAL_PLAN],
+    });
+    return resp.data;
+  }
+
+  return useMutation({
+    mutationFn: setAnnualPlanning,
   });
 }
 

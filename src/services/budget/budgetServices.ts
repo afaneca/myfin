@@ -133,6 +133,174 @@ export type BudgetMatrixResponse = {
   budgets: BudgetMatrixItem[];
 };
 
+export type BudgetYearSummaryMonth = {
+  month: number;
+  has_budget: boolean;
+  planned: number;
+  actual: number;
+};
+
+export type BudgetYearSummaryTotals = {
+  planned_ytd: number;
+  actual_ytd: number;
+  unbudgeted_actual_ytd: number;
+  planned_year: number;
+};
+
+export type BudgetYearSummaryCategory = BudgetYearSummaryTotals &
+  Pick<
+    Category,
+    | 'category_id'
+    | 'name'
+    | 'type'
+    | 'color_gradient'
+    | 'icon_key'
+    | 'exclude_from_budgets'
+  > & {
+    months: BudgetYearSummaryMonth[];
+  };
+
+export type BudgetYearSummaryResponse = {
+  year: number;
+  last_month_to_date: number;
+  budget_months: number[];
+  categories: BudgetYearSummaryCategory[];
+  totals: BudgetYearSummaryTotals;
+};
+
+export type AnnualPlanPace = 'green' | 'amber' | 'red' | 'none';
+
+export type AnnualPlanMonth = {
+  month: number;
+  has_budget: boolean;
+  is_estimate: boolean;
+  is_closed: boolean;
+  planned: number;
+  actual: number;
+  routed_out: number;
+  received: number;
+  routed_to: Array<{ category_id: bigint; amount: number }>;
+  received_from: Array<{ category_id: bigint; amount: number }>;
+};
+
+export type AnnualPlanCategory = Pick<
+  Category,
+  | 'category_id'
+  | 'name'
+  | 'type'
+  | 'color_gradient'
+  | 'icon_key'
+  | 'exclude_from_budgets'
+> & {
+  margin: number;
+  closed_pool: number;
+  this_month_remaining: number;
+  free_now: number;
+  envelope: number;
+  spent_ytd: number;
+  expected_to_date: number;
+  received: number;
+  routed_out: number;
+  pace: AnnualPlanPace;
+  received_from: Array<{ category_id: bigint; amount: number }>;
+  routed_to: Array<{ category_id: bigint; amount: number }>;
+  /** Whether the part of a month's surplus that is not sent elsewhere stays in the category. */
+  keep_surplus: boolean;
+  account: AnnualPlanAccount;
+  months: AnnualPlanMonth[];
+};
+
+/** How a planned category's available amount came to be. */
+export type AnnualPlanAccount = {
+  margin: number;
+  kept_surplus: number;
+  overspent: number;
+  left_budget: number;
+  received: number;
+  routed_out: number;
+  /** Positive when money came in, negative when it went out; a null category is out of the budget. */
+  moves: Array<{
+    move_id: bigint;
+    category_id: bigint | null;
+    amount: number;
+    moved_timestamp: number;
+  }>;
+  this_month_remaining: number;
+  free_now: number;
+};
+
+/**
+ * Money that left the budget in a closed month: what categories without annual planning did not
+ * spend (minus what they overspent) and did not send to other categories.
+ */
+export type AnnualPlanLeftBudgetMonth = {
+  month: number;
+  amount: number;
+  categories: Array<{ category_id: bigint; amount: number }>;
+};
+
+export type AnnualPlanOverviewResponse =
+  | { enabled: false; year: number }
+  | {
+      enabled: true;
+      year: number;
+      current_month: number;
+      closed_months: number;
+      year_fraction: number;
+      inherited: boolean;
+      categories: AnnualPlanCategory[];
+      left_budget: {
+        total: number;
+        /** Part of the total moved out of the budget by hand. */
+        moved: number;
+        months: AnnualPlanLeftBudgetMonth[];
+      };
+      totals: {
+        free_now: number;
+        categories_to_watch: number;
+        routed: number;
+      };
+    };
+
+export type AnnualPlanRoute = {
+  source_category_id: bigint;
+  destination_category_id: bigint;
+  percent: number;
+};
+
+export type AnnualPlanPlan = {
+  category_id: bigint;
+  margin: number;
+  keep_surplus: boolean;
+};
+
+/** A one-off move of available money; a null destination takes it out of the budget. */
+export type AnnualPlanMove = {
+  move_id?: bigint;
+  source_category_id: bigint;
+  destination_category_id: bigint | null;
+  amount: number;
+  moved_timestamp?: number;
+};
+
+export type AnnualPlanConfig = {
+  year: number;
+  version: number;
+  inherited: boolean;
+  inherited_from_year: number | null;
+  plans: AnnualPlanPlan[];
+  routes: AnnualPlanRoute[];
+  moves: AnnualPlanMove[];
+};
+
+export type SaveAnnualPlanConfigRequest = {
+  year: number;
+  version: number;
+  plans: AnnualPlanPlan[];
+  routes: AnnualPlanRoute[];
+  moves: AnnualPlanMove[];
+};
+
 export type UpdateBudgetMatrixCellRequest = BudgetBreakdowns & {
   budget_id: bigint;
   category_id: bigint;
@@ -249,6 +417,52 @@ const getBudgetMatrix = (budgetIds: bigint[], signal?: AbortSignal) => {
   });
 };
 
+const getBudgetYearSummary = (year: number, signal?: AbortSignal) => {
+  return axios.get<BudgetYearSummaryResponse>(
+    `/budgets/annual/${year}/summary`,
+    { signal },
+  );
+};
+
+const getAnnualPlanOverview = (year: number, signal?: AbortSignal) => {
+  return axios.get<AnnualPlanOverviewResponse>(`/budgets/annual/${year}`, {
+    signal,
+  });
+};
+
+const getAnnualPlanConfig = (year: number, signal?: AbortSignal) => {
+  return axios.get<AnnualPlanConfig>(`/budgets/annual/${year}/config`, {
+    signal,
+  });
+};
+
+const saveAnnualPlanConfig = (request: SaveAnnualPlanConfigRequest) => {
+  return axios.put<AnnualPlanConfig>(`/budgets/annual/${request.year}/config`, {
+    version: request.version,
+    plans: request.plans.map((plan) => ({
+      category_id: plan.category_id.toString(),
+      margin: plan.margin,
+      keep_surplus: plan.keep_surplus,
+    })),
+    routes: request.routes.map((route) => ({
+      source_category_id: route.source_category_id.toString(),
+      destination_category_id: route.destination_category_id.toString(),
+      percent: route.percent,
+    })),
+    moves: request.moves.map((move) => ({
+      source_category_id: move.source_category_id.toString(),
+      destination_category_id:
+        move.destination_category_id === null
+          ? null
+          : move.destination_category_id.toString(),
+      amount: move.amount,
+      ...(move.moved_timestamp === undefined
+        ? {}
+        : { moved_timestamp: move.moved_timestamp }),
+    })),
+  });
+};
+
 const updateBudgetMatrixCell = (request: UpdateBudgetMatrixCellRequest) => {
   return axios.put<string>(`/budgets/${request.budget_id}`, {
     category_id: request.category_id,
@@ -265,7 +479,6 @@ const updateBudgetDescription = (request: UpdateBudgetDescriptionRequest) => {
   });
 };
 export default {
-
   getBudgets,
   removeBudget,
   getBudget,
@@ -275,6 +488,10 @@ export default {
   createBudgetStep1,
   getBudgetListSummary,
   getBudgetMatrix,
+  getBudgetYearSummary,
+  getAnnualPlanOverview,
+  getAnnualPlanConfig,
+  saveAnnualPlanConfig,
   updateBudgetMatrixCell,
   updateBudgetDescription,
 };
