@@ -1,4 +1,5 @@
 import {
+  CallSplit,
   ChevronLeft,
   ChevronRight,
   InfoOutlined,
@@ -18,6 +19,8 @@ import {
   Skeleton,
   Stack,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
   Tooltip,
   Typography,
   useTheme,
@@ -51,7 +54,9 @@ import {
   PlanSummary,
   paceColor,
   paceRank,
+  YearTable,
 } from './AnnualPlanBlocks.tsx';
+import SurplusRoutesDialog from './SurplusRoutesDialog.tsx';
 
 /** Spending within this share of the plan (or 1 currency unit) counts as "on plan". */
 const ON_PLAN_TOLERANCE = 0.02;
@@ -451,6 +456,7 @@ type CategoryProps = {
   onToggleFavorite: () => void;
   plan?: AnnualPlanCategory;
   currentMonth: number;
+  categoryNames: Map<string, string>;
 };
 
 const FavoriteCategoryCard = ({
@@ -460,6 +466,7 @@ const FavoriteCategoryCard = ({
   onToggleFavorite,
   plan,
   currentMonth: planCurrentMonth,
+  categoryNames,
 }: CategoryProps) => {
   const theme = useTheme();
   const status = getSpendStatus(category.planned_ytd, category.actual_ytd);
@@ -497,7 +504,11 @@ const FavoriteCategoryCard = ({
       </Stack>
 
       {plan ? (
-        <PlanDetails plan={plan} currentMonth={planCurrentMonth} />
+        <PlanDetails
+          plan={plan}
+          currentMonth={planCurrentMonth}
+          categoryNames={categoryNames}
+        />
       ) : (
         <FavoriteSpendDetails
           category={category}
@@ -770,6 +781,8 @@ const BudgetYearSummary = () => {
     ? overviewRequest.data
     : undefined;
   const [isMarginsDialogOpen, setMarginsDialogOpen] = useState(false);
+  const [isRoutesDialogOpen, setRoutesDialogOpen] = useState(false);
+  const [view, setView] = useState<'cards' | 'table'>('cards');
 
   const planById = useMemo(
     () =>
@@ -780,6 +793,16 @@ const BudgetYearSummary = () => {
         ]),
       ),
     [overview],
+  );
+
+  const categoryNames = useMemo(
+    () =>
+      new Map(
+        [...(summary?.categories ?? []), ...(overview?.categories ?? [])].map(
+          (category) => [category.category_id.toString(), category.name],
+        ),
+      ),
+    [summary, overview],
   );
 
   const { favorites, plannedOthers, others } = useMemo(() => {
@@ -856,6 +879,19 @@ const BudgetYearSummary = () => {
     (summary?.categories.length ?? 0) > 0 || planById.size > 0;
   const hasMatches =
     favorites.length + plannedOthers.length + others.length > 0;
+  const showTable = Boolean(overview) && view === 'table';
+  const tablePlans = [...favorites, ...plannedOthers]
+    .map((category) => planById.get(category.category_id.toString()))
+    .filter((plan) => plan !== undefined);
+  // In the table view, favorites without a yearly margin join the list below it.
+  const listedOthers = showTable
+    ? [
+        ...favorites.filter(
+          (category) => !planById.has(category.category_id.toString()),
+        ),
+        ...others,
+      ]
+    : others;
   const categoriesToWatch = (overview?.categories ?? []).filter(
     (plan) => plan.pace === 'amber' || plan.pace === 'red',
   );
@@ -867,6 +903,7 @@ const BudgetYearSummary = () => {
       isFavorite: favoriteIds.includes(category.category_id.toString()),
       onToggleFavorite: () => toggleFavorite(category.category_id),
       plan: planById.get(category.category_id.toString()),
+      categoryNames,
       currentMonth: overview?.current_month ?? 0,
     };
     return props;
@@ -886,17 +923,28 @@ const BudgetYearSummary = () => {
           title={t('budgetYear.title')}
           subtitle={t('budgetYear.strapLine')}
         />
-        <Stack direction="row" alignItems="center" gap={0.5}>
+        <Stack direction="row" alignItems="center" flexWrap="wrap" gap={0.5}>
           {overview && (
-            <Button
-              size="small"
-              variant="outlined"
-              startIcon={<Tune />}
-              onClick={() => setMarginsDialogOpen(true)}
-              sx={{ mr: 1 }}
-            >
-              {t('budgetYear.margins.open')}
-            </Button>
+            <>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<Tune />}
+                onClick={() => setMarginsDialogOpen(true)}
+              >
+                {t('budgetYear.margins.open')}
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<CallSplit />}
+                onClick={() => setRoutesDialogOpen(true)}
+                disabled={overview.categories.length < 1}
+                sx={{ mr: 1 }}
+              >
+                {t('budgetYear.routes.open')}
+              </Button>
+            </>
           )}
           <IconButton
             size="small"
@@ -1051,6 +1099,22 @@ const BudgetYearSummary = () => {
                 }}
               />
               {!overview && <Legend />}
+              {overview && overview.categories.length > 0 && (
+                <ToggleButtonGroup
+                  size="small"
+                  exclusive
+                  value={view}
+                  onChange={(_, value) => value && setView(value)}
+                  aria-label={t('budgetYear.plan.table.viewLabel')}
+                >
+                  <ToggleButton value="cards">
+                    {t('budgetYear.plan.table.cardsView')}
+                  </ToggleButton>
+                  <ToggleButton value="table">
+                    {t('budgetYear.plan.table.tableView')}
+                  </ToggleButton>
+                </ToggleButtonGroup>
+              )}
             </Stack>
           )}
 
@@ -1065,7 +1129,16 @@ const BudgetYearSummary = () => {
             </Typography>
           )}
 
-          {favorites.length > 0 && (
+          {showTable && tablePlans.length > 0 && (
+            <Box mb={3}>
+              <YearTable
+                plans={tablePlans}
+                currentMonth={overview?.current_month ?? 0}
+              />
+            </Box>
+          )}
+
+          {!showTable && favorites.length > 0 && (
             <Box
               sx={{
                 display: 'grid',
@@ -1085,13 +1158,16 @@ const BudgetYearSummary = () => {
               ))}
             </Box>
           )}
-          {hasCategories && favoriteIds.length === 0 && !query && (
-            <Typography variant="body2" color="text.secondary" mb={1}>
-              {t('budgetYear.favoritesHint')}
-            </Typography>
-          )}
+          {!showTable &&
+            hasCategories &&
+            favoriteIds.length === 0 &&
+            !query && (
+              <Typography variant="body2" color="text.secondary" mb={1}>
+                {t('budgetYear.favoritesHint')}
+              </Typography>
+            )}
 
-          {plannedOthers.length > 0 && (
+          {!showTable && plannedOthers.length > 0 && (
             <Box mb={2}>
               {favorites.length > 0 && (
                 <Typography variant="subtitle1" fontWeight={700}>
@@ -1107,7 +1183,7 @@ const BudgetYearSummary = () => {
             </Box>
           )}
 
-          {others.length > 0 && (
+          {listedOthers.length > 0 && (
             <Box>
               {overview && (
                 <Stack gap={0.5} mb={0.5}>
@@ -1120,7 +1196,7 @@ const BudgetYearSummary = () => {
                   <Legend />
                 </Stack>
               )}
-              {others.map((category) => (
+              {listedOthers.map((category) => (
                 <CategoryRow
                   key={category.category_id.toString()}
                   {...categoryProps(category)}
@@ -1135,6 +1211,13 @@ const BudgetYearSummary = () => {
           year={year}
           open={isMarginsDialogOpen}
           onClose={() => setMarginsDialogOpen(false)}
+        />
+      )}
+      {overview && (
+        <SurplusRoutesDialog
+          year={year}
+          open={isRoutesDialogOpen}
+          onClose={() => setRoutesDialogOpen(false)}
         />
       )}
     </Paper>

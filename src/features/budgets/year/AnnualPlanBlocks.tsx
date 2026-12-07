@@ -174,11 +174,34 @@ const useMonthCells = (plan: AnnualPlanCategory, currentMonth: number) => {
       key: month.month,
       label,
       value: formatWhole(result, true),
-      tooltip: t('budgetYear.plan.months.closedTooltip', {
-        month: fullName,
-        planned: formatNumberAsCurrency.invoke(month.planned),
-        spent: formatNumberAsCurrency.invoke(month.actual),
-      }),
+      tooltip: [
+        t('budgetYear.plan.months.closedTooltip', {
+          month: fullName,
+          planned: formatNumberAsCurrency.invoke(month.planned),
+          spent: formatNumberAsCurrency.invoke(month.actual),
+        }),
+        month.routed_out > 0
+          ? t('budgetYear.plan.months.routedOutTooltip', {
+              amount: formatNumberAsCurrency.invoke(month.routed_out),
+            })
+          : '',
+        month.received > 0
+          ? t('budgetYear.plan.months.receivedTooltip', {
+              amount: formatNumberAsCurrency.invoke(month.received),
+            })
+          : '',
+      ]
+        .filter(Boolean)
+        .join('. '),
+      caption:
+        month.routed_out > 0 || month.received > 0
+          ? [
+              month.routed_out > 0 ? `↗ ${formatWhole(month.routed_out)}` : '',
+              month.received > 0 ? `↙ ${formatWhole(month.received)}` : '',
+            ]
+              .filter(Boolean)
+              .join(' ')
+          : undefined,
       tone,
     };
   });
@@ -591,6 +614,58 @@ type PlanProps = {
   currentMonth: number;
 };
 
+/** Where this category's leftovers went, and what it received from others. */
+const MoneyFlow = ({
+  plan,
+  categoryNames,
+}: {
+  plan: AnnualPlanCategory;
+  categoryNames: Map<string, string>;
+}) => {
+  const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const name = (categoryId: bigint | null) =>
+    categoryId === null
+      ? t('budgetYear.routes.savings')
+      : (categoryNames.get(categoryId.toString()) ??
+        t('budgetYear.plan.flow.unknownCategory'));
+  const list = (items: Array<{ category_id: bigint | null; amount: number }>) =>
+    items
+      .filter((item) => item.amount > 0)
+      .map(
+        (item) =>
+          `${name(item.category_id)} ${formatNumberAsCurrency.invoke(item.amount)}`,
+      )
+      .join(' · ');
+  const received = list(plan.received_from);
+  const sent = list(plan.routed_to);
+  if (!received && !sent) return null;
+
+  return (
+    <Stack gap={0.5}>
+      {received && (
+        <Typography variant="body2">
+          <Box component="span" color="text.secondary">
+            {t('budgetYear.plan.flow.receivedFrom')}{' '}
+          </Box>
+          {received}
+        </Typography>
+      )}
+      {sent && (
+        <Typography variant="body2">
+          <Box component="span" color="text.secondary">
+            {t('budgetYear.plan.flow.sentTo')}{' '}
+          </Box>
+          {sent}
+        </Typography>
+      )}
+      <Typography variant="caption" color="text.secondary">
+        {t('budgetYear.plan.flow.monthsHint')}
+      </Typography>
+    </Stack>
+  );
+};
+
 const useRemainingText = () => {
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
@@ -621,7 +696,11 @@ const useRemainingText = () => {
 };
 
 /** Detailed block for a favorite category with a yearly margin. */
-export const PlanDetails = ({ plan, currentMonth }: PlanProps) => {
+export const PlanDetails = ({
+  plan,
+  currentMonth,
+  categoryNames,
+}: PlanProps & { categoryNames: Map<string, string> }) => {
   const theme = useTheme();
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
@@ -688,13 +767,7 @@ export const PlanDetails = ({ plan, currentMonth }: PlanProps) => {
 
       <MonthResults plan={plan} currentMonth={currentMonth} />
 
-      {plan.received > 0 && (
-        <Typography variant="body2" color="text.secondary">
-          {t('budgetYear.plan.receivedNote', {
-            amount: formatNumberAsCurrency.invoke(plan.received),
-          })}
-        </Typography>
-      )}
+      <MoneyFlow plan={plan} categoryNames={categoryNames} />
 
       <RemainingBreakdown
         plan={plan}
@@ -742,5 +815,208 @@ export const PlanSummary = ({ plan, currentMonth }: PlanProps) => {
         )}
       </Typography>
     </Stack>
+  );
+};
+
+const YearTableRow = ({
+  plan,
+  currentMonth,
+}: {
+  plan: AnnualPlanCategory;
+  currentMonth: number;
+}) => {
+  const theme = useTheme();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const cells = useMonthCells(plan, currentMonth);
+  const remaining = getRemainingForYear(plan, currentMonth);
+  const toneColor = (tone: MonthCell['tone']) => {
+    switch (tone) {
+      case 'good':
+        return theme.palette.success.main;
+      case 'bad':
+        return theme.palette.error.main;
+      case 'even':
+        return theme.palette.info.main;
+      case 'current':
+        return theme.palette.text.primary;
+      default:
+        return theme.palette.text.secondary;
+    }
+  };
+
+  return (
+    <Box component="tr">
+      <Box
+        component="th"
+        scope="row"
+        sx={{
+          textAlign: 'left',
+          py: 1,
+          pr: 2,
+          position: 'sticky',
+          left: 0,
+          backgroundColor: 'background.paper',
+          zIndex: 1,
+        }}
+      >
+        <Stack direction="row" alignItems="center" gap={1}>
+          <Box
+            sx={{
+              width: 8,
+              height: 8,
+              borderRadius: '50%',
+              flexShrink: 0,
+              backgroundColor: paceColor(theme, plan.pace),
+            }}
+          />
+          <Typography variant="body2" fontWeight={600} noWrap>
+            {plan.name}
+          </Typography>
+        </Stack>
+      </Box>
+      {cells.map((cell) => (
+        <Tooltip key={cell.key} title={cell.tooltip} placement="top">
+          <Box
+            component="td"
+            aria-label={cell.tooltip}
+            sx={{
+              px: 1,
+              py: 1,
+              textAlign: 'right',
+              whiteSpace: 'nowrap',
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 13,
+              color: toneColor(cell.tone),
+              fontWeight: cell.tone === 'future' ? 400 : 600,
+              outline:
+                cell.tone === 'current'
+                  ? `1px solid ${theme.palette.divider}`
+                  : undefined,
+            }}
+          >
+            {cell.value}
+            {cell.caption && cell.tone !== 'current' && (
+              <Box
+                component="span"
+                sx={{
+                  display: 'block',
+                  fontSize: 11,
+                  fontWeight: 400,
+                  color: 'text.secondary',
+                }}
+              >
+                {cell.caption}
+              </Box>
+            )}
+          </Box>
+        </Tooltip>
+      ))}
+      <Box
+        component="td"
+        sx={{
+          pl: 2,
+          py: 1,
+          textAlign: 'right',
+          whiteSpace: 'nowrap',
+          fontWeight: 700,
+          fontVariantNumeric: 'tabular-nums',
+          color: remaining < 0 ? 'error.main' : 'text.primary',
+        }}
+      >
+        {formatNumberAsCurrency.invoke(remaining)}
+      </Box>
+    </Box>
+  );
+};
+
+/** All categories with a yearly margin, month by month, in one table. */
+export const YearTable = ({
+  plans,
+  currentMonth,
+}: {
+  plans: AnnualPlanCategory[];
+  currentMonth: number;
+}) => {
+  const { t } = useTranslation();
+  return (
+    <Box>
+      <Typography variant="body2" color="text.secondary" mb={1}>
+        {t('budgetYear.plan.table.description')}
+      </Typography>
+      <Box sx={{ overflowX: 'auto' }}>
+        <Box
+          component="table"
+          sx={{ borderCollapse: 'collapse', minWidth: '100%' }}
+        >
+          <Box component="thead">
+            <Box component="tr">
+              <Box
+                component="th"
+                sx={{
+                  textAlign: 'left',
+                  pr: 2,
+                  position: 'sticky',
+                  left: 0,
+                  backgroundColor: 'background.paper',
+                  zIndex: 1,
+                }}
+              >
+                <Typography variant="caption" color="text.secondary">
+                  {t('budgetYear.plan.table.category')}
+                </Typography>
+              </Box>
+              {Array.from({ length: 12 }, (_, index) => index + 1).map(
+                (month) => (
+                  <Box
+                    component="th"
+                    key={month}
+                    sx={{ px: 1, textAlign: 'right' }}
+                  >
+                    <Typography
+                      variant="caption"
+                      color={
+                        month === currentMonth
+                          ? 'text.primary'
+                          : 'text.secondary'
+                      }
+                      fontWeight={month === currentMonth ? 700 : 400}
+                    >
+                      {getMonthsShortName(month)}
+                    </Typography>
+                  </Box>
+                ),
+              )}
+              <Box component="th" sx={{ pl: 2, textAlign: 'right' }}>
+                <Typography variant="caption" color="text.secondary">
+                  {t('budgetYear.plan.table.remaining')}
+                </Typography>
+              </Box>
+            </Box>
+          </Box>
+          <Box
+            component="tbody"
+            sx={{
+              '& tr': { borderTop: '1px solid', borderColor: 'divider' },
+            }}
+          >
+            {plans.map((plan) => (
+              <YearTableRow
+                key={plan.category_id.toString()}
+                plan={plan}
+                currentMonth={currentMonth}
+              />
+            ))}
+          </Box>
+        </Box>
+      </Box>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        display="block"
+        mt={1}
+      >
+        {t('budgetYear.plan.table.legend')}
+      </Typography>
+    </Box>
   );
 };

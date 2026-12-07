@@ -5,7 +5,10 @@ import {
   FormatListBulleted,
 } from '@mui/icons-material';
 import BudgetBreakdownEditor from '../BudgetBreakdownEditor.tsx';
-import type { BudgetBreakdownItem } from '../../../services/budget/budgetServices.ts';
+import type {
+  AnnualPlanPace,
+  BudgetBreakdownItem,
+} from '../../../services/budget/budgetServices.ts';
 import {
   Card,
   Button,
@@ -56,6 +59,22 @@ type Props = {
     total: number,
   ) => void;
   onBreakdownValidityChange: (key: string, valid: boolean) => void;
+  /** Left to spend until December, for categories with annual planning. */
+  annualRemaining?: number;
+  annualPace?: AnnualPlanPace;
+};
+
+const annualPaceColor = (pace: AnnualPlanPace | undefined) => {
+  switch (pace) {
+    case 'red':
+      return 'error.main';
+    case 'amber':
+      return 'warning.main';
+    case 'green':
+      return 'success.main';
+    default:
+      return 'text.disabled';
+  }
 };
 
 interface TooltipContentProps {
@@ -250,6 +269,8 @@ const BudgetCategoryRow = memo(function BudgetCategoryRow({
   onInputChange,
   onBreakdownChange,
   onBreakdownValidityChange,
+  annualRemaining,
+  annualPace,
 }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -412,6 +433,44 @@ const BudgetCategoryRow = memo(function BudgetCategoryRow({
                 ? t('budgetBreakdown.items', { count: items.length })
                 : t('budgetBreakdown.singleAmount')}
             </Typography>
+            {annualRemaining !== undefined && (
+              <Tooltip
+                title={
+                  annualPace && annualPace !== 'none'
+                    ? t(`budgetYear.plan.pace.${annualPace}`)
+                    : ''
+                }
+              >
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  gap={0.5}
+                  sx={{ mt: 0.25 }}
+                >
+                  <Box
+                    sx={{
+                      width: 7,
+                      height: 7,
+                      borderRadius: '50%',
+                      flexShrink: 0,
+                      bgcolor: annualPaceColor(annualPace),
+                    }}
+                  />
+                  <Typography
+                    sx={{
+                      fontSize: 12,
+                      color:
+                        annualRemaining < 0 ? 'error.main' : 'text.secondary',
+                    }}
+                  >
+                    {t('budgetYear.plan.monthlyScreenLine', {
+                      year,
+                      amount: format.invoke(annualRemaining),
+                    })}
+                  </Typography>
+                </Stack>
+              </Tooltip>
+            )}
           </Box>
           <IconButton
             size="small"

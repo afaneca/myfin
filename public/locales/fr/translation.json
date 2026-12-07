@@ -611,7 +611,6 @@
       "aheadOfPlan": "Soit {{amount}} au-dessus du plan.",
       "behindPlan": "Soit {{amount}} en dessous du plan.",
       "noSlackHint": "Il n'y a plus de marge : pour finir l'année dans le plan, les prochains mois doivent rester sous le budget.",
-      "receivedNote": "Comprend {{amount}} venus d'autres catégories.",
       "pace": {
         "green": "Dans le plan",
         "amber": "Dépenses rapides",
@@ -625,7 +624,9 @@
         "currentTooltip": "{{month}} (mois en cours) : budget {{planned}}, dépensé jusqu'ici {{spent}}",
         "futureTooltip": "{{month}} : budget {{planned}}",
         "estimateTooltip": "{{month}} : pas encore de budget, compté comme {{planned}} (le dernier budget)",
-        "noBudgetTooltip": "{{month}} : pas de budget, non compté pour l'année"
+        "noBudgetTooltip": "{{month}} : pas de budget, non compté pour l'année",
+        "routedOutTooltip": "{{amount}} envoyés vers d'autres destinations",
+        "receivedTooltip": "{{amount}} reçus d'autres catégories"
       },
       "breakdown": {
         "title": "Comment on arrive à {{amount}}",
@@ -644,6 +645,43 @@
         "expected": "Prévu à ce jour (budgets + part de la marge) : {{amount}}",
         "budgets": "Budgets seuls : {{amount}}",
         "total": "Fin de la barre : budgets + marge = {{amount}}"
+      },
+      "monthlyScreenLine": "{{year}} : {{amount}} disponibles jusqu'en décembre",
+      "flow": {
+        "receivedFrom": "Reçu de :",
+        "sentTo": "Envoyé vers :",
+        "unknownCategory": "Catégorie supprimée",
+        "monthsHint": "Dans la bande des mois, ↗ indique ce qui a été envoyé et ↙ ce qui a été reçu ce mois-là."
+      },
+      "table": {
+        "viewLabel": "Vue",
+        "cardsView": "Cartes",
+        "tableView": "Tableau de l'année",
+        "description": "Chaque cellule montre ce que le mois a laissé (budget moins dépenses). Pour le mois en cours, ce qui reste à dépenser ; pour les mois suivants, le budget.",
+        "category": "Catégorie",
+        "remaining": "Disponible",
+        "legend": "↗ envoyé vers d'autres destinations · ↙ reçu d'autres catégories · ≈ mois sans budget, le dernier est utilisé"
+      }
+    },
+    "routes": {
+      "open": "Destination des excédents",
+      "title": "Destination des excédents en {{year}}",
+      "description": "Choisissez où va ce qui reste de chaque mois clôturé : vers une autre catégorie avec une marge annuelle, ou vers l'Épargne. Ce qui n'est pas envoyé reste dans la catégorie.",
+      "rules": "Un excédent couvre d'abord ce que la catégorie a dépensé en trop les mois précédents ; seul le reste est envoyé. Les mois en dépassement ne reprennent rien aux catégories qui ont reçu de l'argent, et l'argent reçu d'une autre catégorie n'est jamais renvoyé.",
+      "inherited": "Ces destinations viennent de {{fromYear}}. En enregistrant, elles deviennent celles de {{year}}.",
+      "noPlans": "Aucune catégorie n'a encore de marge annuelle. Définissez-les d'abord dans Marges annuelles.",
+      "keepsAll": "Tout reste dans la catégorie",
+      "keeps": "Reste dans la catégorie : {{percent}} %",
+      "destination": "Destination",
+      "savings": "Épargne",
+      "percentFor": "Part de l'excédent de {{category}}",
+      "add": "Ajouter une destination",
+      "remove": "Retirer la destination",
+      "errors": {
+        "percent": "Chaque pourcentage doit être un nombre entier entre 1 et 100.",
+        "destination": "Choisissez une destination pour chaque ligne.",
+        "duplicate": "La même destination apparaît plus d'une fois.",
+        "total": "La somme des pourcentages ne peut pas dépasser 100 %."
       }
     }
   },

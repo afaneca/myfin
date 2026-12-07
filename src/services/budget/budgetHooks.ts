@@ -263,7 +263,7 @@ export function useGetBudgetYearSummary(year: number) {
   });
 }
 
-export function useGetAnnualPlanOverview(year: number) {
+export function useGetAnnualPlanOverview(year: number, enabled = true) {
   async function getAnnualPlanOverview({ signal }: { signal: AbortSignal }) {
     const data = await BudgetServices.getAnnualPlanOverview(year, signal);
     return data.data;
@@ -273,6 +273,7 @@ export function useGetAnnualPlanOverview(year: number) {
     queryKey: [QUERY_KEY_GET_ANNUAL_PLAN, year],
     queryFn: getAnnualPlanOverview,
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

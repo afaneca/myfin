@@ -615,7 +615,6 @@
       "aheadOfPlan": "São {{amount}} acima do previsto.",
       "behindPlan": "São {{amount}} abaixo do previsto.",
       "noSlackHint": "Já não há folga: para fechar o ano dentro do plano, os próximos meses têm de ficar abaixo do orçamento.",
-      "receivedNote": "Inclui {{amount}} que vieram de outras categorias.",
       "pace": {
         "green": "Dentro do plano",
         "amber": "A gastar depressa",
@@ -629,7 +628,9 @@
         "currentTooltip": "{{month}} (mês atual): orçamento {{planned}}, gasto até agora {{spent}}",
         "futureTooltip": "{{month}}: orçamento {{planned}}",
         "estimateTooltip": "{{month}}: ainda sem orçamento, conta como {{planned}} (o último orçamento)",
-        "noBudgetTooltip": "{{month}}: sem orçamento, não conta para o ano"
+        "noBudgetTooltip": "{{month}}: sem orçamento, não conta para o ano",
+        "routedOutTooltip": "enviado {{amount}} para outros destinos",
+        "receivedTooltip": "recebido {{amount}} de outras categorias"
       },
       "breakdown": {
         "title": "Como chegámos aos {{amount}}",
@@ -648,6 +649,43 @@
         "expected": "Previsto para hoje (orçamentos + parte da margem): {{amount}}",
         "budgets": "Só orçamentos: {{amount}}",
         "total": "Fim da barra: orçamentos + margem = {{amount}}"
+      },
+      "monthlyScreenLine": "{{year}}: {{amount}} disponíveis até dezembro",
+      "flow": {
+        "receivedFrom": "Recebido de:",
+        "sentTo": "Enviado para:",
+        "unknownCategory": "Categoria removida",
+        "monthsHint": "Na faixa dos meses, ↗ marca o que foi enviado e ↙ o que foi recebido nesse mês."
+      },
+      "table": {
+        "viewLabel": "Vista",
+        "cardsView": "Cartões",
+        "tableView": "Tabela do ano",
+        "description": "Cada célula mostra o que o mês deixou (orçamento menos o gasto). No mês atual, o que ainda há por gastar; nos meses seguintes, o orçamento.",
+        "category": "Categoria",
+        "remaining": "Disponível",
+        "legend": "↗ enviado para outros destinos · ↙ recebido de outras categorias · ≈ mês sem orçamento, conta o último"
+      }
+    },
+    "routes": {
+      "open": "Destino das sobras",
+      "title": "Destino das sobras em {{year}}",
+      "description": "Escolha para onde vai o que sobra em cada mês fechado: para outra categoria com margem anual ou para Poupança. O que não for distribuído fica na própria categoria.",
+      "rules": "Uma sobra serve primeiro para cobrir o que a categoria gastou a mais em meses anteriores; só o resto é distribuído. Os meses com gasto acima do orçamento não tiram nada a quem recebeu, e o dinheiro recebido de outra categoria não volta a ser enviado.",
+      "inherited": "Estes destinos vêm de {{fromYear}}. Ao guardar passam a ser os destinos de {{year}}.",
+      "noPlans": "Ainda não há categorias com margem anual. Defina-as primeiro em Margens anuais.",
+      "keepsAll": "Fica tudo na categoria",
+      "keeps": "Fica na categoria: {{percent}}%",
+      "destination": "Destino",
+      "savings": "Poupança",
+      "percentFor": "Percentagem da sobra de {{category}}",
+      "add": "Adicionar destino",
+      "remove": "Remover destino",
+      "errors": {
+        "percent": "Cada percentagem tem de ser um número inteiro entre 1 e 100.",
+        "destination": "Escolha um destino para cada linha.",
+        "duplicate": "O mesmo destino aparece mais do que uma vez.",
+        "total": "A soma das percentagens não pode passar de 100%."
       }
     }
   },

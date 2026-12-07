@@ -615,7 +615,6 @@
       "aheadOfPlan": "That is {{amount}} above the plan.",
       "behindPlan": "That is {{amount}} below the plan.",
       "noSlackHint": "There is no slack left: to end the year within the plan, the coming months must stay under budget.",
-      "receivedNote": "Includes {{amount}} that came from other categories.",
       "pace": {
         "green": "On plan",
         "amber": "Spending fast",
@@ -629,7 +628,9 @@
         "currentTooltip": "{{month}} (current month): budget {{planned}}, spent so far {{spent}}",
         "futureTooltip": "{{month}}: budget {{planned}}",
         "estimateTooltip": "{{month}}: no budget yet, counted as {{planned}} (the latest budget)",
-        "noBudgetTooltip": "{{month}}: no budget, not counted for the year"
+        "noBudgetTooltip": "{{month}}: no budget, not counted for the year",
+        "routedOutTooltip": "{{amount}} sent to other destinations",
+        "receivedTooltip": "{{amount}} received from other categories"
       },
       "breakdown": {
         "title": "How we got to {{amount}}",
@@ -648,6 +649,43 @@
         "expected": "Expected by today (budgets + share of the margin): {{amount}}",
         "budgets": "Budgets only: {{amount}}",
         "total": "End of bar: budgets + margin = {{amount}}"
+      },
+      "monthlyScreenLine": "{{year}}: {{amount}} available until December",
+      "flow": {
+        "receivedFrom": "Received from:",
+        "sentTo": "Sent to:",
+        "unknownCategory": "Deleted category",
+        "monthsHint": "In the month strip, ↗ marks what was sent and ↙ what was received that month."
+      },
+      "table": {
+        "viewLabel": "View",
+        "cardsView": "Cards",
+        "tableView": "Year table",
+        "description": "Each cell shows what the month left (budget minus spending). For the current month, what is still left to spend; for the months after it, the budget.",
+        "category": "Category",
+        "remaining": "Available",
+        "legend": "↗ sent to other destinations · ↙ received from other categories · ≈ month without a budget, the latest one is used"
+      }
+    },
+    "routes": {
+      "open": "Where leftovers go",
+      "title": "Where leftovers go in {{year}}",
+      "description": "Choose where the money left over in each closed month goes: to another category with a yearly margin, or to Savings. Whatever isn't sent stays in the category.",
+      "rules": "Leftovers first cover what the category overspent in earlier months; only the rest is sent. Months that go over budget take nothing back from the categories that received money, and money received from another category is never sent on.",
+      "inherited": "These destinations come from {{fromYear}}. Saving makes them the destinations for {{year}}.",
+      "noPlans": "No category has a yearly margin yet. Set them first in Yearly margins.",
+      "keepsAll": "All of it stays in the category",
+      "keeps": "Stays in the category: {{percent}}%",
+      "destination": "Destination",
+      "savings": "Savings",
+      "percentFor": "Share of {{category}} leftovers",
+      "add": "Add destination",
+      "remove": "Remove destination",
+      "errors": {
+        "percent": "Each percentage must be a whole number between 1 and 100.",
+        "destination": "Choose a destination for each line.",
+        "duplicate": "The same destination appears more than once.",
+        "total": "The percentages can't add up to more than 100%."
       }
     }
   },

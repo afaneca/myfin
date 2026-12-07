@@ -58,9 +58,11 @@ import {
   AlertSeverity,
   useSnackbar,
 } from '../../../providers/SnackbarProvider.tsx';
+import { useUserData } from '../../../providers/UserProvider.tsx';
 import {
   useCreateBudgetStep0,
   useCreateBudgetStep1,
+  useGetAnnualPlanOverview,
   useGetBudget,
   useGetBudgetListSummary,
   useGetBudgetToClone,
@@ -69,12 +71,14 @@ import {
 } from '../../../services/budget/budgetHooks.ts';
 import {
   BudgetCategory,
+  type AnnualPlanPace,
   type BudgetBreakdownItem,
 } from '../../../services/budget/budgetServices.ts';
 import { TransactionType } from '../../../services/trx/trxServices.ts';
 import { getMonthsFullName } from '../../../utils/dateUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import { addLeadingZero } from '../../../utils/textUtils.ts';
+import { getRemainingForYear } from '../year/AnnualPlanBlocks.tsx';
 import BudgetCategoryRow from './BudgetCategoryRow.tsx';
 import BudgetDescription from './BudgetDescription.tsx';
 import BudgetListSummaryDialog from './BudgetListSummaryDialog.tsx';
@@ -123,6 +127,27 @@ const BudgetDetailsScreen = () => {
     month: dayjs().month() + 1,
     year: dayjs().year(),
   });
+  const { userSessionData } = useUserData();
+  const annualPlanRequest = useGetAnnualPlanOverview(
+    monthYear.year,
+    Boolean(userSessionData?.annual_planning_enabled),
+  );
+  // Left to spend until December for each category with annual planning.
+  const annualPlanByCategory = useMemo(() => {
+    const overview = annualPlanRequest.data;
+    const result = new Map<
+      string,
+      { remaining: number; pace: AnnualPlanPace }
+    >();
+    if (!overview?.enabled) return result;
+    for (const plan of overview.categories) {
+      result.set(plan.category_id.toString(), {
+        remaining: getRemainingForYear(plan, overview.current_month),
+        pace: plan.pace,
+      });
+    }
+    return result;
+  }, [annualPlanRequest.data]);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
@@ -1032,6 +1057,14 @@ const BudgetDetailsScreen = () => {
                     category={category}
                     isOpen={isOpen}
                     isDebit={true}
+                    annualRemaining={
+                      annualPlanByCategory.get(category.category_id.toString())
+                        ?.remaining
+                    }
+                    annualPace={
+                      annualPlanByCategory.get(category.category_id.toString())
+                        ?.pace
+                    }
                     breakdownRevision={breakdownRevision}
                     onBreakdownValidityChange={setBreakdownValidity}
                     month={monthYear.month}
