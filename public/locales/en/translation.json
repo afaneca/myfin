@@ -667,6 +667,11 @@
         "legend": "↗ sent to other destinations · ↙ received from other categories · ≈ month without a budget, the latest one is used"
       }
     },
+    "setAside": {
+      "title": "Set aside",
+      "description": "Leftovers sent out of the budget this year, per destination. Use it to see how much there is to allocate to each one.",
+      "accumulated": "Accumulated in {{year}}"
+    },
     "routes": {
       "open": "Where leftovers go",
       "title": "Where leftovers go in {{year}}",
@@ -677,7 +682,8 @@
       "keepsAll": "All of it stays in the category",
       "keeps": "Stays in the category: {{percent}}%",
       "destination": "Destination",
-      "savings": "Savings",
+      "savings": "Outside the budget (no category)",
+      "setAsideGroup": "Excluded from budgets (the money is set aside)",
       "percentFor": "Share of {{category}} leftovers",
       "add": "Add destination",
       "remove": "Remove destination",

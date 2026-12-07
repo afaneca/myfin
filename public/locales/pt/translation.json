@@ -667,6 +667,11 @@
         "legend": "↗ enviado para outros destinos · ↙ recebido de outras categorias · ≈ mês sem orçamento, conta o último"
       }
     },
+    "setAside": {
+      "title": "Posto de parte",
+      "description": "Sobras enviadas para fora do orçamento este ano, por destino. Serve para saber quanto há para alocar a cada um.",
+      "accumulated": "Acumulado em {{year}}"
+    },
     "routes": {
       "open": "Destino das sobras",
       "title": "Destino das sobras em {{year}}",
@@ -677,7 +682,8 @@
       "keepsAll": "Fica tudo na categoria",
       "keeps": "Fica na categoria: {{percent}}%",
       "destination": "Destino",
-      "savings": "Poupança",
+      "savings": "Fora do orçamento (sem categoria)",
+      "setAsideGroup": "Excluídas dos orçamentos (o dinheiro fica posto de parte)",
       "percentFor": "Percentagem da sobra de {{category}}",
       "add": "Adicionar destino",
       "remove": "Remover destino",

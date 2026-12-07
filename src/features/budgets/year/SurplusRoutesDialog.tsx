@@ -10,6 +10,7 @@ import {
   DialogTitle,
   IconButton,
   InputAdornment,
+  ListSubheader,
   MenuItem,
   Stack,
   TextField,
@@ -112,6 +113,26 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
       );
   }, [categoriesRequest.data, config, plannedIds]);
 
+  /** Active categories excluded from budgets: they can only receive surplus, which leaves the budget. */
+  const setAsideCategories = useMemo(
+    () =>
+      (categoriesRequest.data ?? [])
+        .filter(
+          (category) =>
+            category.status === CategoryStatus.Active &&
+            Number(category.exclude_from_budgets) === 1,
+        )
+        .sort((left, right) => left.name.localeCompare(right.name)),
+    [categoriesRequest.data],
+  );
+  const setAsideIds = useMemo(
+    () =>
+      new Set(
+        setAsideCategories.map((category) => category.category_id.toString()),
+      ),
+    [setAsideCategories],
+  );
+
   const visibleCategories = useMemo(() => {
     const normalizedQuery = normalizeText(query.trim());
     return eligibleCategories.filter(
@@ -128,13 +149,17 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
       if (routes.length === 0) continue;
       ids.add(sourceId);
       for (const route of routes) {
-        if (route.destination && route.destination !== SAVINGS) {
+        if (
+          route.destination &&
+          route.destination !== SAVINGS &&
+          !setAsideIds.has(route.destination)
+        ) {
           ids.add(route.destination);
         }
       }
     }
     return ids;
-  }, [draft]);
+  }, [draft, setAsideIds]);
 
   const sourceErrors = (sourceId: string) => {
     const routes = draft[sourceId] ?? [];
@@ -339,6 +364,19 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
                           {t('budgetYear.routes.savings')}
                         </MenuItem>
                         {destinations.map((destination) => (
+                          <MenuItem
+                            key={destination.category_id.toString()}
+                            value={destination.category_id.toString()}
+                          >
+                            {destination.name}
+                          </MenuItem>
+                        ))}
+                        {setAsideCategories.length > 0 && (
+                          <ListSubheader>
+                            {t('budgetYear.routes.setAsideGroup')}
+                          </ListSubheader>
+                        )}
+                        {setAsideCategories.map((destination) => (
                           <MenuItem
                             key={destination.category_id.toString()}
                             value={destination.category_id.toString()}

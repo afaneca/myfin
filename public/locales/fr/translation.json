@@ -663,6 +663,11 @@
         "legend": "↗ envoyé vers d'autres destinations · ↙ reçu d'autres catégories · ≈ mois sans budget, le dernier est utilisé"
       }
     },
+    "setAside": {
+      "title": "Mis de côté",
+      "description": "Excédents envoyés hors du budget cette année, par destination. Pour savoir combien il y a à allouer à chacune.",
+      "accumulated": "Cumulé en {{year}}"
+    },
     "routes": {
       "open": "Destination des excédents",
       "title": "Destination des excédents en {{year}}",
@@ -673,7 +678,8 @@
       "keepsAll": "Tout reste dans la catégorie",
       "keeps": "Reste dans la catégorie : {{percent}} %",
       "destination": "Destination",
-      "savings": "Épargne",
+      "savings": "Hors budget (sans catégorie)",
+      "setAsideGroup": "Exclues des budgets (l'argent est mis de côté)",
       "percentFor": "Part de l'excédent de {{category}}",
       "add": "Ajouter une destination",
       "remove": "Retirer la destination",

@@ -206,6 +206,17 @@ export type AnnualPlanCategory = Pick<
   months: AnnualPlanMonth[];
 };
 
+/** Money that left the budget: to a category excluded from budgets, or without a category (null). */
+export type AnnualPlanSetAside = {
+  category_id: bigint | null;
+  name: string | null;
+  color_gradient: string | null;
+  icon_key: string | null;
+  amount: number;
+  from: Array<{ category_id: bigint; amount: number }>;
+  months: Array<{ month: number; amount: number }>;
+};
+
 export type AnnualPlanOverviewResponse =
   | { enabled: false; year: number }
   | {
@@ -216,6 +227,7 @@ export type AnnualPlanOverviewResponse =
       year_fraction: number;
       inherited: boolean;
       categories: AnnualPlanCategory[];
+      set_aside: AnnualPlanSetAside[];
       totals: {
         free_now: number;
         categories_to_watch: number;

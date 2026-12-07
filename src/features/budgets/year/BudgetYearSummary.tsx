@@ -54,6 +54,7 @@ import {
   PlanSummary,
   paceColor,
   paceRank,
+  SetAsideCards,
   YearTable,
 } from './AnnualPlanBlocks.tsx';
 import SurplusRoutesDialog from './SurplusRoutesDialog.tsx';
@@ -797,11 +798,21 @@ const BudgetYearSummary = () => {
 
   const categoryNames = useMemo(
     () =>
-      new Map(
-        [...(summary?.categories ?? []), ...(overview?.categories ?? [])].map(
-          (category) => [category.category_id.toString(), category.name],
+      new Map([
+        ...[
+          ...(summary?.categories ?? []),
+          ...(overview?.categories ?? []),
+        ].map(
+          (category) =>
+            [category.category_id.toString(), category.name] as const,
         ),
-      ),
+        ...(overview?.set_aside ?? [])
+          .filter((entry) => entry.category_id !== null && entry.name)
+          .map(
+            (entry) =>
+              [String(entry.category_id), entry.name as string] as const,
+          ),
+      ]),
     [summary, overview],
   );
 
@@ -1165,6 +1176,16 @@ const BudgetYearSummary = () => {
                 {t('budgetYear.favoritesHint')}
               </Typography>
             )}
+
+          {overview && overview.set_aside.length > 0 && !query && (
+            <Box mb={2}>
+              <SetAsideCards
+                entries={overview.set_aside}
+                categoryNames={categoryNames}
+                year={year}
+              />
+            </Box>
+          )}
 
           {!showTable && plannedOthers.length > 0 && (
             <Box mb={2}>

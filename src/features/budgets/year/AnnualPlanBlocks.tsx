@@ -1,4 +1,4 @@
-import { ExpandMore } from '@mui/icons-material';
+import { ExpandMore, Savings } from '@mui/icons-material';
 import {
   Accordion,
   AccordionDetails,
@@ -19,7 +19,9 @@ import type {
   AnnualPlanCategory,
   AnnualPlanMonth,
   AnnualPlanPace,
+  AnnualPlanSetAside,
 } from '../../../services/budget/budgetServices.ts';
+import CategoryIconBadge from '../../../services/category/CategoryIconBadge.tsx';
 import {
   getMonthsFullName,
   getMonthsShortName,
@@ -1017,6 +1019,134 @@ export const YearTable = ({
       >
         {t('budgetYear.plan.table.legend')}
       </Typography>
+    </Box>
+  );
+};
+
+/** Money sent out of the budget this year, per destination, so it can be allocated there. */
+export const SetAsideCards = ({
+  entries,
+  categoryNames,
+  year,
+}: {
+  entries: AnnualPlanSetAside[];
+  categoryNames: Map<string, string>;
+  year: number;
+}) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const formatWhole = useFormatWholeCurrency();
+
+  return (
+    <Box>
+      <Typography variant="subtitle1" fontWeight={700}>
+        {t('budgetYear.setAside.title')}
+      </Typography>
+      <Typography variant="body2" color="text.secondary" mb={1}>
+        {t('budgetYear.setAside.description')}
+      </Typography>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+          gap: 1.5,
+        }}
+      >
+        {entries.map((entry) => {
+          const title = entry.name ?? t('budgetYear.routes.savings');
+          const from = entry.from
+            .filter((item) => item.amount > 0)
+            .map(
+              (item) =>
+                `${categoryNames.get(item.category_id.toString()) ?? t('budgetYear.plan.flow.unknownCategory')} ${formatNumberAsCurrency.invoke(item.amount)}`,
+            )
+            .join(' · ');
+          return (
+            <Box
+              key={entry.category_id?.toString() ?? 'outside'}
+              sx={{
+                p: 2,
+                border: '1px solid',
+                borderColor: 'divider',
+                borderRadius: 1,
+                minWidth: 0,
+              }}
+            >
+              <Stack direction="row" alignItems="center" gap={1} mb={1}>
+                {entry.category_id !== null && entry.icon_key ? (
+                  <CategoryIconBadge
+                    iconKey={entry.icon_key}
+                    colorGradient={entry.color_gradient}
+                    size="compact"
+                  />
+                ) : (
+                  <Savings sx={{ color: 'text.secondary' }} />
+                )}
+                <Typography fontWeight={700} noWrap title={title}>
+                  {title}
+                </Typography>
+              </Stack>
+              <Typography variant="body2" color="text.secondary">
+                {t('budgetYear.setAside.accumulated', { year })}
+              </Typography>
+              <Typography variant="h5" fontWeight={700}>
+                {formatNumberAsCurrency.invoke(entry.amount)}
+              </Typography>
+              {from && (
+                <Typography variant="body2" mt={0.5}>
+                  <Box component="span" color="text.secondary">
+                    {t('budgetYear.plan.flow.receivedFrom')}{' '}
+                  </Box>
+                  {from}
+                </Typography>
+              )}
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: {
+                    xs: 'repeat(4, minmax(0, 1fr))',
+                    sm: 'repeat(6, minmax(0, 1fr))',
+                    lg: 'repeat(12, minmax(0, 1fr))',
+                  },
+                  gap: 0.5,
+                  mt: 1.5,
+                }}
+              >
+                {entry.months.map((month) => (
+                  <Box
+                    key={month.month}
+                    sx={{
+                      borderRadius: 1,
+                      py: 0.5,
+                      textAlign: 'center',
+                      backgroundColor:
+                        month.amount > 0
+                          ? alpha(theme.palette.success.main, 0.14)
+                          : alpha(theme.palette.text.primary, 0.04),
+                    }}
+                  >
+                    <Typography sx={{ fontSize: 11, lineHeight: 1.2 }}>
+                      {getMonthsShortName(month.month)}
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontSize: 12,
+                        fontWeight: month.amount > 0 ? 700 : 400,
+                        color:
+                          month.amount > 0 ? 'text.primary' : 'text.secondary',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {month.amount > 0 ? formatWhole(month.amount) : '—'}
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+            </Box>
+          );
+        })}
+      </Box>
     </Box>
   );
 };
