@@ -5,6 +5,7 @@ import BudgetServices, {
   UpdateBudgetRequest,
   UpdateBudgetDescriptionRequest,
   UpdateBudgetMatrixCellRequest,
+  SaveAnnualPlanConfigRequest,
 } from './budgetServices.ts';
 
 const QUERY_KEY_GET_BUDGETS = 'QUERY_KEY_GET_BUDGETS';
@@ -13,6 +14,10 @@ const QUERY_KEY_CLONE_BUDGET = 'QUERY_KEY_CLONE_BUDGET';
 const QUERY_KEY_CREATE_BUDGET_STEP0 = 'QUERY_KEY_CREATE_BUDGET_STEP0';
 const QUERY_KEY_GET_BUDGET_LIST_SUMMARY = 'QUERY_KEY_GET_BUDGET_LIST_SUMMARY';
 export const QUERY_KEY_GET_BUDGET_MATRIX = 'QUERY_KEY_GET_BUDGET_MATRIX';
+export const QUERY_KEY_GET_BUDGET_YEAR_SUMMARY =
+  'QUERY_KEY_GET_BUDGET_YEAR_SUMMARY';
+export const QUERY_KEY_GET_ANNUAL_PLAN = 'QUERY_KEY_GET_ANNUAL_PLAN';
+const QUERY_KEY_GET_ANNUAL_PLAN_CONFIG = 'QUERY_KEY_GET_ANNUAL_PLAN_CONFIG';
 export function useGetBudgets(
   page: number,
   pageSize: number,
@@ -46,6 +51,12 @@ export function useRemoveBudget() {
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
     });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_ANNUAL_PLAN],
+    });
 
     return request;
   }
@@ -72,6 +83,12 @@ export function useUpdateBudgetStatus() {
     });
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_ANNUAL_PLAN],
     });
     return request;
   }
@@ -121,6 +138,12 @@ export function useUpdateBudget() {
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
     });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_ANNUAL_PLAN],
+    });
 
     return request;
   }
@@ -158,6 +181,12 @@ export function useCreateBudgetStep1() {
 
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_ANNUAL_PLAN],
     });
 
     return request.data;
@@ -221,6 +250,64 @@ export function useGetBudgetMatrix(budgetIds: bigint[]) {
   });
 }
 
+export function useGetBudgetYearSummary(year: number, enabled = true) {
+  async function getBudgetYearSummary({ signal }: { signal: AbortSignal }) {
+    const data = await BudgetServices.getBudgetYearSummary(year, signal);
+    return data.data;
+  }
+
+  return useQuery({
+    queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY, year],
+    queryFn: getBudgetYearSummary,
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+export function useGetAnnualPlanOverview(year: number, enabled = true) {
+  async function getAnnualPlanOverview({ signal }: { signal: AbortSignal }) {
+    const data = await BudgetServices.getAnnualPlanOverview(year, signal);
+    return data.data;
+  }
+
+  return useQuery({
+    queryKey: [QUERY_KEY_GET_ANNUAL_PLAN, year],
+    queryFn: getAnnualPlanOverview,
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+export function useGetAnnualPlanConfig(year: number, enabled: boolean) {
+  async function getAnnualPlanConfig({ signal }: { signal: AbortSignal }) {
+    const data = await BudgetServices.getAnnualPlanConfig(year, signal);
+    return data.data;
+  }
+
+  return useQuery({
+    queryKey: [QUERY_KEY_GET_ANNUAL_PLAN_CONFIG, year],
+    queryFn: getAnnualPlanConfig,
+    enabled,
+  });
+}
+
+export function useSaveAnnualPlanConfig() {
+  async function saveAnnualPlanConfig(request: SaveAnnualPlanConfigRequest) {
+    const response = await BudgetServices.saveAnnualPlanConfig(request);
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_ANNUAL_PLAN_CONFIG],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_ANNUAL_PLAN],
+    });
+    return response.data;
+  }
+
+  return useMutation({
+    mutationFn: saveAnnualPlanConfig,
+  });
+}
+
 export function useUpdateBudgetMatrixCell() {
   async function updateBudgetMatrixCell(request: UpdateBudgetMatrixCellRequest) {
     const response = await BudgetServices.updateBudgetMatrixCell(request);
@@ -229,6 +316,12 @@ export function useUpdateBudgetMatrixCell() {
     });
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_ANNUAL_PLAN],
     });
     return response.data;
   }
@@ -246,6 +339,12 @@ export function useUpdateBudgetDescription() {
     });
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_ANNUAL_PLAN],
     });
     return response.data;
   }

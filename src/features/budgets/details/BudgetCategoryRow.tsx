@@ -1,28 +1,27 @@
 import {
   ExpandMore,
+  FormatListBulleted,
   MoreHoriz,
   ReceiptLongOutlined,
-  FormatListBulleted,
 } from '@mui/icons-material';
-import BudgetBreakdownEditor from '../BudgetBreakdownEditor.tsx';
-import type { BudgetBreakdownItem } from '../../../services/budget/budgetServices.ts';
 import {
-  Card,
-  Button,
+  alpha,
   Box,
+  Button,
+  Card,
+  Chip,
+  Collapse,
+  Divider,
   IconButton,
   InputBase,
+  LinearProgress,
+  ListItemIcon,
   Menu,
   MenuItem,
-  ListItemIcon,
-  alpha,
-  useTheme,
-  Chip,
-  Divider,
-  LinearProgress,
   Stack,
   Tooltip,
   Typography,
+  useTheme,
 } from '@mui/material';
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
@@ -30,6 +29,7 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { NumberFormatValues, NumericFormat } from 'react-number-format';
 import { ColorGradient } from '../../../consts';
+import type { BudgetBreakdownItem } from '../../../services/budget/budgetServices.ts';
 import {
   BudgetCategory,
   BudgetCategoryTooltipData,
@@ -39,6 +39,12 @@ import { getMonthsFullName } from '../../../utils/dateUtils.ts';
 import { cssGradients } from '../../../utils/gradientUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import { formatNumberAsCurrency } from '../../../utils/textUtils.ts';
+import BudgetBreakdownEditor from '../BudgetBreakdownEditor.tsx';
+import {
+  AnnualRowBadge,
+  AnnualRowDetails,
+  type BudgetRowAnnual,
+} from './BudgetAnnualDetails.tsx';
 
 type Props = {
   isOpen: boolean;
@@ -56,6 +62,8 @@ type Props = {
     total: number,
   ) => void;
   onBreakdownValidityChange: (key: string, valid: boolean) => void;
+  /** Yearly plan data for expense categories, when annual planning is on. */
+  annual?: BudgetRowAnnual;
 };
 
 interface TooltipContentProps {
@@ -250,12 +258,26 @@ const BudgetCategoryRow = memo(function BudgetCategoryRow({
   onInputChange,
   onBreakdownChange,
   onBreakdownValidityChange,
+  annual,
 }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
   const format = useFormatNumberAsCurrency();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
+  // Keeps the year section open in a closed budget without items, where the editor stays shut.
+  const [yearOpen, setYearOpen] = useState(false);
+  const expanded = breakdownOpen || yearOpen;
+  const toggleExpanded = () => {
+    if (expanded) {
+      setBreakdownOpen(false);
+      setYearOpen(false);
+      return;
+    }
+    if (annual) setYearOpen(true);
+    // The items editor opens with the year section, as before; a closed budget without items has nothing to show there.
+    if (isOpen || items.length) setBreakdownOpen(true);
+  };
   const [breakdownValid, setBreakdownValid] = useState(true);
   const items =
     (isDebit ? category.expense_items : category.income_items) ?? [];
@@ -322,13 +344,13 @@ const BudgetCategoryRow = memo(function BudgetCategoryRow({
       sx={{
         width: '100%',
         border: '1px solid',
-        borderColor: breakdownOpen
+        borderColor: expanded
           ? '#20b9dd'
           : alpha(theme.palette.text.primary, 0.08),
         borderRadius: 2,
         background:
           theme.palette.mode === 'dark'
-            ? 'linear-gradient(110deg, #14202d, #111b27)'
+            ? alpha(theme.palette.text.primary, 0.04)
             : theme.palette.background.paper,
         transition: 'border-color 180ms',
         overflow: 'hidden',
@@ -401,30 +423,39 @@ const BudgetCategoryRow = memo(function BudgetCategoryRow({
                 {category.name}
               </Button>
             </Tooltip>
-            <Typography
-              sx={{
-                fontSize: 12,
-                mt: 0.5,
-                color: breakdownValid ? 'text.secondary' : 'error.main',
-              }}
+            <Stack
+              direction="row"
+              alignItems="center"
+              gap={1}
+              sx={{ mt: 0.5, minWidth: 0 }}
             >
-              {items.length
-                ? t('budgetBreakdown.items', { count: items.length })
-                : t('budgetBreakdown.singleAmount')}
-            </Typography>
+              <Typography
+                noWrap
+                sx={{
+                  fontSize: 12,
+                  lineHeight: '18px',
+                  color: breakdownValid ? 'text.secondary' : 'error.main',
+                }}
+              >
+                {items.length
+                  ? t('budgetBreakdown.items', { count: items.length })
+                  : t('budgetBreakdown.singleAmount')}
+              </Typography>
+              {!expanded && <AnnualRowBadge annual={annual} />}
+            </Stack>
           </Box>
           <IconButton
             size="small"
             aria-label={`${category.name}: ${t('budgetBreakdown.title')}`}
-            aria-expanded={breakdownOpen}
-            disabled={!isOpen && !items.length}
-            onClick={() => setBreakdownOpen((value) => !value)}
+            aria-expanded={expanded}
+            disabled={!isOpen && !items.length && !annual}
+            onClick={toggleExpanded}
             sx={{ color: 'text.secondary', mr: -0.5 }}
           >
             <ExpandMore
               sx={{
                 fontSize: 20,
-                transform: breakdownOpen ? 'rotate(180deg)' : 'none',
+                transform: expanded ? 'rotate(180deg)' : 'none',
                 transition: 'transform 180ms',
               }}
             />
@@ -579,7 +610,7 @@ const BudgetCategoryRow = memo(function BudgetCategoryRow({
           {t(items.length ? 'budgetBreakdown.title' : 'budgetBreakdown.add')}
         </MenuItem>
       </Menu>
-      <Box sx={{ px: { xs: 1.5, sm: 2 }, pb: breakdownOpen ? 1.5 : 0 }}>
+      <Box sx={{ px: { xs: 1.5, sm: 2 }, pb: expanded ? 1.5 : 0 }}>
         <BudgetBreakdownEditor
           key={breakdownRevision}
           inline
@@ -594,6 +625,11 @@ const BudgetCategoryRow = memo(function BudgetCategoryRow({
           onValidityChange={handleBreakdownValidityChange}
           onSave={async (next, amount) => handleBreakdownChange(next, amount)}
         />
+        {annual && (
+          <Collapse in={expanded} unmountOnExit>
+            <AnnualRowDetails annual={annual} />
+          </Collapse>
+        )}
       </Box>
     </Card>
   );

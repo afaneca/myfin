@@ -11,6 +11,8 @@ const sessionDataTag = 'sessionData';
 const userAccountsTag = 'accounts';
 const uiModeTag = 'uiMode';
 const lastTrxTag = 'lastTrxTag';
+const favoriteCategoriesTag = 'favoriteCategories';
+const yearCardCollapsedTag = 'yearCardCollapsed';
 
 export type CachedTransaction = {
   account_from_id?: bigint;
@@ -22,11 +24,8 @@ export type CachedTransaction = {
   is_essential: 0 | 1;
 };
 
-const isMyFinThemeName = (
-  value: string | null,
-): value is MyFinThemeName =>
-  value !== null &&
-  (MY_FIN_THEME_NAMES as readonly string[]).includes(value);
+const isMyFinThemeName = (value: string | null): value is MyFinThemeName =>
+  value !== null && (MY_FIN_THEME_NAMES as readonly string[]).includes(value);
 
 const localStore = {
   getSessionData: (): UserSession => {
@@ -67,15 +66,10 @@ const localStore = {
     const storedTheme = window.localStorage.getItem(
       `${storagePrefix}.${uiModeTag}`,
     );
-    return isMyFinThemeName(storedTheme)
-      ? storedTheme
-      : DEFAULT_MY_FIN_THEME;
+    return isMyFinThemeName(storedTheme) ? storedTheme : DEFAULT_MY_FIN_THEME;
   },
   setUiMode: (themeName: MyFinThemeName) => {
-    window.localStorage.setItem(
-      `${storagePrefix}.${uiModeTag}`,
-      themeName,
-    );
+    window.localStorage.setItem(`${storagePrefix}.${uiModeTag}`, themeName);
   },
   toggleUiMode: () => {
     const currentTheme = localStore.getUiMode();
@@ -94,6 +88,50 @@ const localStore = {
       `${storagePrefix}.${lastTrxTag}`,
       JSON.stringify(trx),
     );
+  },
+  getFavoriteCategoryIds: (userId: bigint | string): string[] => {
+    try {
+      const stored = JSON.parse(
+        window.localStorage.getItem(
+          `${storagePrefix}.${favoriteCategoriesTag}.${userId}`,
+        ) ?? '[]',
+      );
+      return Array.isArray(stored) ? stored.map(String) : [];
+    } catch {
+      return [];
+    }
+  },
+  setFavoriteCategoryIds: (userId: bigint | string, categoryIds: string[]) => {
+    try {
+      window.localStorage.setItem(
+        `${storagePrefix}.${favoriteCategoriesTag}.${userId}`,
+        JSON.stringify(categoryIds),
+      );
+    } catch {
+      // Favorites are a convenience; ignore storage being unavailable.
+    }
+  },
+  /** Whether the year card on the budgets list was left collapsed. */
+  getYearCardCollapsed: (): boolean => {
+    try {
+      return (
+        window.localStorage.getItem(
+          `${storagePrefix}.${yearCardCollapsedTag}`,
+        ) === 'true'
+      );
+    } catch {
+      return false;
+    }
+  },
+  setYearCardCollapsed: (collapsed: boolean) => {
+    try {
+      window.localStorage.setItem(
+        `${storagePrefix}.${yearCardCollapsedTag}`,
+        String(collapsed),
+      );
+    } catch {
+      // Only a display preference; ignore storage being unavailable.
+    }
   },
 };
 

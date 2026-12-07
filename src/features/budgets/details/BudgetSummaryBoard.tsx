@@ -74,7 +74,10 @@ export default function BudgetSummaryBoard({
     border: '1px solid',
     borderColor: 'divider',
     borderRadius: 2,
-    bgcolor: theme.palette.mode === 'dark' ? '#111d2a' : 'background.paper',
+    bgcolor:
+      theme.palette.mode === 'dark'
+        ? alpha(theme.palette.text.primary, 0.04)
+        : 'background.paper',
     minWidth: 0,
   };
   const heading = { fontSize: 13, fontWeight: 600 };
