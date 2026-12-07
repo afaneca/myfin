@@ -586,7 +586,7 @@
     "margins": {
       "open": "Margens anuais",
       "title": "Margens anuais de {{year}}",
-      "description": "Escolhe as categorias que queres acompanhar ao longo do ano e dá a cada uma uma margem: dinheiro extra para o ano, além dos planos mensais. Deixa a margem a 0 para apenas transportar o que sobra de mês para mês.",
+      "description": "Escolhe as categorias que queres acompanhar ao longo do ano e dá a cada uma uma margem: dinheiro extra para o ano, além dos planos mensais. Os orçamentos mensais não mudam: o que sobra (ou falta) em cada mês soma-se ao valor livre do ano. Com margem 0, esse valor é só o resultado dos meses.",
       "inherited": "Estas são as margens de {{fromYear}}. Ao guardar passam a ser as margens de {{year}}.",
       "conflict": "As margens foram alteradas noutro lado. Foi carregada a versão mais recente; revê e guarda de novo.",
       "enableFor": "Acompanhar {{category}} ao longo do ano",
@@ -595,26 +595,53 @@
       "save": "Guardar"
     },
     "plan": {
-      "freeNow": "Livre agora",
-      "freeNowTotal": "Livre agora nas categorias planeadas",
-      "freeNowHint": "Em cada categoria com planeamento anual: a margem, mais o que sobrou (ou se gastou a mais) nos meses terminados, mais o que resta deste mês.",
-      "toWatch": "À frente do ritmo",
-      "toWatchHint": "Categorias a gastar mais depressa do que o planeado para esta altura do ano, ou que já esgotaram o dinheiro do ano.",
-      "sinceJanuary": "Planeado vs gasto desde janeiro",
+      "pageDescription": "Para cada categoria com margem anual: quanto ainda podes gastar este ano sem sair do plano. As outras mostram o gasto do ano face ao orçamentado.",
       "noPlannedCategories": "O planeamento anual está ligado, mas nenhuma categoria tem ainda margem anual para este ano.",
-      "paceSentence": "Gasto {{spent}}% dos {{envelope}} do ano; o ano vai em {{year}}%",
-      "envelopeBarTooltip": "Gasto {{spent}} de {{envelope}}. A linha marca {{expected}}, o esperado até agora.",
+      "attentionTitle_one": "1 categoria precisa de atenção:",
+      "attentionTitle_other": "{{count}} categorias precisam de atenção:",
+      "otherPlannedTitle": "Outras categorias com margem anual",
+      "unplannedTitle": "Restantes categorias",
+      "unplannedDescription": "Sem margem anual: mostram o gasto do ano face ao orçamentado até agora.",
+      "remainingLabel": "Ainda tens para gastar até dezembro",
+      "remainingLabelYearEnded": "Sobrou no fim do ano",
+      "perMonth_one": "Cerca de {{amount}}/mês no mês que falta.",
+      "perMonth_other": "Cerca de {{amount}}/mês nos {{count}} meses que faltam.",
+      "perMonthWithCurrent_one": "{{amount}} para o que resta de {{month}}.",
+      "perMonthWithCurrent_other": "Cerca de {{amount}}/mês nos {{count}} meses que faltam, contando com {{month}}.",
+      "perMonthShort": "(≈ {{amount}}/mês)",
+      "remainingShort": "Ainda tem <b>{{amount}}</b> até dezembro",
+      "remainingShortYearEnded": "Sobrou <b>{{amount}}</b> no fim do ano",
+      "paceSentence": "Até agora gastaste {{spent}}. Para esta altura do ano, o plano previa cerca de {{expected}}.",
+      "aheadOfPlan": "Estás {{amount}} acima do previsto.",
+      "behindPlan": "Estás {{amount}} abaixo do previsto.",
+      "noSlackHint": "Já não há folga: para fechar o ano dentro do plano, os próximos meses têm de ficar abaixo do orçamento.",
+      "receivedNote": "Inclui {{amount}} que vieram de outras categorias.",
       "pace": {
-        "green": "Dentro do ritmo",
-        "amber": "A gastar mais depressa do que o planeado",
-        "red": "Dinheiro do ano esgotado"
+        "green": "Dentro do plano",
+        "amber": "A gastar depressa",
+        "red": "Sem folga"
       },
-      "statement": {
-        "margin": "Margem anual",
-        "closedMonths": "Planeado − gasto, {{from}} a {{to}}",
+      "months": {
+        "title": "O que cada mês deixou (orçamento menos o gasto)",
+        "toSpend": "por gastar",
+        "futureHint": "Os meses a cinzento ainda não chegaram e mostram o orçamento. ≈ quer dizer que o mês ainda não tem orçamento e se usou o último.",
+        "closedTooltip": "{{month}}: orçamento {{planned}}, gasto {{spent}}",
+        "currentTooltip": "{{month}} (mês atual): orçamento {{planned}}, gasto até agora {{spent}}",
+        "futureTooltip": "{{month}}: orçamento {{planned}}",
+        "estimateTooltip": "{{month}}: ainda sem orçamento, conta como {{planned}} (o último orçamento)",
+        "noBudgetTooltip": "{{month}}: sem orçamento, não conta para o ano"
+      },
+      "breakdown": {
+        "title": "Como chegámos aos {{amount}}",
+        "budgets": "Orçamentos de janeiro a dezembro",
+        "margin": "Margem que definiste para o ano",
         "received": "Recebido de outras categorias",
         "routedOut": "Enviado para outras categorias",
-        "thisMonth": "Resta em {{month}}"
+        "spent": "Já gasto este ano",
+        "remaining": "Ainda tens",
+        "split": "Destes, {{normal}} são o orçamento normal do que falta do ano. Os outros {{extra}} são a folga: o que podes gastar a mais sem sair do plano.",
+        "splitShort": "O orçamento normal do que falta do ano é {{normal}}, mas já gastaste {{missing}} a mais do que o ano permite. Para fechar dentro do plano, os próximos meses têm de compensar essa diferença.",
+        "notStarted": "O ano ainda não começou: por agora é só o orçamento do ano mais a margem."
       }
     }
   },

@@ -586,7 +586,7 @@
     "margins": {
       "open": "Yearly margins",
       "title": "Yearly margins for {{year}}",
-      "description": "Pick the categories you want to follow over the whole year and give each one a margin: extra money for the year on top of the monthly plans. Leave the margin at 0 to only carry unspent money from month to month.",
+      "description": "Pick the categories you want to follow over the whole year and give each one a margin: extra money for the year on top of the monthly plans. Monthly budgets don't change: what each month leaves over (or overspends) adds to the year's free amount. With a margin of 0, that amount is just the result of the months.",
       "inherited": "These are the margins from {{fromYear}}. Saving makes them the margins for {{year}}.",
       "conflict": "These margins were changed somewhere else. The latest version was loaded; check it and save again.",
       "enableFor": "Follow {{category}} over the year",
@@ -595,26 +595,53 @@
       "save": "Save"
     },
     "plan": {
-      "freeNow": "Free now",
-      "freeNowTotal": "Free now in planned categories",
-      "freeNowHint": "For every category with annual planning: its margin, plus what was left (or overspent) in finished months, plus what is left this month.",
-      "toWatch": "Ahead of pace",
-      "toWatchHint": "Categories spending faster than planned for this point of the year, or that already used up their money for the year.",
-      "sinceJanuary": "Planned vs spent since January",
+      "pageDescription": "For each category with a yearly margin: how much you can still spend this year without leaving the plan. The others show this year's spending against what was budgeted.",
       "noPlannedCategories": "Annual planning is on, but no category has a yearly margin for this year yet.",
-      "paceSentence": "{{spent}}% of the {{envelope}} for the year spent, with {{year}}% of the year gone",
-      "envelopeBarTooltip": "Spent {{spent}} of {{envelope}}. The line marks {{expected}}, what was expected by now.",
+      "attentionTitle_one": "1 category needs attention:",
+      "attentionTitle_other": "{{count}} categories need attention:",
+      "otherPlannedTitle": "Other categories with a yearly margin",
+      "unplannedTitle": "Other categories",
+      "unplannedDescription": "No yearly margin: they show this year's spending against what was budgeted so far.",
+      "remainingLabel": "Left to spend until December",
+      "remainingLabelYearEnded": "Left over at the end of the year",
+      "perMonth_one": "About {{amount}}/month for the month left.",
+      "perMonth_other": "About {{amount}}/month for the {{count}} months left.",
+      "perMonthWithCurrent_one": "{{amount}} for the rest of {{month}}.",
+      "perMonthWithCurrent_other": "About {{amount}}/month for the {{count}} months left, counting {{month}}.",
+      "perMonthShort": "(≈ {{amount}}/month)",
+      "remainingShort": "<b>{{amount}}</b> left until December",
+      "remainingShortYearEnded": "<b>{{amount}}</b> left over at the end of the year",
+      "paceSentence": "So far you have spent {{spent}}. By this point of the year, the plan expected about {{expected}}.",
+      "aheadOfPlan": "You are {{amount}} above that.",
+      "behindPlan": "You are {{amount}} below that.",
+      "noSlackHint": "There is no slack left: to end the year within the plan, the coming months must stay under budget.",
+      "receivedNote": "Includes {{amount}} that came from other categories.",
       "pace": {
-        "green": "On pace",
-        "amber": "Spending faster than planned",
-        "red": "Money for the year used up"
+        "green": "On plan",
+        "amber": "Spending fast",
+        "red": "No slack left"
       },
-      "statement": {
-        "margin": "Yearly margin",
-        "closedMonths": "Planned − spent, {{from}} to {{to}}",
+      "months": {
+        "title": "What each month left (budget minus spending)",
+        "toSpend": "to spend",
+        "futureHint": "Grey months haven't started yet and show their budget. ≈ means the month has no budget yet and the latest one is used.",
+        "closedTooltip": "{{month}}: budget {{planned}}, spent {{spent}}",
+        "currentTooltip": "{{month}} (current month): budget {{planned}}, spent so far {{spent}}",
+        "futureTooltip": "{{month}}: budget {{planned}}",
+        "estimateTooltip": "{{month}}: no budget yet, counted as {{planned}} (the latest budget)",
+        "noBudgetTooltip": "{{month}}: no budget, not counted for the year"
+      },
+      "breakdown": {
+        "title": "How we got to {{amount}}",
+        "budgets": "Budgets from January to December",
+        "margin": "Margin you set for the year",
         "received": "Received from other categories",
         "routedOut": "Sent to other categories",
-        "thisMonth": "Left in {{month}}"
+        "spent": "Spent this year",
+        "remaining": "Left",
+        "split": "Of this, {{normal}} is the normal budget for the rest of the year. The other {{extra}} is your slack: what you can spend on top without leaving the plan.",
+        "splitShort": "The normal budget for the rest of the year is {{normal}}, but you have already spent {{missing}} more than the year allows. To end within the plan, the coming months must make up that difference.",
+        "notStarted": "The year hasn't started: for now it is just the year's budgets plus the margin."
       }
     }
   },

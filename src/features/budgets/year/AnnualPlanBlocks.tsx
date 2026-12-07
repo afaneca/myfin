@@ -1,18 +1,29 @@
+import { ExpandMore } from '@mui/icons-material';
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   alpha,
   Box,
+  Chip,
   Stack,
   Tooltip,
   Typography,
   useTheme,
 } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
-import { useTranslation } from 'react-i18next';
+import type { ReactNode } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import { useUserData } from '../../../providers/UserProvider.tsx';
 import type {
   AnnualPlanCategory,
+  AnnualPlanMonth,
   AnnualPlanPace,
 } from '../../../services/budget/budgetServices.ts';
-import { getMonthsFullName } from '../../../utils/dateUtils.ts';
+import {
+  getMonthsFullName,
+  getMonthsShortName,
+} from '../../../utils/dateUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 
 export const paceColor = (theme: Theme, pace: AnnualPlanPace) => {
@@ -43,249 +54,546 @@ export const paceRank = (pace: AnnualPlanPace | undefined) => {
   }
 };
 
-const percentage = (value: number, total: number) =>
-  total > 0 ? Math.round((value / total) * 100) : 0;
+const roundCents = (value: number) => Math.round(value * 100) / 100;
 
-type Props = {
-  plan: AnnualPlanCategory;
-  yearFraction: number;
-  currentMonth: number;
+const isFutureMonth = (month: AnnualPlanMonth, currentMonth: number) =>
+  !month.is_closed && month.month !== currentMonth;
+
+/** What is left to spend until December: the free amount plus the budgets of the months still to come. */
+export const getRemainingForYear = (
+  plan: AnnualPlanCategory,
+  currentMonth: number,
+) =>
+  roundCents(
+    plan.free_now +
+      plan.months
+        .filter((month) => isFutureMonth(month, currentMonth))
+        .reduce((sum, month) => sum + month.planned, 0),
+  );
+
+/** Months not yet closed, the current one included. */
+const getMonthsLeft = (plan: AnnualPlanCategory) =>
+  plan.months.filter((month) => !month.is_closed).length;
+
+/** Whole-unit amounts in the user's currency, for tight spaces. */
+const useFormatWholeCurrency = () => {
+  const { userSessionData } = useUserData();
+  const currency = userSessionData?.currency ?? 'EUR';
+  return (value: number, signed = false) =>
+    Intl.NumberFormat('en', {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 0,
+      minimumFractionDigits: 0,
+      signDisplay: signed ? 'exceptZero' : 'auto',
+    }).format(value);
 };
 
-/** Big "free now" figure with the pace sentence and an envelope bar with a marker for the expected spending. */
-export const PlanHeadline = ({
-  plan,
-  yearFraction,
-}: Omit<Props, 'currentMonth'>) => {
+export const PaceChip = ({ pace }: { pace: AnnualPlanPace }) => {
   const theme = useTheme();
   const { t } = useTranslation();
+  if (pace === 'none') return null;
+  const color = paceColor(theme, pace);
+  return (
+    <Chip
+      size="small"
+      label={t(`budgetYear.plan.pace.${pace}`)}
+      sx={{
+        fontWeight: 600,
+        color,
+        backgroundColor: alpha(color, 0.12),
+      }}
+    />
+  );
+};
+
+type MonthCell = {
+  key: number;
+  label: string;
+  value: string;
+  caption?: string;
+  tooltip: string;
+  tone: 'good' | 'bad' | 'even' | 'current' | 'future' | 'none';
+};
+
+const useMonthCells = (plan: AnnualPlanCategory, currentMonth: number) => {
+  const { t } = useTranslation();
+  const formatWhole = useFormatWholeCurrency();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const color = paceColor(theme, plan.pace);
-  const spentShare = percentage(plan.spent_ytd, plan.envelope);
-  const expectedShare = percentage(plan.expected_to_date, plan.envelope);
-  const barSpent = Math.min(spentShare, 100);
-  const barExpected = Math.min(expectedShare, 100);
+
+  return plan.months.map((month): MonthCell => {
+    const label = getMonthsShortName(month.month);
+    const fullName = getMonthsFullName(month.month);
+    const result = roundCents(month.planned - month.actual);
+    if (month.month === currentMonth) {
+      return {
+        key: month.month,
+        label,
+        value: formatWhole(result, result < 0),
+        caption: result < 0 ? undefined : t('budgetYear.plan.months.toSpend'),
+        tooltip: t('budgetYear.plan.months.currentTooltip', {
+          month: fullName,
+          planned: formatNumberAsCurrency.invoke(month.planned),
+          spent: formatNumberAsCurrency.invoke(month.actual),
+        }),
+        tone: result < 0 ? 'bad' : 'current',
+      };
+    }
+    if (isFutureMonth(month, currentMonth)) {
+      return {
+        key: month.month,
+        label,
+        value: `${month.is_estimate ? '≈ ' : ''}${formatWhole(month.planned)}`,
+        tooltip: t(
+          month.is_estimate
+            ? 'budgetYear.plan.months.estimateTooltip'
+            : 'budgetYear.plan.months.futureTooltip',
+          {
+            month: fullName,
+            planned: formatNumberAsCurrency.invoke(month.planned),
+          },
+        ),
+        tone: 'future',
+      };
+    }
+    if (!month.has_budget) {
+      return {
+        key: month.month,
+        label,
+        value: '—',
+        tooltip: t('budgetYear.plan.months.noBudgetTooltip', {
+          month: fullName,
+        }),
+        tone: 'none',
+      };
+    }
+    let tone: MonthCell['tone'] = 'even';
+    if (result > 0) tone = 'good';
+    else if (result < 0) tone = 'bad';
+    return {
+      key: month.month,
+      label,
+      value: formatWhole(result, true),
+      tooltip: t('budgetYear.plan.months.closedTooltip', {
+        month: fullName,
+        planned: formatNumberAsCurrency.invoke(month.planned),
+        spent: formatNumberAsCurrency.invoke(month.actual),
+      }),
+      tone,
+    };
+  });
+};
+
+/** Twelve cells: what each closed month left over or overspent, what is left this month, and the budgets still to come. */
+const MonthResults = ({
+  plan,
+  currentMonth,
+}: {
+  plan: AnnualPlanCategory;
+  currentMonth: number;
+}) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const cells = useMonthCells(plan, currentMonth);
+
+  const toneStyle = (tone: MonthCell['tone']) => {
+    switch (tone) {
+      case 'good':
+        return {
+          backgroundColor: alpha(theme.palette.success.main, 0.14),
+          color: theme.palette.success.dark,
+        };
+      case 'bad':
+        return {
+          backgroundColor: alpha(theme.palette.error.main, 0.14),
+          color: theme.palette.error.dark,
+        };
+      case 'even':
+        return {
+          backgroundColor: alpha(theme.palette.info.main, 0.14),
+          color: theme.palette.info.dark,
+        };
+      case 'current':
+        return {
+          border: `2px solid ${theme.palette.text.primary}`,
+          color: theme.palette.text.primary,
+        };
+      case 'none':
+        return {
+          border: `1px dashed ${theme.palette.divider}`,
+          color: theme.palette.text.secondary,
+        };
+      default:
+        return {
+          backgroundColor: alpha(theme.palette.text.primary, 0.06),
+          color: theme.palette.text.secondary,
+        };
+    }
+  };
 
   return (
     <Box>
-      <Typography variant="caption" color="text.secondary">
-        {t('budgetYear.plan.freeNow')}
+      <Typography variant="body2" color="text.secondary" mb={0.75}>
+        {t('budgetYear.plan.months.title')}
       </Typography>
-      <Typography
-        variant="h4"
-        fontWeight={700}
+      <Box
         sx={{
-          color: plan.free_now < 0 ? 'error.main' : 'text.primary',
-          lineHeight: 1.1,
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'repeat(4, minmax(0, 1fr))',
+            sm: 'repeat(6, minmax(0, 1fr))',
+            lg: 'repeat(12, minmax(0, 1fr))',
+          },
+          gap: 0.5,
         }}
       >
-        {formatNumberAsCurrency.invoke(plan.free_now)}
-      </Typography>
-      {plan.pace !== 'none' && (
-        <Typography variant="body2" fontWeight={600} sx={{ color, mt: 0.5 }}>
-          {t(`budgetYear.plan.pace.${plan.pace}`)}
+        {cells.map((cell) => (
+          <Tooltip key={cell.key} title={cell.tooltip} placement="top">
+            <Box
+              aria-label={cell.tooltip}
+              sx={{
+                borderRadius: 1,
+                px: 0.25,
+                py: 0.75,
+                textAlign: 'center',
+                minWidth: 0,
+                ...toneStyle(cell.tone),
+              }}
+            >
+              <Typography sx={{ fontSize: 11, lineHeight: 1.2 }}>
+                {cell.label}
+              </Typography>
+              <Typography
+                sx={{
+                  fontSize: 13,
+                  fontWeight: cell.tone === 'future' ? 400 : 700,
+                  lineHeight: 1.3,
+                  whiteSpace: 'nowrap',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {cell.value}
+              </Typography>
+              {cell.caption && (
+                <Typography sx={{ fontSize: 10, lineHeight: 1.2 }}>
+                  {cell.caption}
+                </Typography>
+              )}
+            </Box>
+          </Tooltip>
+        ))}
+      </Box>
+      {currentMonth > 0 && currentMonth < 12 && (
+        <Typography variant="caption" color="text.secondary">
+          {t('budgetYear.plan.months.futureHint')}
         </Typography>
       )}
-      <Typography variant="body2" color="text.secondary" mt={0.5}>
-        {t('budgetYear.plan.paceSentence', {
-          spent: spentShare,
-          year: Math.round(yearFraction * 100),
-          envelope: formatNumberAsCurrency.invoke(plan.envelope),
-        })}
-      </Typography>
-      <Tooltip
-        title={t('budgetYear.plan.envelopeBarTooltip', {
-          spent: formatNumberAsCurrency.invoke(plan.spent_ytd),
-          expected: formatNumberAsCurrency.invoke(plan.expected_to_date),
-          envelope: formatNumberAsCurrency.invoke(plan.envelope),
-        })}
-        placement="top"
-      >
-        <Box
-          role="img"
-          aria-label={t('budgetYear.plan.envelopeBarTooltip', {
-            spent: formatNumberAsCurrency.invoke(plan.spent_ytd),
-            expected: formatNumberAsCurrency.invoke(plan.expected_to_date),
-            envelope: formatNumberAsCurrency.invoke(plan.envelope),
-          })}
-          sx={{
-            position: 'relative',
-            height: 14,
-            mt: 1,
-            borderRadius: 7,
-            backgroundColor: alpha(theme.palette.text.primary, 0.08),
-            overflow: 'hidden',
-          }}
-        >
-          <Box
-            sx={{
-              position: 'absolute',
-              inset: 0,
-              width: `${barSpent}%`,
-              borderRadius: 7,
-              backgroundColor:
-                plan.pace === 'none' ? theme.palette.info.main : color,
-            }}
-          />
-          {plan.pace !== 'none' && (
-            <Box
-              sx={{
-                position: 'absolute',
-                top: 0,
-                bottom: 0,
-                left: `calc(${barExpected}% - 1px)`,
-                width: 2,
-                backgroundColor: theme.palette.text.primary,
-              }}
-            />
-          )}
-        </Box>
-      </Tooltip>
     </Box>
   );
 };
 
-/** Line-by-line statement of where "free now" comes from. */
-export const PoolStatement = ({
-  plan,
-  currentMonth,
-}: Omit<Props, 'yearFraction'>) => {
-  const { t } = useTranslation();
-  const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const closedMonths = plan.months.filter(
-    (month) => month.is_closed && month.has_budget,
-  );
-  const closedSurplus =
-    Math.round(
-      closedMonths.reduce(
-        (sum, month) => sum + month.planned - month.actual,
-        0,
-      ) * 100,
-    ) / 100;
-  const signed = (value: number) =>
-    `${value >= 0 ? '+' : '−'} ${formatNumberAsCurrency.invoke(Math.abs(value))}`;
-
-  const lines: Array<{ label: string; value: number }> = [
-    { label: t('budgetYear.plan.statement.margin'), value: plan.margin },
-  ];
-  if (closedMonths.length > 0) {
-    lines.push({
-      label: t('budgetYear.plan.statement.closedMonths', {
-        from: getMonthsFullName(closedMonths[0].month),
-        to: getMonthsFullName(closedMonths[closedMonths.length - 1].month),
-      }),
-      value: closedSurplus,
-    });
-  }
-  if (plan.received > 0) {
-    lines.push({
-      label: t('budgetYear.plan.statement.received'),
-      value: plan.received,
-    });
-  }
-  if (plan.routed_out > 0) {
-    lines.push({
-      label: t('budgetYear.plan.statement.routedOut'),
-      value: -plan.routed_out,
-    });
-  }
-  if (currentMonth > 0) {
-    lines.push({
-      label: t('budgetYear.plan.statement.thisMonth', {
-        month: getMonthsFullName(currentMonth),
-      }),
-      value: plan.this_month_remaining,
-    });
-  }
-
-  return (
-    <Box
-      component="dl"
+const StatementLine = ({
+  label,
+  value,
+  bold,
+}: {
+  label: ReactNode;
+  value: string;
+  bold?: boolean;
+}) => (
+  <>
+    <Typography
+      component="dt"
+      variant="body2"
+      color={bold ? 'text.primary' : 'text.secondary'}
+      fontWeight={bold ? 700 : 400}
+      sx={
+        bold
+          ? { borderTop: '1px solid', borderColor: 'divider', pt: 0.75 }
+          : undefined
+      }
+    >
+      {label}
+    </Typography>
+    <Typography
+      component="dd"
+      variant="body2"
+      fontWeight={bold ? 700 : 400}
       sx={{
         m: 0,
-        display: 'grid',
-        gridTemplateColumns: '1fr auto',
-        columnGap: 2,
-        rowGap: 0.5,
-        fontSize: 14,
+        textAlign: 'right',
+        fontVariantNumeric: 'tabular-nums',
+        whiteSpace: 'nowrap',
+        ...(bold
+          ? { borderTop: '1px solid', borderColor: 'divider', pt: 0.75 }
+          : {}),
       }}
     >
-      {lines.map((line) => (
-        <Box key={line.label} sx={{ display: 'contents' }}>
-          <Typography component="dt" variant="body2" color="text.secondary">
-            {line.label}
-          </Typography>
-          <Typography
-            component="dd"
-            variant="body2"
-            sx={{
-              m: 0,
-              textAlign: 'right',
-              fontVariantNumeric: 'tabular-nums',
-            }}
-          >
-            {signed(line.value)}
-          </Typography>
+      {value}
+    </Typography>
+  </>
+);
+
+/** How the amount left for the year adds up, and how much of it is above the normal budgets. */
+const RemainingBreakdown = ({
+  plan,
+  currentMonth,
+  remaining,
+}: {
+  plan: AnnualPlanCategory;
+  currentMonth: number;
+  remaining: number;
+}) => {
+  const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const plannedYear = roundCents(
+    plan.months.reduce((sum, month) => sum + month.planned, 0),
+  );
+  const normalAhead = roundCents(remaining - plan.free_now);
+  const signed = (value: number) =>
+    `${value < 0 ? '−' : '+'} ${formatNumberAsCurrency.invoke(Math.abs(value))}`;
+
+  return (
+    <Accordion
+      disableGutters
+      elevation={0}
+      sx={{
+        backgroundColor: 'transparent',
+        borderTop: '1px solid',
+        borderColor: 'divider',
+        '&::before': { display: 'none' },
+      }}
+    >
+      <AccordionSummary expandIcon={<ExpandMore />} sx={{ px: 0 }}>
+        <Typography variant="body2" fontWeight={600}>
+          {t('budgetYear.plan.breakdown.title', {
+            amount: formatNumberAsCurrency.invoke(remaining),
+          })}
+        </Typography>
+      </AccordionSummary>
+      <AccordionDetails sx={{ px: 0, pt: 0 }}>
+        <Box
+          component="dl"
+          sx={{
+            m: 0,
+            display: 'grid',
+            gridTemplateColumns: '1fr auto',
+            columnGap: 3,
+            rowGap: 0.75,
+            maxWidth: 480,
+          }}
+        >
+          <StatementLine
+            label={t('budgetYear.plan.breakdown.budgets')}
+            value={formatNumberAsCurrency.invoke(plannedYear)}
+          />
+          <StatementLine
+            label={t('budgetYear.plan.breakdown.margin')}
+            value={signed(plan.margin)}
+          />
+          {plan.received > 0 && (
+            <StatementLine
+              label={t('budgetYear.plan.breakdown.received')}
+              value={signed(plan.received)}
+            />
+          )}
+          {plan.routed_out > 0 && (
+            <StatementLine
+              label={t('budgetYear.plan.breakdown.routedOut')}
+              value={signed(-plan.routed_out)}
+            />
+          )}
+          <StatementLine
+            label={t('budgetYear.plan.breakdown.spent')}
+            value={signed(-plan.spent_ytd)}
+          />
+          <StatementLine
+            bold
+            label={t('budgetYear.plan.breakdown.remaining')}
+            value={formatNumberAsCurrency.invoke(remaining)}
+          />
         </Box>
-      ))}
-      <Typography
-        component="dt"
-        variant="body2"
-        fontWeight={700}
-        sx={{ borderTop: '1px solid', borderColor: 'divider', pt: 0.5 }}
-      >
-        {t('budgetYear.plan.freeNow')}
-      </Typography>
-      <Typography
-        component="dd"
-        variant="body2"
-        fontWeight={700}
-        sx={{
-          m: 0,
-          textAlign: 'right',
-          borderTop: '1px solid',
-          borderColor: 'divider',
-          pt: 0.5,
-          fontVariantNumeric: 'tabular-nums',
-        }}
-      >
-        {formatNumberAsCurrency.invoke(plan.free_now)}
-      </Typography>
-    </Box>
+        {normalAhead > 0 && (
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            mt={1.5}
+            sx={{ maxWidth: 640 }}
+          >
+            {plan.free_now >= 0
+              ? t('budgetYear.plan.breakdown.split', {
+                  normal: formatNumberAsCurrency.invoke(normalAhead),
+                  extra: formatNumberAsCurrency.invoke(plan.free_now),
+                })
+              : t('budgetYear.plan.breakdown.splitShort', {
+                  normal: formatNumberAsCurrency.invoke(normalAhead),
+                  missing: formatNumberAsCurrency.invoke(-plan.free_now),
+                })}
+          </Typography>
+        )}
+        {currentMonth === 0 && plan.months.every((m) => !m.is_closed) && (
+          <Typography variant="body2" color="text.secondary" mt={1.5}>
+            {t('budgetYear.plan.breakdown.notStarted')}
+          </Typography>
+        )}
+      </AccordionDetails>
+    </Accordion>
   );
 };
 
-/** Compact "free now" figure for list rows. */
-export const PlanCompact = ({ plan }: { plan: AnnualPlanCategory }) => {
+type PlanProps = {
+  plan: AnnualPlanCategory;
+  currentMonth: number;
+};
+
+const useRemainingText = () => {
+  const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  return (plan: AnnualPlanCategory, currentMonth: number) => {
+    const remaining = getRemainingForYear(plan, currentMonth);
+    const monthsLeft = getMonthsLeft(plan);
+    const perMonth =
+      monthsLeft > 0 && remaining > 0 ? roundCents(remaining / monthsLeft) : 0;
+    return {
+      remaining,
+      monthsLeft,
+      perMonth,
+      perMonthText:
+        perMonth > 0
+          ? t(
+              currentMonth > 0
+                ? 'budgetYear.plan.perMonthWithCurrent'
+                : 'budgetYear.plan.perMonth',
+              {
+                amount: formatNumberAsCurrency.invoke(perMonth),
+                count: monthsLeft,
+                month: currentMonth > 0 ? getMonthsFullName(currentMonth) : '',
+              },
+            )
+          : '',
+    };
+  };
+};
+
+/** Detailed block for a favorite category with a yearly margin. */
+export const PlanDetails = ({ plan, currentMonth }: PlanProps) => {
   const theme = useTheme();
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const remainingText = useRemainingText();
+  const { remaining, monthsLeft, perMonthText } = remainingText(
+    plan,
+    currentMonth,
+  );
+  const paceDifference = roundCents(plan.spent_ytd - plan.expected_to_date);
+  const color = paceColor(theme, plan.pace);
+
   return (
-    <Tooltip
-      title={plan.pace !== 'none' ? t(`budgetYear.plan.pace.${plan.pace}`) : ''}
-      placement="top"
-    >
-      <Stack direction="row" alignItems="baseline" gap={0.5}>
-        <Box
-          sx={{
-            width: 8,
-            height: 8,
-            borderRadius: '50%',
-            backgroundColor: paceColor(theme, plan.pace),
-            alignSelf: 'center',
-          }}
-        />
+    <Stack gap={2}>
+      <Box>
         <Typography variant="body2" color="text.secondary">
-          {t('budgetYear.plan.freeNow')}
+          {monthsLeft > 0
+            ? t('budgetYear.plan.remainingLabel')
+            : t('budgetYear.plan.remainingLabelYearEnded')}
         </Typography>
         <Typography
-          variant="body2"
+          variant="h4"
           fontWeight={700}
-          sx={{ color: plan.free_now < 0 ? 'error.main' : 'text.primary' }}
+          sx={{
+            lineHeight: 1.15,
+            color: remaining < 0 ? 'error.main' : 'text.primary',
+          }}
         >
-          {formatNumberAsCurrency.invoke(plan.free_now)}
+          {formatNumberAsCurrency.invoke(remaining)}
         </Typography>
-      </Stack>
-    </Tooltip>
+        {perMonthText && (
+          <Typography variant="body2" color="text.secondary" mt={0.5}>
+            {perMonthText}
+          </Typography>
+        )}
+      </Box>
+
+      {plan.pace !== 'none' && (
+        <Typography
+          variant="body2"
+          sx={{
+            color,
+            backgroundColor: alpha(color, 0.08),
+            borderRadius: 1,
+            px: 1.5,
+            py: 1,
+          }}
+        >
+          {t('budgetYear.plan.paceSentence', {
+            spent: formatNumberAsCurrency.invoke(plan.spent_ytd),
+            expected: formatNumberAsCurrency.invoke(plan.expected_to_date),
+          })}{' '}
+          {paceDifference > 0
+            ? t('budgetYear.plan.aheadOfPlan', {
+                amount: formatNumberAsCurrency.invoke(paceDifference),
+              })
+            : t('budgetYear.plan.behindPlan', {
+                amount: formatNumberAsCurrency.invoke(-paceDifference),
+              })}
+          {plan.pace === 'red' && ` ${t('budgetYear.plan.noSlackHint')}`}
+        </Typography>
+      )}
+
+      <MonthResults plan={plan} currentMonth={currentMonth} />
+
+      {plan.received > 0 && (
+        <Typography variant="body2" color="text.secondary">
+          {t('budgetYear.plan.receivedNote', {
+            amount: formatNumberAsCurrency.invoke(plan.received),
+          })}
+        </Typography>
+      )}
+
+      <RemainingBreakdown
+        plan={plan}
+        currentMonth={currentMonth}
+        remaining={remaining}
+      />
+    </Stack>
+  );
+};
+
+/** One-line summary for a category with a yearly margin in the list. */
+export const PlanSummary = ({ plan, currentMonth }: PlanProps) => {
+  const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const remainingText = useRemainingText();
+  const { remaining, perMonth, monthsLeft } = remainingText(plan, currentMonth);
+
+  return (
+    <Stack
+      direction="row"
+      flexWrap="wrap"
+      alignItems="center"
+      columnGap={1.5}
+      rowGap={0.5}
+      justifyContent={{ xs: 'flex-start', md: 'flex-end' }}
+    >
+      <PaceChip pace={plan.pace} />
+      <Typography variant="body2">
+        <Trans
+          i18nKey={
+            monthsLeft > 0
+              ? 'budgetYear.plan.remainingShort'
+              : 'budgetYear.plan.remainingShortYearEnded'
+          }
+          values={{ amount: formatNumberAsCurrency.invoke(remaining) }}
+          components={{ b: <strong /> }}
+        />
+        {perMonth > 0 && (
+          <Box component="span" color="text.secondary">
+            {' '}
+            {t('budgetYear.plan.perMonthShort', {
+              amount: formatNumberAsCurrency.invoke(perMonth),
+            })}
+          </Box>
+        )}
+      </Typography>
+    </Stack>
   );
 };

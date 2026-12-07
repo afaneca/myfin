@@ -582,7 +582,7 @@
     "margins": {
       "open": "Marges annuelles",
       "title": "Marges annuelles {{year}}",
-      "description": "Choisissez les catégories à suivre sur toute l'année et donnez à chacune une marge : de l'argent en plus pour l'année, au-delà des budgets mensuels. Laissez la marge à 0 pour seulement reporter ce qui reste d'un mois à l'autre.",
+      "description": "Choisissez les catégories à suivre sur toute l'année et donnez à chacune une marge : de l'argent en plus pour l'année, au-delà des budgets mensuels. Les budgets mensuels ne changent pas : ce que chaque mois laisse (ou dépasse) s'ajoute au montant libre de l'année. Avec une marge de 0, ce montant est seulement le résultat des mois.",
       "inherited": "Ce sont les marges de {{fromYear}}. En enregistrant, elles deviennent les marges de {{year}}.",
       "conflict": "Ces marges ont été modifiées ailleurs. La dernière version a été chargée ; vérifiez-la et enregistrez à nouveau.",
       "enableFor": "Suivre {{category}} sur l'année",
@@ -591,26 +591,53 @@
       "save": "Enregistrer"
     },
     "plan": {
-      "freeNow": "Disponible maintenant",
-      "freeNowTotal": "Disponible maintenant dans les catégories planifiées",
-      "freeNowHint": "Pour chaque catégorie planifiée : sa marge, plus ce qui est resté (ou a été dépassé) dans les mois terminés, plus ce qui reste ce mois-ci.",
-      "toWatch": "En avance sur le rythme",
-      "toWatchHint": "Catégories qui dépensent plus vite que prévu pour ce moment de l'année, ou qui ont déjà épuisé l'argent de l'année.",
-      "sinceJanuary": "Prévu et dépensé depuis janvier",
+      "pageDescription": "Pour chaque catégorie avec une marge annuelle : combien vous pouvez encore dépenser cette année sans sortir du plan. Les autres montrent les dépenses de l'année par rapport au budget.",
       "noPlannedCategories": "La planification annuelle est activée, mais aucune catégorie n'a encore de marge annuelle pour cette année.",
-      "paceSentence": "{{spent}} % des {{envelope}} de l'année dépensés ; {{year}} % de l'année écoulée",
-      "envelopeBarTooltip": "{{spent}} dépensés sur {{envelope}}. La ligne indique {{expected}}, ce qui était attendu à ce jour.",
+      "attentionTitle_one": "1 catégorie demande votre attention :",
+      "attentionTitle_other": "{{count}} catégories demandent votre attention :",
+      "otherPlannedTitle": "Autres catégories avec une marge annuelle",
+      "unplannedTitle": "Autres catégories",
+      "unplannedDescription": "Sans marge annuelle : elles montrent les dépenses de l'année par rapport au budget prévu jusqu'ici.",
+      "remainingLabel": "Reste à dépenser jusqu'en décembre",
+      "remainingLabelYearEnded": "Reste à la fin de l'année",
+      "perMonth_one": "Environ {{amount}}/mois pour le mois restant.",
+      "perMonth_other": "Environ {{amount}}/mois pour les {{count}} mois restants.",
+      "perMonthWithCurrent_one": "{{amount}} pour le reste de {{month}}.",
+      "perMonthWithCurrent_other": "Environ {{amount}}/mois pour les {{count}} mois restants, {{month}} compris.",
+      "perMonthShort": "(≈ {{amount}}/mois)",
+      "remainingShort": "Reste <b>{{amount}}</b> jusqu'en décembre",
+      "remainingShortYearEnded": "Reste <b>{{amount}}</b> à la fin de l'année",
+      "paceSentence": "Jusqu'ici vous avez dépensé {{spent}}. À ce stade de l'année, le plan prévoyait environ {{expected}}.",
+      "aheadOfPlan": "Vous êtes {{amount}} au-dessus.",
+      "behindPlan": "Vous êtes {{amount}} en dessous.",
+      "noSlackHint": "Il n'y a plus de marge : pour finir l'année dans le plan, les prochains mois doivent rester sous le budget.",
+      "receivedNote": "Comprend {{amount}} venus d'autres catégories.",
       "pace": {
-        "green": "Dans le rythme",
-        "amber": "Dépense plus vite que prévu",
-        "red": "Argent de l'année épuisé"
+        "green": "Dans le plan",
+        "amber": "Dépenses rapides",
+        "red": "Plus de marge"
       },
-      "statement": {
-        "margin": "Marge annuelle",
-        "closedMonths": "Prévu − dépensé, de {{from}} à {{to}}",
+      "months": {
+        "title": "Ce que chaque mois a laissé (budget moins dépenses)",
+        "toSpend": "à dépenser",
+        "futureHint": "Les mois en gris ne sont pas encore arrivés et montrent leur budget. ≈ signifie que le mois n'a pas encore de budget et que le dernier est utilisé.",
+        "closedTooltip": "{{month}} : budget {{planned}}, dépensé {{spent}}",
+        "currentTooltip": "{{month}} (mois en cours) : budget {{planned}}, dépensé jusqu'ici {{spent}}",
+        "futureTooltip": "{{month}} : budget {{planned}}",
+        "estimateTooltip": "{{month}} : pas encore de budget, compté comme {{planned}} (le dernier budget)",
+        "noBudgetTooltip": "{{month}} : pas de budget, non compté pour l'année"
+      },
+      "breakdown": {
+        "title": "Comment on arrive à {{amount}}",
+        "budgets": "Budgets de janvier à décembre",
+        "margin": "Marge fixée pour l'année",
         "received": "Reçu d'autres catégories",
         "routedOut": "Envoyé vers d'autres catégories",
-        "thisMonth": "Reste en {{month}}"
+        "spent": "Dépensé cette année",
+        "remaining": "Reste",
+        "split": "Dont {{normal}} de budget normal pour le reste de l'année. Les {{extra}} restants sont votre marge : ce que vous pouvez dépenser en plus sans sortir du plan.",
+        "splitShort": "Le budget normal pour le reste de l'année est de {{normal}}, mais vous avez déjà dépensé {{missing}} de plus que ce que l'année permet. Pour finir dans le plan, les prochains mois doivent compenser cette différence.",
+        "notStarted": "L'année n'a pas commencé : pour l'instant, c'est seulement les budgets de l'année plus la marge."
       }
     }
   },

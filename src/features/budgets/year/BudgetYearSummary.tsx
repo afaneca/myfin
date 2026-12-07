@@ -12,7 +12,6 @@ import {
   alpha,
   Box,
   Button,
-  Divider,
   IconButton,
   InputAdornment,
   Paper,
@@ -47,9 +46,9 @@ import {
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import AnnualMarginsDialog from './AnnualMarginsDialog.tsx';
 import {
-  PlanCompact,
-  PlanHeadline,
-  PoolStatement,
+  PaceChip,
+  PlanDetails,
+  PlanSummary,
   paceColor,
   paceRank,
 } from './AnnualPlanBlocks.tsx';
@@ -451,7 +450,6 @@ type CategoryProps = {
   isFavorite: boolean;
   onToggleFavorite: () => void;
   plan?: AnnualPlanCategory;
-  yearFraction: number;
   currentMonth: number;
 };
 
@@ -461,17 +459,10 @@ const FavoriteCategoryCard = ({
   isFavorite,
   onToggleFavorite,
   plan,
-  yearFraction,
   currentMonth: planCurrentMonth,
 }: CategoryProps) => {
   const theme = useTheme();
-  const { t } = useTranslation();
-  const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const statusText = useStatusText();
   const status = getSpendStatus(category.planned_ytd, category.actual_ytd);
-  const currentMonth = category.months.find(
-    (month) => month.month === lastMonthToDate,
-  );
 
   return (
     <Box
@@ -501,23 +492,39 @@ const FavoriteCategoryCard = ({
         >
           {category.name}
         </Typography>
+        {plan && <PaceChip pace={plan.pace} />}
         <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />
       </Stack>
 
-      {plan && (
-        <>
-          <PlanHeadline plan={plan} yearFraction={yearFraction} />
-          <Box mt={1.5} mb={2}>
-            <PoolStatement plan={plan} currentMonth={planCurrentMonth} />
-          </Box>
-          <Divider sx={{ mb: 1.5 }} />
-          <Typography variant="caption" color="text.secondary">
-            {t('budgetYear.plan.sinceJanuary')}
-          </Typography>
-        </>
+      {plan ? (
+        <PlanDetails plan={plan} currentMonth={planCurrentMonth} />
+      ) : (
+        <FavoriteSpendDetails
+          category={category}
+          lastMonthToDate={lastMonthToDate}
+        />
       )}
+    </Box>
+  );
+};
+
+const FavoriteSpendDetails = ({
+  category,
+  lastMonthToDate,
+}: Pick<CategoryProps, 'category' | 'lastMonthToDate'>) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const statusText = useStatusText();
+  const status = getSpendStatus(category.planned_ytd, category.actual_ytd);
+  const currentMonth = category.months.find(
+    (month) => month.month === lastMonthToDate,
+  );
+
+  return (
+    <>
       <Typography
-        variant={plan ? 'subtitle1' : 'h6'}
+        variant="h6"
         fontWeight={700}
         sx={{ color: statusColor(theme, status), lineHeight: 1.3 }}
       >
@@ -561,7 +568,7 @@ const FavoriteCategoryCard = ({
       <Box mt={2}>
         <MonthBars months={category.months} lastMonthToDate={lastMonthToDate} />
       </Box>
-    </Box>
+    </>
   );
 };
 
@@ -571,6 +578,7 @@ const CategoryRow = ({
   isFavorite,
   onToggleFavorite,
   plan,
+  currentMonth,
 }: CategoryProps) => {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -578,6 +586,35 @@ const CategoryRow = ({
   const statusText = useStatusText();
   const isExcluded = Number(category.exclude_from_budgets) === 1;
   const status = getSpendStatus(category.planned_ytd, category.actual_ytd);
+
+  if (plan) {
+    return (
+      <Stack
+        direction={{ xs: 'column', md: 'row' }}
+        alignItems={{ xs: 'stretch', md: 'center' }}
+        gap={1}
+        sx={{ py: 1.25, borderBottom: '1px solid', borderColor: 'divider' }}
+      >
+        <Stack
+          direction="row"
+          alignItems="center"
+          gap={1}
+          sx={{ flex: 1, minWidth: 0 }}
+        >
+          <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />
+          <CategoryIconBadge
+            iconKey={category.icon_key}
+            colorGradient={category.color_gradient}
+            size="compact"
+          />
+          <Typography fontWeight={600} noWrap title={category.name}>
+            {category.name}
+          </Typography>
+        </Stack>
+        <PlanSummary plan={plan} currentMonth={currentMonth} />
+      </Stack>
+    );
+  }
 
   return (
     <Box
@@ -641,7 +678,6 @@ const CategoryRow = ({
           columnGap={1}
           sx={{ width: { md: 210 }, flexShrink: 0 }}
         >
-          {plan && <PlanCompact plan={plan} />}
           <Typography variant="body2">
             <strong>
               {formatNumberAsCurrency.invoke(category.actual_ytd)}
@@ -746,7 +782,7 @@ const BudgetYearSummary = () => {
     [overview],
   );
 
-  const { favorites, others } = useMemo(() => {
+  const { favorites, plannedOthers, others } = useMemo(() => {
     const normalizedQuery = normalizeText(query.trim());
     const summaryCategories = summary?.categories ?? [];
     const listedIds = new Set(
@@ -789,12 +825,18 @@ const BudgetYearSummary = () => {
           paceRank(planById.get(left.category_id.toString())?.pace) -
           paceRank(planById.get(right.category_id.toString())?.pace),
       );
+    const others = visible.filter(
+      (category) => !favoriteIds.includes(category.category_id.toString()),
+    );
     return {
       favorites: visible.filter((category) =>
         favoriteIds.includes(category.category_id.toString()),
       ),
-      others: visible.filter(
-        (category) => !favoriteIds.includes(category.category_id.toString()),
+      plannedOthers: others.filter((category) =>
+        planById.has(category.category_id.toString()),
+      ),
+      others: others.filter(
+        (category) => !planById.has(category.category_id.toString()),
       ),
     };
   }, [summary, query, favoriteIds, planById]);
@@ -812,7 +854,11 @@ const BudgetYearSummary = () => {
     : 0;
   const hasCategories =
     (summary?.categories.length ?? 0) > 0 || planById.size > 0;
-  const hasMatches = favorites.length + others.length > 0;
+  const hasMatches =
+    favorites.length + plannedOthers.length + others.length > 0;
+  const categoriesToWatch = (overview?.categories ?? []).filter(
+    (plan) => plan.pace === 'amber' || plan.pace === 'red',
+  );
 
   const categoryProps = (category: BudgetYearSummaryCategory) => {
     const props = {
@@ -821,7 +867,6 @@ const BudgetYearSummary = () => {
       isFavorite: favoriteIds.includes(category.category_id.toString()),
       onToggleFavorite: () => toggleFavorite(category.category_id),
       plan: planById.get(category.category_id.toString()),
-      yearFraction: overview?.year_fraction ?? 0,
       currentMonth: overview?.current_month ?? 0,
     };
     return props;
@@ -882,7 +927,9 @@ const BudgetYearSummary = () => {
         mb={2}
         sx={{ maxWidth: 760 }}
       >
-        {t('budgetYear.description')}
+        {overview
+          ? t('budgetYear.plan.pageDescription')
+          : t('budgetYear.description')}
       </Typography>
 
       {summaryRequest.isError && (
@@ -929,57 +976,54 @@ const BudgetYearSummary = () => {
               {t('budgetYear.plan.noPlannedCategories')}
             </Alert>
           )}
-          <Stack direction="row" flexWrap="wrap" gap={1.5} mb={2}>
-            {overview && overview.categories.length > 0 && (
+          {categoriesToWatch.length > 0 && (
+            <Alert severity="warning" sx={{ mb: 2 }}>
+              <strong>
+                {t('budgetYear.plan.attentionTitle', {
+                  count: categoriesToWatch.length,
+                })}
+              </strong>{' '}
+              {categoriesToWatch.map((plan) => plan.name).join(', ')}
+            </Alert>
+          )}
+          {!overview && (
+            <Stack direction="row" flexWrap="wrap" gap={1.5} mb={2}>
               <Stat
-                label={t('budgetYear.plan.freeNowTotal')}
-                value={formatNumberAsCurrency.invoke(overview.totals.free_now)}
-                hint={t('budgetYear.plan.freeNowHint')}
+                label={t('budgetYear.plannedToDate')}
+                value={formatNumberAsCurrency.invoke(totals.planned_ytd)}
+                hint={t('budgetYear.plannedToDateHint')}
               />
-            )}
-            {overview && overview.totals.categories_to_watch > 0 && (
               <Stat
-                label={t('budgetYear.plan.toWatch')}
-                value={String(overview.totals.categories_to_watch)}
-                color={theme.palette.warning.main}
-                hint={t('budgetYear.plan.toWatchHint')}
+                label={t('budgetYear.spentToDate')}
+                value={formatNumberAsCurrency.invoke(totals.actual_ytd)}
               />
-            )}
-            <Stat
-              label={t('budgetYear.plannedToDate')}
-              value={formatNumberAsCurrency.invoke(totals.planned_ytd)}
-              hint={t('budgetYear.plannedToDateHint')}
-            />
-            <Stat
-              label={t('budgetYear.spentToDate')}
-              value={formatNumberAsCurrency.invoke(totals.actual_ytd)}
-            />
-            <Stat
-              label={
-                difference < 0
-                  ? t('budgetYear.overPlanTotal')
-                  : t('budgetYear.underPlanTotal')
-              }
-              value={formatNumberAsCurrency.invoke(Math.abs(difference))}
-              color={statusColor(theme, totalsStatus)}
-            />
-            {lastMonthToDate < 12 && (
               <Stat
-                label={t('budgetYear.plannedRestOfYear')}
-                value={formatNumberAsCurrency.invoke(plannedRestOfYear)}
-                hint={t('budgetYear.plannedRestOfYearHint')}
+                label={
+                  difference < 0
+                    ? t('budgetYear.overPlanTotal')
+                    : t('budgetYear.underPlanTotal')
+                }
+                value={formatNumberAsCurrency.invoke(Math.abs(difference))}
+                color={statusColor(theme, totalsStatus)}
               />
-            )}
-            {totals.unbudgeted_actual_ytd > 0 && (
-              <Stat
-                label={t('budgetYear.unbudgetedSpend')}
-                value={formatNumberAsCurrency.invoke(
-                  totals.unbudgeted_actual_ytd,
-                )}
-                hint={t('budgetYear.unbudgetedSpendHint')}
-              />
-            )}
-          </Stack>
+              {lastMonthToDate < 12 && (
+                <Stat
+                  label={t('budgetYear.plannedRestOfYear')}
+                  value={formatNumberAsCurrency.invoke(plannedRestOfYear)}
+                  hint={t('budgetYear.plannedRestOfYearHint')}
+                />
+              )}
+              {totals.unbudgeted_actual_ytd > 0 && (
+                <Stat
+                  label={t('budgetYear.unbudgetedSpend')}
+                  value={formatNumberAsCurrency.invoke(
+                    totals.unbudgeted_actual_ytd,
+                  )}
+                  hint={t('budgetYear.unbudgetedSpendHint')}
+                />
+              )}
+            </Stack>
+          )}
 
           {hasCategories && (
             <Stack
@@ -1006,7 +1050,7 @@ const BudgetYearSummary = () => {
                   },
                 }}
               />
-              <Legend />
+              {!overview && <Legend />}
             </Stack>
           )}
 
@@ -1047,8 +1091,35 @@ const BudgetYearSummary = () => {
             </Typography>
           )}
 
+          {plannedOthers.length > 0 && (
+            <Box mb={2}>
+              {favorites.length > 0 && (
+                <Typography variant="subtitle1" fontWeight={700}>
+                  {t('budgetYear.plan.otherPlannedTitle')}
+                </Typography>
+              )}
+              {plannedOthers.map((category) => (
+                <CategoryRow
+                  key={category.category_id.toString()}
+                  {...categoryProps(category)}
+                />
+              ))}
+            </Box>
+          )}
+
           {others.length > 0 && (
             <Box>
+              {overview && (
+                <Stack gap={0.5} mb={0.5}>
+                  <Typography variant="subtitle1" fontWeight={700}>
+                    {t('budgetYear.plan.unplannedTitle')}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {t('budgetYear.plan.unplannedDescription')}
+                  </Typography>
+                  <Legend />
+                </Stack>
+              )}
               {others.map((category) => (
                 <CategoryRow
                   key={category.category_id.toString()}
