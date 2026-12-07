@@ -521,9 +521,9 @@
       "availableUntilDecember": "Disponível até dezembro",
       "sentTo": "Enviado para {{category}}",
       "receivedFrom": "Recebido de {{category}}",
-      "noLeftoverMoves": "Em {{month}} não houve sobras enviadas nem recebidas.",
-      "leftoversClosedTitle": "Sobras de {{month}}",
-      "leftoversOpenTitle": "Destino das sobras de {{month}}",
+      "noLeftoverMoves": "Em {{month}} não houve excedente enviado nem recebido.",
+      "leftoversClosedTitle": "Excedente de {{month}}",
+      "leftoversOpenTitle": "Destino do excedente de {{month}}",
       "sectionTitle": "Ano de {{year}}",
       "openYear": "Ver o ano",
       "budgetedInYear": "Orçamentado no ano",
@@ -611,7 +611,7 @@
     "margins": {
       "open": "Margens anuais",
       "title": "Margens anuais de {{year}}",
-      "description": "Escolha as categorias a acompanhar ao longo do ano e dê a cada uma uma margem: dinheiro extra para o ano, além dos orçamentos mensais. Os orçamentos mensais não mudam: o que sobra (ou falta) em cada mês soma-se ao disponível do ano. Com margem 0, esse valor é só o resultado dos meses.",
+      "description": "Escolha as categorias a acompanhar ao longo do ano e dê a cada uma uma margem: dinheiro extra para o ano, além dos orçamentos mensais. Os orçamentos mensais não mudam: o excedente (ou o que falta) de cada mês soma-se ao disponível do ano. Com margem 0, esse valor é só o resultado dos meses.",
       "inherited": "Copiadas de {{fromYear}}. Ficam para {{year}} quando guardar.",
       "conflict": "As margens foram alteradas noutro lado. Foi carregada a versão mais recente; reveja e guarde de novo.",
       "enableFor": "Acompanhar {{category}} ao longo do ano",
@@ -654,7 +654,7 @@
         "red": "Margem esgotada"
       },
       "months": {
-        "title": "Sobras de cada mês",
+        "title": "Excedente de cada mês",
         "toSpend": "por gastar"
       },
       "breakdown": {
@@ -697,12 +697,12 @@
       }
     },
     "routes": {
-      "open": "Destino das sobras",
-      "title": "Destino das sobras em {{year}}",
+      "open": "Destino do excedente",
+      "title": "Destino do excedente em {{year}}",
       "inherited": "Copiados de {{fromYear}}. Ficam para {{year}} quando guardar.",
-      "joinsWithZeroMargin": "Recebe sobras, por isso passa a ter margem anual de 0",
+      "joinsWithZeroMargin": "Recebe excedente, por isso passa a ter margem anual de 0",
       "destination": "Destino",
-      "percentFor": "Percentagem da sobra de {{category}}",
+      "percentFor": "Percentagem do excedente de {{category}}",
       "add": "Outro destino",
       "remove": "Remover destino",
       "errors": {
@@ -715,7 +715,7 @@
       "howItWorks": "Como funciona",
       "rules": {
         "closedMonths": "Só contam os meses já fechados.",
-        "withMargin": "Com margem anual, a sobra tapa primeiro o que a categoria gastou a mais. O que não enviar fica nela.",
+        "withMargin": "Com margem anual, o excedente tapa primeiro o que a categoria gastou a mais. O que não enviar fica nela.",
         "withoutMargin": "Sem margem anual, o que não enviar sai do orçamento.",
         "receivers": "Quem recebe passa a ter margem anual (0 se ainda não tiver). O que recebe não volta a ser enviado."
       },
@@ -724,17 +724,17 @@
       "keepsLabel": "Fica na categoria",
       "leavesLabel": "Sai do orçamento",
       "pickDestination": "Escolha um destino",
-      "removeSource": "Deixar de enviar sobras",
-      "removeSourceFor": "Deixar de enviar sobras de {{category}}",
-      "addSource": "Enviar sobras de outra categoria",
-      "pickSource": "Que categoria envia as sobras?",
-      "empty": "Nenhuma categoria envia ainda as suas sobras.",
+      "removeSource": "Deixar de enviar excedente",
+      "removeSourceFor": "Deixar de enviar o excedente de {{category}}",
+      "addSource": "Enviar excedente de outra categoria",
+      "pickSource": "Que categoria envia o excedente?",
+      "empty": "Nenhuma categoria envia ainda o seu excedente.",
       "fixBeforeSaving_one": "Corrija 1 problema antes de guardar",
       "fixBeforeSaving_other": "Corrija {{count}} problemas antes de guardar"
     },
     "leftBudget": {
       "title": "Saiu do orçamento, mês a mês",
-      "description": "Sobras das categorias sem margem, menos o que gastaram a mais."
+      "description": "Excedente das categorias sem margem, menos o que gastaram a mais."
     },
     "tooltip": {
       "budget": "Orçamento",
