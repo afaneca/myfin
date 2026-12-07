@@ -40,7 +40,6 @@ import {
   LeftBudgetSection,
   MonthResults,
   PaceChip,
-  paceColor,
   structuredTooltipSlotProps,
   type TooltipContent,
   TooltipLines,
@@ -296,107 +295,162 @@ export const AnnualRowBadge = ({ annual }: { annual?: BudgetRowAnnual }) => {
   );
 };
 
-const DetailLine = ({
-  children,
-  color = 'text.secondary',
+/** Small figure with its label, used side by side in the year section. */
+const Figure = ({
+  label,
+  value,
+  color,
 }: {
-  children: ReactNode;
+  label: string;
+  value: string;
   color?: string;
 }) => (
-  <Typography sx={{ fontSize: 12, color, lineHeight: 1.5 }}>
-    {children}
-  </Typography>
+  <Box sx={{ minWidth: 0 }}>
+    <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
+      {label}
+    </Typography>
+    <Typography
+      sx={{
+        fontSize: 15,
+        fontWeight: 700,
+        color,
+        fontVariantNumeric: 'tabular-nums',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {value}
+    </Typography>
+  </Box>
 );
 
-/** What happens to this month's leftovers: what was sent and received, or the rules for when it closes. */
+/** One label and value per line, with the value aligned to the right. */
+const ValueRow = ({
+  label,
+  value,
+  color,
+}: {
+  label: ReactNode;
+  value: string;
+  color?: string;
+}) => (
+  <Stack
+    direction="row"
+    justifyContent="space-between"
+    alignItems="baseline"
+    gap={2}
+    sx={{ py: 0.5 }}
+  >
+    <Typography sx={{ fontSize: 13, minWidth: 0 }}>{label}</Typography>
+    <Typography
+      sx={{
+        fontSize: 13,
+        fontWeight: 600,
+        color,
+        fontVariantNumeric: 'tabular-nums',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {value}
+    </Typography>
+  </Stack>
+);
+
+const SectionTitle = ({ title, hint }: { title: string; hint?: string }) => (
+  <Box sx={{ mb: 0.5 }}>
+    <Typography sx={{ fontSize: 12, fontWeight: 650 }}>{title}</Typography>
+    {hint && (
+      <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
+        {hint}
+      </Typography>
+    )}
+  </Box>
+);
+
+/** What happens to this month's leftovers: what was sent and received, or where they go when it closes. */
 const LeftoverLines = ({ annual }: { annual: BudgetRowAnnual }) => {
+  const theme = useTheme();
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
   const name = useCategoryName(annual.categoryNames);
   const monthName = getMonthsFullName(annual.month);
   const tracked = Boolean(annual.plan);
+  const restLabel = t(
+    tracked
+      ? 'budgetDetails.annual.staysInCategory'
+      : 'budgetDetails.annual.leavesBudget',
+  );
 
   if (annual.monthClosed) {
-    const lines: ReactNode[] = [
-      ...annual.sent.map((item) => (
-        <DetailLine key={`sent-${item.category_id}`}>
-          {t('budgetDetails.annual.sentTo', {
-            amount: formatNumberAsCurrency.invoke(item.amount),
-            category: name(item.category_id),
-          })}
-        </DetailLine>
-      )),
-      ...annual.received.map((item) => (
-        <DetailLine key={`received-${item.category_id}`}>
-          {t('budgetDetails.annual.receivedFrom', {
-            amount: formatNumberAsCurrency.invoke(item.amount),
-            category: name(item.category_id),
-          })}
-        </DetailLine>
-      )),
-    ];
-    if (annual.leftBudget !== undefined && annual.leftBudget !== 0) {
-      lines.push(
-        <DetailLine
-          key="left"
-          color={annual.leftBudget < 0 ? 'error.main' : 'text.secondary'}
-        >
-          {t(
-            annual.leftBudget > 0
-              ? 'budgetDetails.annual.leftBudget'
-              : 'budgetDetails.annual.overspentLeftBudget',
-            {
-              amount: formatNumberAsCurrency.invoke(
-                Math.abs(annual.leftBudget),
-              ),
-            },
-          )}
-        </DetailLine>,
-      );
-    }
-    if (!lines.length) {
-      lines.push(
-        <DetailLine key="none">
-          {t('budgetDetails.annual.noLeftoverMoves', { month: monthName })}
-        </DetailLine>,
-      );
-    }
+    const hasLeft = annual.leftBudget !== undefined && annual.leftBudget !== 0;
+    const empty = !annual.sent.length && !annual.received.length && !hasLeft;
     return (
-      <Stack>
-        <Typography sx={{ fontSize: 12, fontWeight: 600, mb: 0.25 }}>
-          {t('budgetDetails.annual.leftoversClosedTitle', { month: monthName })}
-        </Typography>
-        {lines}
-      </Stack>
+      <Box>
+        <SectionTitle
+          title={t('budgetDetails.annual.leftoversClosedTitle', {
+            month: monthName,
+          })}
+          hint={
+            empty
+              ? t('budgetDetails.annual.noLeftoverMoves', { month: monthName })
+              : undefined
+          }
+        />
+        {annual.sent.map((item) => (
+          <ValueRow
+            key={`sent-${item.category_id}`}
+            label={`↗ ${t('budgetDetails.annual.sentTo', {
+              category: name(item.category_id),
+            })}`}
+            value={formatNumberAsCurrency.invoke(item.amount)}
+          />
+        ))}
+        {annual.received.map((item) => (
+          <ValueRow
+            key={`received-${item.category_id}`}
+            label={`↙ ${t('budgetDetails.annual.receivedFrom', {
+              category: name(item.category_id),
+            })}`}
+            value={formatNumberAsCurrency.invoke(item.amount)}
+          />
+        ))}
+        {hasLeft && annual.leftBudget !== undefined && (
+          <ValueRow
+            label={t(
+              annual.leftBudget > 0
+                ? 'budgetDetails.annual.leftBudgetRow'
+                : 'budgetDetails.annual.overspentRow',
+            )}
+            value={formatNumberAsCurrency.invoke(annual.leftBudget)}
+            color={annual.leftBudget < 0 ? theme.palette.error.main : undefined}
+          />
+        )}
+      </Box>
     );
   }
 
-  const restKey = tracked
-    ? 'budgetDetails.annual.restStays'
-    : 'budgetDetails.annual.restLeaves';
   const totalPercent = annual.rules.reduce(
     (sum, rule) => sum + rule.percent,
     0,
   );
   return (
-    <Stack>
-      <Typography sx={{ fontSize: 12, fontWeight: 600, mb: 0.25 }}>
-        {t('budgetDetails.annual.leftoversOpenTitle')}
-      </Typography>
+    <Box>
+      <SectionTitle
+        title={t('budgetDetails.annual.leftoversOpenTitle', {
+          month: monthName,
+        })}
+        hint={t('budgetDetails.annual.leftoversOpenHint')}
+      />
       {annual.rules.map((rule) => (
-        <DetailLine key={rule.category_id.toString()}>
-          {t('budgetDetails.annual.ruleTo', {
-            percent: rule.percent,
-            category: name(rule.category_id),
-          })}
-        </DetailLine>
+        <ValueRow
+          key={rule.category_id.toString()}
+          label={`↗ ${name(rule.category_id)}`}
+          value={`${rule.percent}%`}
+        />
       ))}
       {totalPercent < 100 && (
-        <DetailLine>
-          {t(annual.rules.length ? restKey : `${restKey}All`)}
-        </DetailLine>
+        <ValueRow label={restLabel} value={`${100 - totalPercent}%`} />
       )}
-    </Stack>
+    </Box>
   );
 };
 
@@ -409,6 +463,9 @@ export const AnnualRowDetails = ({ annual }: { annual: BudgetRowAnnual }) => {
   const remainingText = useRemainingText();
   const plan = annual.plan;
   const remaining = plan ? remainingText(plan, annual.currentMonth) : undefined;
+  const ytdDifference = annual.ytd
+    ? Math.round((annual.ytd.planned - annual.ytd.actual) * 100) / 100
+    : 0;
 
   return (
     <Box
@@ -432,9 +489,18 @@ export const AnnualRowDetails = ({ annual }: { annual: BudgetRowAnnual }) => {
         justifyContent="space-between"
         gap={1}
       >
-        <Typography sx={{ fontSize: 13, fontWeight: 650 }}>
-          {t('budgetDetails.annual.sectionTitle', { year: annual.year })}
-        </Typography>
+        <Box>
+          <Typography sx={{ fontSize: 13, fontWeight: 650 }}>
+            {t('budgetDetails.annual.sectionTitle', { year: annual.year })}
+          </Typography>
+          {!plan && annual.ytd && (
+            <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
+              {t('budgetDetails.annual.ytdRange', {
+                month: getMonthsFullName(Math.max(annual.ytd.lastMonth, 1)),
+              })}
+            </Typography>
+          )}
+        </Box>
         <Button
           size="small"
           endIcon={<ChevronRight sx={{ fontSize: 16 }} />}
@@ -447,55 +513,39 @@ export const AnnualRowDetails = ({ annual }: { annual: BudgetRowAnnual }) => {
         </Button>
       </Stack>
 
-      {plan && remaining ? (
-        <Stack gap={0.25}>
-          <Stack direction="row" alignItems="center" gap={0.75}>
-            <Box
-              sx={{
-                width: 8,
-                height: 8,
-                borderRadius: '50%',
-                flexShrink: 0,
-                bgcolor:
-                  plan.pace === 'none'
-                    ? theme.palette.text.disabled
-                    : paceColor(theme, plan.pace),
-              }}
-            />
-            <Typography sx={{ fontSize: 13 }}>
-              {t('budgetDetails.annual.availableUntilDecember')}:{' '}
-              <Box
-                component="span"
+      {plan && remaining && (
+        <Stack gap={1.5}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            gap={1}
+            flexWrap="wrap"
+          >
+            <Box>
+              <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
+                {t('budgetDetails.annual.availableUntilDecember')}
+              </Typography>
+              <Typography
                 sx={{
+                  fontSize: 20,
                   fontWeight: 700,
-                  color: remaining.remaining < 0 ? 'error.main' : 'inherit',
+                  lineHeight: 1.3,
+                  fontVariantNumeric: 'tabular-nums',
+                  color:
+                    remaining.remaining < 0 ? 'error.main' : 'text.primary',
                 }}
               >
                 {formatNumberAsCurrency.invoke(remaining.remaining)}
-              </Box>
-            </Typography>
+              </Typography>
+              {remaining.perMonthText && (
+                <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
+                  {remaining.perMonthText}
+                </Typography>
+              )}
+            </Box>
             <PaceChip pace={plan.pace} />
           </Stack>
-          {remaining.perMonthText && (
-            <DetailLine>{remaining.perMonthText}</DetailLine>
-          )}
-        </Stack>
-      ) : (
-        annual.ytd && (
-          <Typography sx={{ fontSize: 13 }}>
-            {t('budgetDetails.annual.ytdLine', {
-              spent: formatNumberAsCurrency.invoke(annual.ytd.actual),
-              planned: formatNumberAsCurrency.invoke(annual.ytd.planned),
-              month: getMonthsFullName(Math.max(annual.ytd.lastMonth, 1)),
-            })}
-          </Typography>
-        )
-      )}
-
-      <LeftoverLines annual={annual} />
-
-      {plan && remaining && (
-        <Stack gap={1.5}>
           <YearProgressBar plan={plan} remaining={remaining.remaining} />
           <MonthResults
             plan={plan}
@@ -504,6 +554,48 @@ export const AnnualRowDetails = ({ annual }: { annual: BudgetRowAnnual }) => {
           />
         </Stack>
       )}
+
+      {!plan && annual.ytd && (
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gap: 1.5,
+          }}
+        >
+          <Figure
+            label={t('budgetDetails.annual.spentInYear')}
+            value={formatNumberAsCurrency.invoke(annual.ytd.actual)}
+          />
+          <Figure
+            label={t('budgetDetails.annual.budgetedInYear')}
+            value={formatNumberAsCurrency.invoke(annual.ytd.planned)}
+          />
+          <Figure
+            label={t(
+              ytdDifference < 0
+                ? 'budgetDetails.annual.overBudget'
+                : 'budgetDetails.annual.underBudget',
+            )}
+            value={formatNumberAsCurrency.invoke(Math.abs(ytdDifference))}
+            color={
+              ytdDifference < 0
+                ? theme.palette.error.main
+                : theme.palette.success.main
+            }
+          />
+        </Box>
+      )}
+
+      <Box
+        sx={{
+          borderTop: '1px solid',
+          borderColor: alpha(theme.palette.text.primary, 0.08),
+          pt: 1.25,
+        }}
+      >
+        <LeftoverLines annual={annual} />
+      </Box>
     </Box>
   );
 };
