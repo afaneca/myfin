@@ -57,6 +57,9 @@ import {
   PlanSummary,
   paceColor,
   paceRank,
+  type TooltipContent,
+  TooltipLines,
+  tooltipText,
   YearTable,
 } from './AnnualPlanBlocks.tsx';
 import SurplusRoutesDialog from './SurplusRoutesDialog.tsx';
@@ -263,17 +266,24 @@ const ProgressBar = ({ planned, actual, height, label }: ProgressBarProps) => {
 const useMonthTooltip = () => {
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  return (month: BudgetYearSummaryMonth) =>
-    month.has_budget
-      ? t('budgetYear.monthTooltip', {
-          month: getMonthsFullName(month.month),
-          planned: formatNumberAsCurrency.invoke(month.planned),
-          spent: formatNumberAsCurrency.invoke(month.actual),
-        })
-      : t('budgetYear.monthWithoutBudgetTooltip', {
-          month: getMonthsFullName(month.month),
-          spent: formatNumberAsCurrency.invoke(month.actual),
-        });
+  return (month: BudgetYearSummaryMonth): TooltipContent => ({
+    title: getMonthsFullName(month.month),
+    rows: [
+      ...(month.has_budget
+        ? [
+            {
+              label: t('budgetYear.tooltip.budget'),
+              value: formatNumberAsCurrency.invoke(month.planned),
+            },
+          ]
+        : []),
+      {
+        label: t('budgetYear.tooltip.spent'),
+        value: formatNumberAsCurrency.invoke(month.actual),
+      },
+    ],
+    note: month.has_budget ? undefined : t('budgetYear.tooltip.noBudgetNote'),
+  });
 };
 
 type MonthsProps = {
@@ -304,9 +314,13 @@ const MonthStrip = ({ months, lastMonthToDate }: MonthsProps) => {
         }
         const tooltip = monthTooltip(month);
         return (
-          <Tooltip key={month.month} title={tooltip} placement="top">
+          <Tooltip
+            key={month.month}
+            title={<TooltipLines content={tooltip} />}
+            placement="top"
+          >
             <Box
-              aria-label={tooltip}
+              aria-label={tooltipText(tooltip)}
               sx={{
                 flex: 1,
                 minWidth: 0,
@@ -358,9 +372,13 @@ const MonthBars = ({ months, lastMonthToDate }: MonthsProps) => {
         const actualHeight = (month.actual / maxValue) * chartHeight;
         const tooltip = monthTooltip(month);
         return (
-          <Tooltip key={month.month} title={tooltip} placement="top">
+          <Tooltip
+            key={month.month}
+            title={<TooltipLines content={tooltip} />}
+            placement="top"
+          >
             <Stack
-              aria-label={tooltip}
+              aria-label={tooltipText(tooltip)}
               alignItems="center"
               gap={0.5}
               sx={{ flex: 1, minWidth: 0 }}

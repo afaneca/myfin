@@ -108,12 +108,73 @@ export const PaceChip = ({ pace }: { pace: AnnualPlanPace }) => {
   );
 };
 
+/** A tooltip with a heading, one line per value and an optional note. */
+export type TooltipContent = {
+  title: string;
+  rows?: Array<{ label: string; value: string; strong?: boolean }>;
+  note?: string;
+};
+
+/** Plain text of a structured tooltip, for screen readers. */
+export const tooltipText = (content: TooltipContent) =>
+  [
+    content.title,
+    ...(content.rows ?? []).map((row) => `${row.label}: ${row.value}`),
+    content.note,
+  ]
+    .filter(Boolean)
+    .join('. ');
+
+export const TooltipLines = ({ content }: { content: TooltipContent }) => (
+  <Box sx={{ py: 0.25, minWidth: 160 }}>
+    <Typography
+      variant="caption"
+      component="div"
+      sx={{ fontWeight: 700, mb: content.rows?.length ? 0.5 : 0 }}
+    >
+      {content.title}
+    </Typography>
+    {content.rows?.map((row) => (
+      <Stack
+        key={row.label}
+        direction="row"
+        justifyContent="space-between"
+        gap={2}
+      >
+        <Typography variant="caption" component="div">
+          {row.label}
+        </Typography>
+        <Typography
+          variant="caption"
+          component="div"
+          sx={{
+            fontWeight: row.strong ? 700 : 500,
+            fontVariantNumeric: 'tabular-nums',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {row.value}
+        </Typography>
+      </Stack>
+    ))}
+    {content.note && (
+      <Typography
+        variant="caption"
+        component="div"
+        sx={{ mt: 0.5, opacity: 0.8 }}
+      >
+        {content.note}
+      </Typography>
+    )}
+  </Box>
+);
+
 type MonthCell = {
   key: number;
   label: string;
   value: string;
   caption?: string;
-  tooltip: string;
+  tooltip: TooltipContent;
   tone: 'good' | 'bad' | 'even' | 'current' | 'future' | 'none';
 };
 
@@ -132,11 +193,27 @@ const useMonthCells = (plan: AnnualPlanCategory, currentMonth: number) => {
         label,
         value: formatWhole(result, result < 0),
         caption: result < 0 ? undefined : t('budgetYear.plan.months.toSpend'),
-        tooltip: t('budgetYear.plan.months.currentTooltip', {
-          month: fullName,
-          planned: formatNumberAsCurrency.invoke(month.planned),
-          spent: formatNumberAsCurrency.invoke(month.actual),
-        }),
+        tooltip: {
+          title: t('budgetYear.tooltip.currentMonth', { month: fullName }),
+          rows: [
+            {
+              label: t('budgetYear.tooltip.budget'),
+              value: formatNumberAsCurrency.invoke(month.planned),
+            },
+            {
+              label: t('budgetYear.tooltip.spentSoFar'),
+              value: formatNumberAsCurrency.invoke(month.actual),
+            },
+            {
+              label:
+                result < 0
+                  ? t('budgetYear.tooltip.overspent')
+                  : t('budgetYear.tooltip.toSpend'),
+              value: formatNumberAsCurrency.invoke(Math.abs(result)),
+              strong: true,
+            },
+          ],
+        },
         tone: result < 0 ? 'bad' : 'current',
       };
     }
@@ -145,15 +222,18 @@ const useMonthCells = (plan: AnnualPlanCategory, currentMonth: number) => {
         key: month.month,
         label,
         value: `${month.is_estimate ? '≈ ' : ''}${formatWhole(month.planned)}`,
-        tooltip: t(
-          month.is_estimate
-            ? 'budgetYear.plan.months.estimateTooltip'
-            : 'budgetYear.plan.months.futureTooltip',
-          {
-            month: fullName,
-            planned: formatNumberAsCurrency.invoke(month.planned),
-          },
-        ),
+        tooltip: {
+          title: fullName,
+          rows: [
+            {
+              label: t('budgetYear.tooltip.budget'),
+              value: `${month.is_estimate ? '≈ ' : ''}${formatNumberAsCurrency.invoke(month.planned)}`,
+            },
+          ],
+          note: month.is_estimate
+            ? t('budgetYear.tooltip.estimateNote')
+            : undefined,
+        },
         tone: 'future',
       };
     }
@@ -162,9 +242,10 @@ const useMonthCells = (plan: AnnualPlanCategory, currentMonth: number) => {
         key: month.month,
         label,
         value: '—',
-        tooltip: t('budgetYear.plan.months.noBudgetTooltip', {
-          month: fullName,
-        }),
+        tooltip: {
+          title: fullName,
+          note: t('budgetYear.tooltip.noBudgetNote'),
+        },
         tone: 'none',
       };
     }
@@ -175,25 +256,43 @@ const useMonthCells = (plan: AnnualPlanCategory, currentMonth: number) => {
       key: month.month,
       label,
       value: formatWhole(result, true),
-      tooltip: [
-        t('budgetYear.plan.months.closedTooltip', {
-          month: fullName,
-          planned: formatNumberAsCurrency.invoke(month.planned),
-          spent: formatNumberAsCurrency.invoke(month.actual),
-        }),
-        month.routed_out > 0
-          ? t('budgetYear.plan.months.routedOutTooltip', {
-              amount: formatNumberAsCurrency.invoke(month.routed_out),
-            })
-          : '',
-        month.received > 0
-          ? t('budgetYear.plan.months.receivedTooltip', {
-              amount: formatNumberAsCurrency.invoke(month.received),
-            })
-          : '',
-      ]
-        .filter(Boolean)
-        .join('. '),
+      tooltip: {
+        title: fullName,
+        rows: [
+          {
+            label: t('budgetYear.tooltip.budget'),
+            value: formatNumberAsCurrency.invoke(month.planned),
+          },
+          {
+            label: t('budgetYear.tooltip.spent'),
+            value: formatNumberAsCurrency.invoke(month.actual),
+          },
+          {
+            label:
+              result < 0
+                ? t('budgetYear.tooltip.overspent')
+                : t('budgetYear.tooltip.leftOver'),
+            value: formatNumberAsCurrency.invoke(Math.abs(result)),
+            strong: true,
+          },
+          ...(month.routed_out > 0
+            ? [
+                {
+                  label: `↗ ${t('budgetYear.tooltip.sentOut')}`,
+                  value: formatNumberAsCurrency.invoke(month.routed_out),
+                },
+              ]
+            : []),
+          ...(month.received > 0
+            ? [
+                {
+                  label: `↙ ${t('budgetYear.tooltip.received')}`,
+                  value: formatNumberAsCurrency.invoke(month.received),
+                },
+              ]
+            : []),
+        ],
+      },
       caption:
         month.routed_out > 0 || month.received > 0
           ? [
@@ -272,9 +371,13 @@ const MonthResults = ({
         }}
       >
         {cells.map((cell) => (
-          <Tooltip key={cell.key} title={cell.tooltip} placement="top">
+          <Tooltip
+            key={cell.key}
+            title={<TooltipLines content={cell.tooltip} />}
+            placement="top"
+          >
             <Box
-              aria-label={cell.tooltip}
+              aria-label={tooltipText(cell.tooltip)}
               sx={{
                 borderRadius: 1,
                 px: 0.25,
@@ -874,10 +977,14 @@ const YearTableRow = ({
         </Stack>
       </Box>
       {cells.map((cell) => (
-        <Tooltip key={cell.key} title={cell.tooltip} placement="top">
+        <Tooltip
+          key={cell.key}
+          title={<TooltipLines content={cell.tooltip} />}
+          placement="top"
+        >
           <Box
             component="td"
-            aria-label={cell.tooltip}
+            aria-label={tooltipText(cell.tooltip)}
             sx={{
               px: 1,
               py: 1,
@@ -1091,17 +1198,25 @@ export const LeftBudgetSection = ({
         {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => {
           const entry = byMonth.get(month);
           const amount = entry?.amount ?? 0;
-          const tooltip = entry
-            ? [
-                `${getMonthsFullName(month)}: ${formatNumberAsCurrency.invoke(amount)}`,
-                ...entry.categories.map(
-                  (item) =>
-                    `${name(item.category_id)} ${formatNumberAsCurrency.invoke(item.amount)}`,
-                ),
-              ].join(' · ')
-            : t('budgetYear.leftBudget.notClosed', {
-                month: getMonthsFullName(month),
-              });
+          const tooltip: TooltipContent = entry
+            ? {
+                title: getMonthsFullName(month),
+                rows: [
+                  ...entry.categories.map((item) => ({
+                    label: name(item.category_id),
+                    value: formatNumberAsCurrency.invoke(item.amount),
+                  })),
+                  {
+                    label: t('budgetYear.tooltip.total'),
+                    value: formatNumberAsCurrency.invoke(amount),
+                    strong: true,
+                  },
+                ],
+              }
+            : {
+                title: getMonthsFullName(month),
+                note: t('budgetYear.tooltip.notClosedNote'),
+              };
           let background = alpha(theme.palette.text.primary, 0.04);
           if (entry && amount > 0) {
             background = alpha(theme.palette.success.main, 0.14);
@@ -1109,9 +1224,13 @@ export const LeftBudgetSection = ({
             background = alpha(theme.palette.error.main, 0.14);
           }
           return (
-            <Tooltip key={month} title={tooltip} placement="top">
+            <Tooltip
+              key={month}
+              title={<TooltipLines content={tooltip} />}
+              placement="top"
+            >
               <Box
-                aria-label={tooltip}
+                aria-label={tooltipText(tooltip)}
                 sx={{
                   borderRadius: 1,
                   py: 0.5,

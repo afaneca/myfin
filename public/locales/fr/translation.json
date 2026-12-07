@@ -560,8 +560,6 @@
     "spentOfPlanned": "{{spent}} dépensés sur les {{planned}} prévus jusqu'ici",
     "thisMonth": "{{month}} : {{spent}} dépensés sur {{planned}}",
     "barLabel": "{{spent}} dépensés sur {{planned}} prévus",
-    "monthTooltip": "{{month}} : prévu {{planned}}, dépensé {{spent}}",
-    "monthWithoutBudgetTooltip": "{{month}} : sans budget, dépensé {{spent}}",
     "searchCategories": "Rechercher des catégories",
     "noMatches": "Aucune catégorie ne correspond à la recherche.",
     "addFavorite": "Ajouter aux favoris",
@@ -621,14 +619,7 @@
       "months": {
         "title": "Ce que chaque mois a laissé (budget moins dépenses)",
         "toSpend": "à dépenser",
-        "futureHint": "Les mois en gris ne sont pas encore arrivés et montrent leur budget. ≈ signifie que le mois n'a pas encore de budget et que le dernier est utilisé.",
-        "closedTooltip": "{{month}} : budget {{planned}}, dépensé {{spent}}",
-        "currentTooltip": "{{month}} (mois en cours) : budget {{planned}}, dépensé jusqu'ici {{spent}}",
-        "futureTooltip": "{{month}} : budget {{planned}}",
-        "estimateTooltip": "{{month}} : pas encore de budget, compté comme {{planned}} (le dernier budget)",
-        "noBudgetTooltip": "{{month}} : pas de budget, non compté pour l'année",
-        "routedOutTooltip": "{{amount}} envoyés vers d'autres destinations",
-        "receivedTooltip": "{{amount}} reçus d'autres catégories"
+        "futureHint": "Les mois en gris ne sont pas encore arrivés et montrent leur budget. ≈ signifie que le mois n'a pas encore de budget et que le dernier est utilisé."
       },
       "breakdown": {
         "title": "Comment on arrive à {{amount}}",
@@ -687,8 +678,22 @@
     },
     "leftBudget": {
       "title": "Sorti du budget en {{year}}",
-      "description": "Ce que les catégories sans marge annuelle n'ont pas dépensé ni envoyé ailleurs, moins ce qu'elles ont dépensé en trop. C'est de l'argent libéré hors du budget, par exemple pour investir ou épargner.",
-      "notClosed": "{{month}} : mois pas encore clôturé ou sans budget"
+      "description": "Ce que les catégories sans marge annuelle n'ont pas dépensé ni envoyé ailleurs, moins ce qu'elles ont dépensé en trop. C'est de l'argent libéré hors du budget, par exemple pour investir ou épargner."
+    },
+    "tooltip": {
+      "budget": "Budget",
+      "spent": "Dépensé",
+      "spentSoFar": "Dépensé jusqu'ici",
+      "toSpend": "Reste à dépenser",
+      "leftOver": "Restant",
+      "overspent": "Dépassement",
+      "sentOut": "Envoyé à d'autres",
+      "received": "Reçu d'autres",
+      "total": "Total",
+      "currentMonth": "{{month}} (mois en cours)",
+      "estimateNote": "Pas encore de budget : le dernier budget est utilisé.",
+      "noBudgetNote": "Pas de budget : ne compte pas pour l'année.",
+      "notClosedNote": "Mois pas encore clôturé ou sans budget."
     }
   },
   "investments": {

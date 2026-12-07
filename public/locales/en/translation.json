@@ -564,8 +564,6 @@
     "spentOfPlanned": "Spent {{spent}} of the {{planned}} planned so far",
     "thisMonth": "{{month}}: spent {{spent}} of {{planned}}",
     "barLabel": "Spent {{spent}} of {{planned}} planned",
-    "monthTooltip": "{{month}}: planned {{planned}}, spent {{spent}}",
-    "monthWithoutBudgetTooltip": "{{month}}: no budget, spent {{spent}}",
     "searchCategories": "Search categories",
     "noMatches": "No categories match your search.",
     "addFavorite": "Add to favorites",
@@ -625,14 +623,7 @@
       "months": {
         "title": "What each month left (budget minus spending)",
         "toSpend": "to spend",
-        "futureHint": "Grey months haven't started yet and show their budget. ≈ means the month has no budget yet and the latest one is used.",
-        "closedTooltip": "{{month}}: budget {{planned}}, spent {{spent}}",
-        "currentTooltip": "{{month}} (current month): budget {{planned}}, spent so far {{spent}}",
-        "futureTooltip": "{{month}}: budget {{planned}}",
-        "estimateTooltip": "{{month}}: no budget yet, counted as {{planned}} (the latest budget)",
-        "noBudgetTooltip": "{{month}}: no budget, not counted for the year",
-        "routedOutTooltip": "{{amount}} sent to other destinations",
-        "receivedTooltip": "{{amount}} received from other categories"
+        "futureHint": "Grey months haven't started yet and show their budget. ≈ means the month has no budget yet and the latest one is used."
       },
       "breakdown": {
         "title": "How we got to {{amount}}",
@@ -691,8 +682,22 @@
     },
     "leftBudget": {
       "title": "Left the budget in {{year}}",
-      "description": "What categories without a yearly margin didn't spend and didn't send to others, minus what they overspent. It is money freed outside the budget, for example to invest or save.",
-      "notClosed": "{{month}}: not closed yet or no budget"
+      "description": "What categories without a yearly margin didn't spend and didn't send to others, minus what they overspent. It is money freed outside the budget, for example to invest or save."
+    },
+    "tooltip": {
+      "budget": "Budget",
+      "spent": "Spent",
+      "spentSoFar": "Spent so far",
+      "toSpend": "Left to spend",
+      "leftOver": "Left over",
+      "overspent": "Overspent",
+      "sentOut": "Sent to others",
+      "received": "Received from others",
+      "total": "Total",
+      "currentMonth": "{{month}} (current month)",
+      "estimateNote": "No budget yet: the latest budget is used.",
+      "noBudgetNote": "No budget: does not count for the year.",
+      "notClosedNote": "Month not closed yet or without a budget."
     }
   },
   "investments": {
