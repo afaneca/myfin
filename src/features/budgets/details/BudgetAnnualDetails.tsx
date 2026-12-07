@@ -1,25 +1,15 @@
-import {
-  CalendarMonthOutlined,
-  ChevronLeft,
-  ChevronRight,
-  Close,
-} from '@mui/icons-material';
+import { CalendarMonthOutlined, ChevronRight } from '@mui/icons-material';
 import {
   alpha,
   Box,
   Button,
-  ButtonBase,
   Chip,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
   Stack,
   Tooltip,
   Typography,
   useTheme,
 } from '@mui/material';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ROUTE_BUDGET_YEAR_SUMMARY } from '../../../providers/RoutesProvider.tsx';
@@ -37,7 +27,6 @@ import { getCurrentYear, getMonthsFullName } from '../../../utils/dateUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import {
   getRemainingForYear,
-  LeftBudgetSection,
   MonthResults,
   PaceChip,
   structuredTooltipSlotProps,
@@ -47,6 +36,7 @@ import {
   useRemainingText,
   YearMeter,
 } from '../year/AnnualPlanBlocks.tsx';
+import YearPulse from '../year/YearPulse.tsx';
 
 type CategoryAmount = { category_id: bigint; amount: number };
 
@@ -73,9 +63,6 @@ export type BudgetRowAnnual = {
 };
 
 type EnabledOverview = Extract<AnnualPlanOverviewResponse, { enabled: true }>;
-
-const sumAmounts = (items: CategoryAmount[]) =>
-  Math.round(items.reduce((sum, item) => sum + item.amount, 0) * 100) / 100;
 
 /** Adds up amounts per category and sorts them from the largest. */
 const mergeByCategory = (items: CategoryAmount[]) => {
@@ -607,430 +594,13 @@ export const AnnualRowDetails = ({ annual }: { annual: BudgetRowAnnual }) => {
   );
 };
 
-type StripTileProps = {
-  label: string;
-  value: string;
-  caption: string;
-  color?: string;
-  onClick: () => void;
-};
-
-const StripTile = ({
-  label,
-  value,
-  caption,
-  color,
-  onClick,
-}: StripTileProps) => {
-  const theme = useTheme();
-  return (
-    <ButtonBase
-      onClick={onClick}
-      aria-haspopup="dialog"
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 1,
-        textAlign: 'left',
-        borderRadius: 1.5,
-        px: 1.5,
-        py: 1.25,
-        border: '1px solid',
-        borderColor: alpha(theme.palette.text.primary, 0.08),
-        bgcolor: alpha(theme.palette.text.primary, 0.03),
-        transition: 'background-color 150ms, border-color 150ms',
-        '&:hover, &:focus-visible': {
-          bgcolor: alpha(theme.palette.text.primary, 0.07),
-          borderColor: alpha(theme.palette.text.primary, 0.18),
-        },
-      }}
-    >
-      <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-          {label}
-        </Typography>
-        <Typography
-          sx={{
-            fontSize: 20,
-            fontWeight: 700,
-            lineHeight: 1.3,
-            color,
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          {value}
-        </Typography>
-        <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
-          {caption}
-        </Typography>
-      </Box>
-      <ChevronRight sx={{ color: 'text.secondary', flexShrink: 0 }} />
-    </ButtonBase>
-  );
-};
-
-const InfoDialog = ({
-  open,
-  title,
-  onClose,
-  children,
-}: {
-  open: boolean;
-  title: string;
-  onClose: () => void;
-  children: ReactNode;
-}) => {
-  const { t } = useTranslation();
-  return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ pr: 6 }}>
-        {title}
-        <IconButton
-          aria-label={t('common.close')}
-          onClick={onClose}
-          sx={{ position: 'absolute', right: 12, top: 12 }}
-        >
-          <Close />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent dividers>{children}</DialogContent>
-    </Dialog>
-  );
-};
-
-const AmountRow = ({
-  label,
-  amount,
-  strong,
-  danger,
-}: {
-  label: ReactNode;
-  amount: string;
-  strong?: boolean;
-  danger?: boolean;
-}) => (
-  <Stack
-    direction="row"
-    justifyContent="space-between"
-    gap={2}
-    sx={{ py: 0.75, borderBottom: '1px solid', borderColor: 'divider' }}
-  >
-    <Typography sx={{ fontSize: 14, fontWeight: strong ? 700 : 400 }}>
-      {label}
-    </Typography>
-    <Typography
-      sx={{
-        fontSize: 14,
-        fontWeight: strong ? 700 : 500,
-        whiteSpace: 'nowrap',
-        fontVariantNumeric: 'tabular-nums',
-        color: danger ? 'error.main' : undefined,
-      }}
-    >
-      {amount}
-    </Typography>
-  </Stack>
-);
-
-/** Yearly plan summary for the budgets list: three tiles that open the details. */
-export const BudgetAnnualStrip = ({
-  overview,
-  categoryNames,
-  onPreviousYear,
-  onNextYear,
-}: {
-  overview: EnabledOverview;
-  categoryNames: Map<string, string>;
-  onPreviousYear: () => void;
-  onNextYear: () => void;
-}) => {
-  const theme = useTheme();
+/** The current year at a glance on the budgets list, with a way into the year page; hidden when annual planning is off. */
+export const BudgetListAnnualStrip = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const name = useCategoryName(categoryNames);
-  const [dialog, setDialog] = useState<'left' | 'routed' | 'watch' | null>(
-    null,
-  );
-  const year = overview.year;
-  const leftAmount = overview.left_budget.total;
-  const transfers = getTransfers(overview);
-  const routedAmount = sumAmounts(
-    transfers.map((item) => ({
-      category_id: item.destination,
-      amount: item.amount,
-    })),
-  );
-  const watched = overview.categories
-    .map((plan) => ({
-      plan,
-      alert: getAnnualAlert(plan, overview.current_month),
-    }))
-    .filter(
-      (item): item is { plan: AnnualPlanCategory; alert: AnnualAlert } =>
-        item.alert !== undefined,
-    )
-    .sort((a, b) => {
-      const rank = { exceeded: 0, noSlack: 1, fast: 2 };
-      return rank[a.alert] - rank[b.alert];
-    });
-
-  const period = String(year);
-
-  return (
-    <Box
-      sx={{
-        mb: 2,
-        p: 2,
-        borderRadius: 2,
-        border: '1px solid',
-        borderColor: alpha(theme.palette.text.primary, 0.08),
-        background:
-          theme.palette.mode === 'dark'
-            ? 'linear-gradient(110deg, #14202d, #111b27)'
-            : theme.palette.background.paper,
-      }}
-    >
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        gap={1}
-        sx={{ mb: 1.5 }}
-      >
-        <Stack direction="row" alignItems="center" gap={1}>
-          <Box
-            sx={{
-              width: 34,
-              height: 34,
-              borderRadius: 1.5,
-              display: 'grid',
-              placeItems: 'center',
-              color: 'info.main',
-              bgcolor: alpha(theme.palette.info.main, 0.14),
-            }}
-          >
-            <CalendarMonthOutlined sx={{ fontSize: 20 }} />
-          </Box>
-          <Box>
-            <Typography sx={{ fontSize: 14, fontWeight: 650 }}>
-              {t('budgetDetails.annual.stripTitle', { year })}
-            </Typography>
-            {overview.closed_months < 12 && (
-              <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
-                {t('budgetDetails.annual.stripClosedHint', {
-                  count: overview.closed_months,
-                })}
-              </Typography>
-            )}
-          </Box>
-        </Stack>
-        <Stack direction="row" alignItems="center" gap={0.5}>
-          <IconButton
-            size="small"
-            aria-label={t('budgetYear.previousYear')}
-            onClick={onPreviousYear}
-          >
-            <ChevronLeft fontSize="small" />
-          </IconButton>
-          <IconButton
-            size="small"
-            aria-label={t('budgetYear.nextYear')}
-            onClick={onNextYear}
-          >
-            <ChevronRight fontSize="small" />
-          </IconButton>
-          <Button
-            size="small"
-            endIcon={<ChevronRight sx={{ fontSize: 16 }} />}
-            onClick={() =>
-              navigate(`${ROUTE_BUDGET_YEAR_SUMMARY}?year=${year}`)
-            }
-            sx={{ textTransform: 'none', fontSize: 12 }}
-          >
-            {t('budgetDetails.annual.openYear')}
-          </Button>
-        </Stack>
-      </Stack>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'minmax(0, 1fr)',
-            md: 'repeat(3, minmax(0, 1fr))',
-          },
-          gap: 1,
-        }}
-      >
-        <StripTile
-          label={t('budgetDetails.annual.leftTile', { period })}
-          value={formatNumberAsCurrency.invoke(leftAmount)}
-          caption={t('budgetDetails.annual.leftTileCaption')}
-          color={leftAmount < 0 ? theme.palette.error.main : undefined}
-          onClick={() => setDialog('left')}
-        />
-        <StripTile
-          label={t('budgetDetails.annual.routedTile', { period })}
-          value={formatNumberAsCurrency.invoke(routedAmount)}
-          caption={t('budgetDetails.annual.routedTileCaption', {
-            count: transfers.length,
-          })}
-          onClick={() => setDialog('routed')}
-        />
-        <StripTile
-          label={t('budgetDetails.annual.watchTile')}
-          value={t('budgetDetails.annual.watchCount', {
-            count: watched.length,
-          })}
-          caption={
-            watched.length
-              ? watched
-                  .slice(0, 3)
-                  .map((item) => item.plan.name)
-                  .join(', ')
-              : t('budgetDetails.annual.watchNone')
-          }
-          color={
-            watched.some((item) => item.alert !== 'fast')
-              ? theme.palette.error.main
-              : watched.length
-                ? theme.palette.warning.main
-                : undefined
-          }
-          onClick={() => setDialog('watch')}
-        />
-      </Box>
-
-      <InfoDialog
-        open={dialog === 'left'}
-        title={t('budgetDetails.annual.leftTile', { period })}
-        onClose={() => setDialog(null)}
-      >
-        <LeftBudgetSection
-          total={overview.left_budget.total}
-          months={overview.left_budget.months}
-          categoryNames={categoryNames}
-        />
-      </InfoDialog>
-
-      <InfoDialog
-        open={dialog === 'routed'}
-        title={t('budgetDetails.annual.routedTile', { period })}
-        onClose={() => setDialog(null)}
-      >
-        <Typography sx={{ fontSize: 14, color: 'text.secondary', mb: 2 }}>
-          {t('budgetDetails.annual.routedDescription')}
-        </Typography>
-        {transfers.length === 0 ? (
-          <Typography sx={{ fontSize: 14 }}>
-            {t('budgetDetails.annual.routedNone', { period })}
-          </Typography>
-        ) : (
-          <>
-            {transfers.map((item) => (
-              <AmountRow
-                key={`${item.source}-${item.destination}`}
-                label={`${name(item.source)} → ${name(item.destination)}`}
-                amount={formatNumberAsCurrency.invoke(item.amount)}
-              />
-            ))}
-            <AmountRow
-              label={t('budgetYear.tooltip.total')}
-              amount={formatNumberAsCurrency.invoke(routedAmount)}
-              strong
-            />
-          </>
-        )}
-      </InfoDialog>
-
-      <InfoDialog
-        open={dialog === 'watch'}
-        title={t('budgetDetails.annual.watchTile')}
-        onClose={() => setDialog(null)}
-      >
-        <Typography sx={{ fontSize: 14, color: 'text.secondary', mb: 2 }}>
-          {t('budgetDetails.annual.watchDescription')}
-        </Typography>
-        {watched.length === 0 ? (
-          <Typography sx={{ fontSize: 14 }}>
-            {t('budgetDetails.annual.watchNone')}
-          </Typography>
-        ) : (
-          <Stack gap={2.5}>
-            {watched.map(({ plan, alert }) => {
-              const remaining = getRemainingForYear(
-                plan,
-                overview.current_month,
-              );
-              return (
-                <Box key={plan.category_id.toString()}>
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    gap={1}
-                    sx={{ mb: 0.5 }}
-                  >
-                    <Typography sx={{ fontSize: 15, fontWeight: 650 }}>
-                      {plan.name}
-                    </Typography>
-                    <AnnualAlertLabel alert={alert} />
-                  </Stack>
-                  <Typography
-                    sx={{ fontSize: 13, color: 'text.secondary', mb: 0.5 }}
-                  >
-                    {t(`budgetDetails.annual.alertHint.${alert}`)}
-                  </Typography>
-                  <AmountRow
-                    label={t('budgetDetails.annual.spentInYear')}
-                    amount={formatNumberAsCurrency.invoke(plan.spent_ytd)}
-                  />
-                  <AmountRow
-                    label={t('budgetDetails.annual.expectedToday')}
-                    amount={formatNumberAsCurrency.invoke(
-                      plan.expected_to_date,
-                    )}
-                  />
-                  <AmountRow
-                    label={t('budgetDetails.annual.envelope')}
-                    amount={formatNumberAsCurrency.invoke(plan.envelope)}
-                  />
-                  <AmountRow
-                    label={t('budgetDetails.annual.availableUntilDecember')}
-                    amount={formatNumberAsCurrency.invoke(remaining)}
-                    strong
-                    danger={remaining < 0}
-                  />
-                </Box>
-              );
-            })}
-          </Stack>
-        )}
-      </InfoDialog>
-    </Box>
-  );
-};
-
-const AnnualAlertLabel = ({ alert }: { alert: AnnualAlert }) => {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  const color =
-    alert === 'fast' ? theme.palette.warning.main : theme.palette.error.main;
-  return (
-    <Chip
-      size="small"
-      label={t(`budgetDetails.annual.alert.${alert}`)}
-      sx={{ fontWeight: 600, color, bgcolor: alpha(color, 0.12) }}
-    />
-  );
-};
-
-/** Loads the yearly plan for the budgets list; renders nothing when annual planning is off. */
-export const BudgetListAnnualStrip = () => {
   const { userSessionData } = useUserData();
   const enabled = Boolean(userSessionData?.annual_planning_enabled);
-  const [year, setYear] = useState(getCurrentYear());
+  const year = getCurrentYear();
   const overviewRequest = useGetAnnualPlanOverview(year, enabled);
   const summaryRequest = useGetBudgetYearSummary(year, enabled);
   const overview =
@@ -1038,23 +608,26 @@ export const BudgetListAnnualStrip = () => {
       ? overviewRequest.data
       : undefined;
   const summary = summaryRequest.data;
-  const categoryNames = useMemo(
-    () =>
-      new Map(
-        [...(summary?.categories ?? []), ...(overview?.categories ?? [])].map(
-          (category) =>
-            [category.category_id.toString(), category.name] as const,
-        ),
-      ),
-    [summary, overview],
-  );
-  if (!enabled || !overview) return null;
+  if (!enabled || !summary || summary.year !== year) return null;
   return (
-    <BudgetAnnualStrip
-      overview={overview}
-      categoryNames={categoryNames}
-      onPreviousYear={() => setYear((current) => current - 1)}
-      onNextYear={() => setYear((current) => current + 1)}
-    />
+    <Box sx={{ mb: 2 }}>
+      <YearPulse
+        summary={summary}
+        overview={overview}
+        action={
+          <Button
+            variant="contained"
+            size="small"
+            endIcon={<ChevronRight />}
+            onClick={() =>
+              navigate(`${ROUTE_BUDGET_YEAR_SUMMARY}?year=${year}`)
+            }
+            sx={{ flexShrink: 0 }}
+          >
+            {t('budgetYear.pulse.open')}
+          </Button>
+        }
+      />
+    </Box>
   );
 };

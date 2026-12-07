@@ -431,8 +431,7 @@
     "savings": "Poupança",
     "deleteBudgetModalTitle": "Remover o orçamento de {{month}}/{{year}}?",
     "deleteBudgetModalSubtitle": "Tem a certeza de que pretende remover este orçamento?",
-    "deleteBudgetModalAlert": "Esta ação é irreversível!",
-    "yearToDateView": "Acumulado do ano"
+    "deleteBudgetModalAlert": "Esta ação é irreversível!"
   },
   "budgetDetails": {
     "unsavedCloseTitle": "Fechar o orçamento com alterações por guardar?",
@@ -527,21 +526,6 @@
       "leftoversOpenTitle": "Destino das sobras de {{month}}",
       "sectionTitle": "Ano de {{year}}",
       "openYear": "Ver o ano",
-      "stripTitle": "Plano anual de {{year}}",
-      "stripClosedHint_one": "Conta {{count}} mês fechado",
-      "stripClosedHint_other": "Conta {{count}} meses fechados",
-      "leftTile": "Saiu do orçamento em {{period}}",
-      "leftTileCaption": "Sobras de categorias sem margem anual",
-      "routedTile": "Foi para categorias com plano em {{period}}",
-      "routedTileCaption_one": "{{count}} envio de sobras",
-      "routedTileCaption_other": "{{count}} envios de sobras",
-      "watchTile": "Categorias a precisar de atenção",
-      "watchCount_one": "{{count}} categoria",
-      "watchCount_other": "{{count}} categorias",
-      "watchNone": "Todas dentro do plano",
-      "routedDescription": "Sobras que as categorias enviaram para categorias com margem anual, segundo o destino das sobras configurado.",
-      "routedNone": "Em {{period}} não houve sobras enviadas.",
-      "watchDescription": "Categorias com margem anual que já passaram o ano, que ficam sem folga se os orçamentos que faltam forem gastos, ou que estão a gastar mais depressa do que o previsto.",
       "budgetedInYear": "Orçamentado no ano",
       "underBudget": "Abaixo do orçamento",
       "overBudget": "Acima do orçamento",
@@ -599,15 +583,7 @@
     "previousYear": "Ano anterior",
     "nextYear": "Ano seguinte",
     "nothingToDate": "Este ano ainda não começou, por isso ainda não há gastos. Só são mostrados os valores planeados.",
-    "plannedToDate": "Planeado até agora",
     "plannedToDateHint": "Inclui todo o planeado do mês atual, mesmo que o mês ainda não tenha terminado.",
-    "spentToDate": "Gasto até agora",
-    "underPlanTotal": "Abaixo do planeado",
-    "overPlanTotal": "Acima do planeado",
-    "plannedRestOfYear": "Planeado para os próximos meses",
-    "plannedRestOfYearHint": "Despesas planeadas nos orçamentos já criados para os meses depois deste. Meses que ainda não têm orçamento contam como zero.",
-    "unbudgetedSpend": "Gasto sem orçamento",
-    "unbudgetedSpendHint": "Gasto em meses sem orçamento. Estes meses ficam fora dos restantes totais.",
     "unbudgetedShort": "+ {{amount}} em meses sem orçamento",
     "excludedFromTotals": "Excluída dos totais do orçamento",
     "thisMonth": "{{month}}: gastos {{spent}} de {{planned}}",
@@ -781,17 +757,7 @@
     "spentThisYear": "Gasto este ano",
     "ofPlannedSoFar": "de {{planned}} planeados até agora",
     "board": {
-      "leftBudget": "Saiu do orçamento",
-      "leftBudgetCaption": "Desde janeiro, nas categorias sem margem anual",
-      "monthByMonth": "Mês a mês ↓",
-      "onPace": "No ritmo",
-      "onPaceCaption": "categorias com margem anual",
-      "attention": "Atenção",
-      "attentionCaption": "a gastar acima do previsto",
-      "withoutMargin": "Sem margem",
-      "withoutMarginCaption": "categorias só com orçamento mensal",
-      "sinceJanuary": "Desde janeiro",
-      "untilDecember": "Orçamentos já criados até dezembro"
+      "monthByMonth": "Mês a mês ↓"
     },
     "chip": {
       "under": "Abaixo",
@@ -802,6 +768,23 @@
     "row": {
       "spentOfPlanned": "Gasto / planeado",
       "byMonth": "Por mês"
+    },
+    "pulse": {
+      "period": "{{year}} · janeiro a {{month}}",
+      "headline": "Gastou <b>{{spent}}</b> dos <b>{{planned}}</b> planeados",
+      "chartLabel": "Até ao fim de {{month}}: {{spent}} gastos de {{planned}} planeados",
+      "legendSpent": "Gasto",
+      "legendPlanned": "Planeado",
+      "onPace_one": "{{count}} no ritmo",
+      "onPace_other": "{{count}} no ritmo",
+      "attention_one": "{{count}} precisa de atenção",
+      "attention_other": "{{count}} precisam de atenção",
+      "withoutMargin_one": "{{count}} sem margem anual",
+      "withoutMargin_other": "{{count}} sem margem anual",
+      "leftBudget": "Saiu do orçamento: <b>{{amount}}</b>",
+      "restOfYear": "Planeado até dezembro: <b>{{amount}}</b>",
+      "unbudgeted": "Gasto sem orçamento: <b>{{amount}}</b>",
+      "open": "Ver o ano"
     }
   },
   "investments": {

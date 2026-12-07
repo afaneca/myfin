@@ -427,8 +427,7 @@
     "savings": "Épargne",
     "deleteBudgetModalTitle": "Supprimer le budget {{month}}/{{year}} ?",
     "deleteBudgetModalSubtitle": "Êtes-vous sûr de vouloir supprimer ce budget ?",
-    "deleteBudgetModalAlert": "Cette action est irréversible !",
-    "yearToDateView": "Cumul annuel"
+    "deleteBudgetModalAlert": "Cette action est irréversible !"
   },
   "budgetDetails": {
     "unsavedCloseTitle": "Clôturer le budget avec des modifications non enregistrées ?",
@@ -523,21 +522,6 @@
       "leftoversOpenTitle": "Destination des reliquats de {{month}}",
       "sectionTitle": "Année {{year}}",
       "openYear": "Voir l'année",
-      "stripTitle": "Plan annuel {{year}}",
-      "stripClosedHint_one": "Compte {{count}} mois clôturé",
-      "stripClosedHint_other": "Compte {{count}} mois clôturés",
-      "leftTile": "Sorti du budget en {{period}}",
-      "leftTileCaption": "Reliquats des catégories sans marge annuelle",
-      "routedTile": "Envoyé aux catégories planifiées en {{period}}",
-      "routedTileCaption_one": "{{count}} envoi de reliquats",
-      "routedTileCaption_other": "{{count}} envois de reliquats",
-      "watchTile": "Catégories à surveiller",
-      "watchCount_one": "{{count}} catégorie",
-      "watchCount_other": "{{count}} catégories",
-      "watchNone": "Toutes dans le plan",
-      "routedDescription": "Reliquats que les catégories ont envoyés aux catégories avec marge annuelle, selon les destinations configurées.",
-      "routedNone": "Aucun reliquat envoyé en {{period}}.",
-      "watchDescription": "Catégories avec marge annuelle qui ont déjà dépassé l'année, n'auront plus de marge si les budgets restants sont dépensés, ou dépensent plus vite que prévu.",
       "budgetedInYear": "Budgété cette année",
       "underBudget": "Sous le budget",
       "overBudget": "Au-dessus du budget",
@@ -595,15 +579,7 @@
     "previousYear": "Année précédente",
     "nextYear": "Année suivante",
     "nothingToDate": "Cette année n'a pas encore commencé, il n'y a donc pas encore de dépenses. Seuls les montants prévus sont affichés.",
-    "plannedToDate": "Prévu à ce jour",
     "plannedToDateHint": "Inclut tout le prévu du mois en cours, même si le mois n'est pas terminé.",
-    "spentToDate": "Dépensé à ce jour",
-    "underPlanTotal": "Sous le prévu",
-    "overPlanTotal": "Au-dessus du prévu",
-    "plannedRestOfYear": "Prévu pour les mois à venir",
-    "plannedRestOfYearHint": "Dépenses prévues dans les budgets déjà créés pour les mois suivants. Les mois qui n'ont pas encore de budget comptent pour zéro.",
-    "unbudgetedSpend": "Dépensé sans budget",
-    "unbudgetedSpendHint": "Dépensé pendant des mois sans budget. Ces mois sont exclus des autres totaux.",
     "unbudgetedShort": "+ {{amount}} pendant des mois sans budget",
     "excludedFromTotals": "Exclue des totaux du budget",
     "thisMonth": "{{month}} : {{spent}} dépensés sur {{planned}}",
@@ -777,17 +753,7 @@
     "spentThisYear": "Dépensé cette année",
     "ofPlannedSoFar": "sur {{planned}} prévus à ce jour",
     "board": {
-      "leftBudget": "Sorti du budget",
-      "leftBudgetCaption": "Depuis janvier, dans les catégories sans marge annuelle",
-      "monthByMonth": "Mois par mois ↓",
-      "onPace": "Dans le rythme",
-      "onPaceCaption": "catégories avec une marge annuelle",
-      "attention": "Attention",
-      "attentionCaption": "dépensent plus vite que prévu",
-      "withoutMargin": "Sans marge",
-      "withoutMarginCaption": "catégories avec budget mensuel seulement",
-      "sinceJanuary": "Depuis janvier",
-      "untilDecember": "Budgets déjà créés jusqu'en décembre"
+      "monthByMonth": "Mois par mois ↓"
     },
     "chip": {
       "under": "En dessous",
@@ -798,6 +764,23 @@
     "row": {
       "spentOfPlanned": "Dépensé / prévu",
       "byMonth": "Par mois"
+    },
+    "pulse": {
+      "period": "{{year}} · janvier à {{month}}",
+      "headline": "Vous avez dépensé <b>{{spent}}</b> sur les <b>{{planned}}</b> prévus",
+      "chartLabel": "Fin {{month}} : {{spent}} dépensés sur {{planned}} prévus",
+      "legendSpent": "Dépensé",
+      "legendPlanned": "Prévu",
+      "onPace_one": "{{count}} dans le rythme",
+      "onPace_other": "{{count}} dans le rythme",
+      "attention_one": "{{count}} demande de l’attention",
+      "attention_other": "{{count}} demandent de l’attention",
+      "withoutMargin_one": "{{count}} sans marge annuelle",
+      "withoutMargin_other": "{{count}} sans marge annuelle",
+      "leftBudget": "Sorti du budget : <b>{{amount}}</b>",
+      "restOfYear": "Prévu jusqu’en décembre : <b>{{amount}}</b>",
+      "unbudgeted": "Dépensé hors budget : <b>{{amount}}</b>",
+      "open": "Voir l’année"
     }
   },
   "investments": {

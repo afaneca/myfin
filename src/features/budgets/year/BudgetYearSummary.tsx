@@ -7,7 +7,6 @@ import {
   Search,
   Star,
   StarBorder,
-  TrendingDown,
   Tune,
 } from '@mui/icons-material';
 import {
@@ -15,7 +14,6 @@ import {
   alpha,
   Box,
   Button,
-  ButtonBase,
   Collapse,
   Dialog,
   DialogActions,
@@ -72,10 +70,10 @@ import {
   tooltipText,
   useRemainingText,
   YearTable,
-  yearBoardSx,
   yearCardSx,
 } from './AnnualPlanBlocks.tsx';
 import SurplusRoutesDialog from './SurplusRoutesDialog.tsx';
+import YearPulse from './YearPulse.tsx';
 
 /** Spending within this share of the plan (or 1 currency unit) counts as "on plan". */
 const ON_PLAN_TOLERANCE = 0.02;
@@ -218,124 +216,6 @@ const SpendPill = ({
       color={statusColor(theme, status)}
       tooltip={statusText(planned, actual)}
     />
-  );
-};
-
-type BoardCardProps = {
-  label: string;
-  value: string;
-  caption: string;
-  color: string;
-  icon?: ReactNode;
-  valueColor?: string;
-  hint?: string;
-  action?: string;
-  onClick?: () => void;
-};
-
-/** One card of the summary board, same recipe as the budget details board. */
-const BoardCard = ({
-  label,
-  value,
-  caption,
-  color,
-  icon,
-  valueColor,
-  hint,
-  action,
-  onClick,
-}: BoardCardProps) => {
-  const theme = useTheme();
-  const content = (
-    <>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        gap={1}
-        width="100%"
-      >
-        <Stack direction="row" alignItems="center" gap={1} minWidth={0}>
-          <Box
-            sx={{
-              width: 30,
-              height: 30,
-              display: 'grid',
-              placeItems: 'center',
-              flexShrink: 0,
-              borderRadius: 1,
-              color,
-              bgcolor: alpha(color, 0.14),
-            }}
-          >
-            {icon ?? (
-              <Box
-                sx={{ width: 10, height: 10, borderRadius: 5, bgcolor: color }}
-              />
-            )}
-          </Box>
-          <Typography sx={{ fontSize: 13, fontWeight: 600 }} noWrap>
-            {label}
-          </Typography>
-          {hint && (
-            <Tooltip title={hint} placement="top">
-              <InfoOutlined
-                tabIndex={0}
-                aria-label={hint}
-                sx={{ fontSize: 15, color: 'text.secondary' }}
-              />
-            </Tooltip>
-          )}
-        </Stack>
-        {action && (
-          <Box
-            component="span"
-            sx={{
-              fontSize: 11,
-              px: 1,
-              py: 0.5,
-              borderRadius: 1,
-              color: 'primary.main',
-              bgcolor: alpha(theme.palette.primary.main, 0.1),
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {action}
-          </Box>
-        )}
-      </Stack>
-      <Typography
-        sx={{
-          ...figureSx,
-          mt: 2,
-          fontSize: { xs: 28, xl: 34 },
-          color: valueColor ?? 'text.primary',
-          overflowWrap: 'anywhere',
-        }}
-      >
-        {value}
-      </Typography>
-      <Typography sx={{ mt: 0.75, fontSize: 12, color: 'text.secondary' }}>
-        {caption}
-      </Typography>
-    </>
-  );
-  const sx = { ...yearBoardSx(theme), p: { xs: 2, xl: 2.5 } };
-  if (!onClick) return <Box sx={sx}>{content}</Box>;
-  return (
-    <ButtonBase
-      onClick={onClick}
-      sx={{
-        ...sx,
-        display: 'block',
-        textAlign: 'left',
-        width: '100%',
-        transition: 'border-color 180ms',
-        '&:hover, &.Mui-focusVisible': { borderColor: 'primary.main' },
-      }}
-    >
-      {content}
-    </ButtonBase>
   );
 };
 
@@ -1094,9 +974,7 @@ const SectionTitle = ({
 );
 
 const BudgetYearSummary = () => {
-  const theme = useTheme();
   const { t } = useTranslation();
-  const formatNumberAsCurrency = useFormatNumberAsCurrency();
   const [searchParams] = useSearchParams();
   const [year, setYear] = useState(() => {
     const requested = Number(searchParams.get('year'));
@@ -1182,25 +1060,23 @@ const BudgetYearSummary = () => {
         unbudgeted_actual_ytd: 0,
         planned_year: 0,
       }));
-    const visible = sortCategories([
+    const all = sortCategories([
       ...summaryCategories,
       ...planOnlyCategories,
-    ])
-      .filter(
-        (category) =>
-          !normalizedQuery ||
-          normalizeText(category.name).includes(normalizedQuery),
-      )
-      .sort(
-        (left, right) =>
-          paceRank(planById.get(left.category_id.toString())?.pace) -
-          paceRank(planById.get(right.category_id.toString())?.pace),
-      );
-    const others = visible.filter(
-      (category) => !favoriteIds.includes(category.category_id.toString()),
+    ]).sort(
+      (left, right) =>
+        paceRank(planById.get(left.category_id.toString())?.pace) -
+        paceRank(planById.get(right.category_id.toString())?.pace),
+    );
+    // Favourites always show; the search only narrows the lists below them.
+    const others = all.filter(
+      (category) =>
+        !favoriteIds.includes(category.category_id.toString()) &&
+        (!normalizedQuery ||
+          normalizeText(category.name).includes(normalizedQuery)),
     );
     return {
-      favorites: visible.filter((category) =>
+      favorites: all.filter((category) =>
         favoriteIds.includes(category.category_id.toString()),
       ),
       plannedOthers: others.filter((category) =>
@@ -1214,19 +1090,9 @@ const BudgetYearSummary = () => {
 
   const totals = summary?.totals;
   const lastMonthToDate = summary?.last_month_to_date ?? 0;
-  const totalsStatus = totals
-    ? getSpendStatus(totals.planned_ytd, totals.actual_ytd)
-    : 'none';
-  const difference = totals
-    ? roundCents(totals.planned_ytd - totals.actual_ytd)
-    : 0;
-  const plannedRestOfYear = totals
-    ? roundCents(totals.planned_year - totals.planned_ytd)
-    : 0;
   const hasCategories =
     (summary?.categories.length ?? 0) > 0 || planById.size > 0;
-  const hasMatches =
-    favorites.length + plannedOthers.length + others.length > 0;
+  const hasMatches = plannedOthers.length + others.length > 0;
   const showTable = Boolean(overview) && view === 'table';
   const tablePlans = [...favorites, ...plannedOthers]
     .map((category) => planById.get(category.category_id.toString()))
@@ -1240,30 +1106,16 @@ const BudgetYearSummary = () => {
         ...others,
       ]
     : others;
-  const plans = overview?.categories ?? [];
-  const onPaceCount = plans.filter((plan) => plan.pace === 'green').length;
-  const attentionCount = plans.filter(
-    (plan) => plan.pace === 'amber' || plan.pace === 'red',
-  ).length;
-  const withoutMarginCount = (summary?.categories ?? []).filter(
-    (category) =>
-      !planById.has(category.category_id.toString()) &&
-      Number(category.exclude_from_budgets) !== 1,
-  ).length;
   const hasLeftBudget = Boolean(overview && overview.left_budget.months.length);
-  const showLeftBudget = hasLeftBudget && !query;
+  const showLeftBudget = hasLeftBudget;
   const showPlanned = !showTable && plannedOthers.length > 0;
   const showFavoritesHint =
     !showTable && hasCategories && favoriteIds.length === 0 && !query;
 
-  const scrollToLeftBudget = () => {
-    setQuery('');
-    requestAnimationFrame(() =>
-      document
-        .getElementById(LEFT_BUDGET_ANCHOR)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
-    );
-  };
+  const scrollToLeftBudget = () =>
+    document
+      .getElementById(LEFT_BUDGET_ANCHOR)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const categoryProps = (category: BudgetYearSummaryCategory) => ({
     category,
@@ -1418,149 +1270,17 @@ const BudgetYearSummary = () => {
               </Alert>
             )}
 
-            {overview ? (
-              <Box
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: {
-                    xs: 'minmax(0, 1fr)',
-                    sm: 'repeat(2, minmax(0, 1fr))',
-                    lg: '1.3fr 1fr 1fr 1fr',
-                  },
-                  gap: 1.5,
-                }}
-              >
-                <BoardCard
-                  label={t('budgetYear.board.leftBudget')}
-                  value={formatNumberAsCurrency.invoke(
-                    overview.left_budget.total,
-                  )}
-                  valueColor={
-                    overview.left_budget.total < 0 ? 'error.main' : undefined
-                  }
-                  caption={t('budgetYear.board.leftBudgetCaption')}
-                  color={
-                    overview.left_budget.total < 0
-                      ? theme.palette.error.main
-                      : theme.palette.success.main
-                  }
-                  icon={<TrendingDown sx={{ fontSize: 20 }} />}
-                  action={
-                    hasLeftBudget
-                      ? t('budgetYear.board.monthByMonth')
-                      : undefined
-                  }
-                  onClick={hasLeftBudget ? scrollToLeftBudget : undefined}
-                />
-                <BoardCard
-                  label={t('budgetYear.board.onPace')}
-                  value={String(onPaceCount)}
-                  caption={t('budgetYear.board.onPaceCaption')}
-                  color={theme.palette.success.main}
-                />
-                <BoardCard
-                  label={t('budgetYear.board.attention')}
-                  value={String(attentionCount)}
-                  caption={t('budgetYear.board.attentionCaption')}
-                  color={
-                    attentionCount > 0
-                      ? theme.palette.error.main
-                      : theme.palette.text.secondary
-                  }
-                />
-                <BoardCard
-                  label={t('budgetYear.board.withoutMargin')}
-                  value={String(withoutMarginCount)}
-                  caption={t('budgetYear.board.withoutMarginCaption')}
-                  color={theme.palette.text.secondary}
-                />
-              </Box>
-            ) : (
-              <Box
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-                  gap: 1.5,
-                }}
-              >
-                <BoardCard
-                  label={t('budgetYear.plannedToDate')}
-                  value={formatNumberAsCurrency.invoke(totals.planned_ytd)}
-                  caption={t('budgetYear.board.sinceJanuary')}
-                  hint={t('budgetYear.plannedToDateHint')}
-                  color={theme.palette.info.main}
-                />
-                <BoardCard
-                  label={t('budgetYear.spentToDate')}
-                  value={formatNumberAsCurrency.invoke(totals.actual_ytd)}
-                  caption={t('budgetYear.board.sinceJanuary')}
-                  color={statusColor(theme, totalsStatus)}
-                />
-                <BoardCard
-                  label={
-                    difference < 0
-                      ? t('budgetYear.overPlanTotal')
-                      : t('budgetYear.underPlanTotal')
-                  }
-                  value={formatNumberAsCurrency.invoke(Math.abs(difference))}
-                  valueColor={statusColor(theme, totalsStatus)}
-                  caption={t('budgetYear.board.sinceJanuary')}
-                  color={statusColor(theme, totalsStatus)}
-                />
-                {lastMonthToDate < 12 && (
-                  <BoardCard
-                    label={t('budgetYear.plannedRestOfYear')}
-                    value={formatNumberAsCurrency.invoke(plannedRestOfYear)}
-                    caption={t('budgetYear.board.untilDecember')}
-                    hint={t('budgetYear.plannedRestOfYearHint')}
-                    color={theme.palette.text.secondary}
-                  />
-                )}
-                {totals.unbudgeted_actual_ytd > 0 && (
-                  <BoardCard
-                    label={t('budgetYear.unbudgetedSpend')}
-                    value={formatNumberAsCurrency.invoke(
-                      totals.unbudgeted_actual_ytd,
-                    )}
-                    caption={t('budgetYear.board.sinceJanuary')}
-                    hint={t('budgetYear.unbudgetedSpendHint')}
-                    color={theme.palette.warning.main}
-                  />
-                )}
-              </Box>
-            )}
-
-            {hasCategories && (
-              <TextField
-                size="small"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t('budgetYear.searchCategories')}
-                aria-label={t('budgetYear.searchCategories')}
-                sx={{ width: { xs: '100%', sm: 360 } }}
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <Search fontSize="small" />
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
-            )}
+            <YearPulse
+              summary={summary}
+              overview={overview}
+              onLeftBudgetClick={hasLeftBudget ? scrollToLeftBudget : undefined}
+            />
 
             {!hasCategories && (
               <Typography color="text.secondary">
                 {t('budgetYear.noData', { year: summary.year })}
               </Typography>
             )}
-            {hasCategories && !hasMatches && (
-              <Typography color="text.secondary">
-                {t('budgetYear.noMatches')}
-              </Typography>
-            )}
-
             {showTable && tablePlans.length > 0 && (
               <YearTable
                 plans={tablePlans}
@@ -1591,6 +1311,31 @@ const BudgetYearSummary = () => {
                   ))}
                 </Box>
               </Stack>
+            )}
+
+            {hasCategories && (
+              <TextField
+                size="small"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t('budgetYear.searchCategories')}
+                aria-label={t('budgetYear.searchCategories')}
+                sx={{ width: { xs: '100%', sm: 360 } }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <Search fontSize="small" />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
+            )}
+            {hasCategories && query && !hasMatches && (
+              <Typography color="text.secondary">
+                {t('budgetYear.noMatches')}
+              </Typography>
             )}
 
             {(showPlanned || showLeftBudget) && (

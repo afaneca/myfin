@@ -431,8 +431,7 @@
     "savings": "Savings",
     "deleteBudgetModalTitle": "Delete {{month}}/{{year}} budget?",
     "deleteBudgetModalSubtitle": "Are you sure you want to delete this budget?",
-    "deleteBudgetModalAlert": "This action is irreversible!",
-    "yearToDateView": "Year to date"
+    "deleteBudgetModalAlert": "This action is irreversible!"
   },
   "budgetDetails": {
     "unsavedCloseTitle": "Close budget with unsaved changes?",
@@ -527,21 +526,6 @@
       "leftoversOpenTitle": "Where {{month}}'s leftovers go",
       "sectionTitle": "Year {{year}}",
       "openYear": "Open the year",
-      "stripTitle": "{{year}} annual plan",
-      "stripClosedHint_one": "Counts {{count}} closed month",
-      "stripClosedHint_other": "Counts {{count}} closed months",
-      "leftTile": "Left the budget in {{period}}",
-      "leftTileCaption": "Leftovers of categories without a yearly margin",
-      "routedTile": "Went to planned categories in {{period}}",
-      "routedTileCaption_one": "{{count}} leftover transfer",
-      "routedTileCaption_other": "{{count}} leftover transfers",
-      "watchTile": "Categories needing attention",
-      "watchCount_one": "{{count}} category",
-      "watchCount_other": "{{count}} categories",
-      "watchNone": "All on plan",
-      "routedDescription": "Leftovers that categories sent to categories with a yearly margin, following the configured leftover destinations.",
-      "routedNone": "No leftovers were sent in {{period}}.",
-      "watchDescription": "Categories with a yearly margin that already exceeded the year, will have no room left if the remaining budgets are spent, or are spending faster than expected.",
       "budgetedInYear": "Budgeted this year",
       "underBudget": "Under budget",
       "overBudget": "Over budget",
@@ -599,15 +583,7 @@
     "previousYear": "Previous year",
     "nextYear": "Next year",
     "nothingToDate": "This year has not started yet, so nothing has been spent. Only planned amounts are shown.",
-    "plannedToDate": "Planned to date",
     "plannedToDateHint": "Includes the whole plan of the current month, even though the month isn't over yet.",
-    "spentToDate": "Spent to date",
-    "underPlanTotal": "Under plan",
-    "overPlanTotal": "Over plan",
-    "plannedRestOfYear": "Planned for the coming months",
-    "plannedRestOfYearHint": "Expenses planned in the budgets already created for the months after this one. Months that don't have a budget yet count as zero.",
-    "unbudgetedSpend": "Spent without a budget",
-    "unbudgetedSpendHint": "Spent in months that have no budget. These months are left out of the other totals.",
     "unbudgetedShort": "+ {{amount}} in months without a budget",
     "excludedFromTotals": "Excluded from budget totals",
     "thisMonth": "{{month}}: spent {{spent}} of {{planned}}",
@@ -781,17 +757,7 @@
     "spentThisYear": "Spent this year",
     "ofPlannedSoFar": "of {{planned}} planned so far",
     "board": {
-      "leftBudget": "Left the budget",
-      "leftBudgetCaption": "Since January, in categories without a yearly margin",
-      "monthByMonth": "Month by month ↓",
-      "onPace": "On pace",
-      "onPaceCaption": "categories with a yearly margin",
-      "attention": "Needs attention",
-      "attentionCaption": "spending faster than planned",
-      "withoutMargin": "No margin",
-      "withoutMarginCaption": "categories with monthly budgets only",
-      "sinceJanuary": "Since January",
-      "untilDecember": "Budgets already created until December"
+      "monthByMonth": "Month by month ↓"
     },
     "chip": {
       "under": "Under",
@@ -802,6 +768,23 @@
     "row": {
       "spentOfPlanned": "Spent / planned",
       "byMonth": "By month"
+    },
+    "pulse": {
+      "period": "{{year}} · January to {{month}}",
+      "headline": "You spent <b>{{spent}}</b> of the <b>{{planned}}</b> you planned",
+      "chartLabel": "By the end of {{month}}: {{spent}} spent of {{planned}} planned",
+      "legendSpent": "Spent",
+      "legendPlanned": "Planned",
+      "onPace_one": "{{count}} on pace",
+      "onPace_other": "{{count}} on pace",
+      "attention_one": "{{count}} needs attention",
+      "attention_other": "{{count}} need attention",
+      "withoutMargin_one": "{{count}} without a yearly margin",
+      "withoutMargin_other": "{{count}} without a yearly margin",
+      "leftBudget": "Left the budget: <b>{{amount}}</b>",
+      "restOfYear": "Planned until December: <b>{{amount}}</b>",
+      "unbudgeted": "Spent without a budget: <b>{{amount}}</b>",
+      "open": "See the year"
     }
   },
   "investments": {
