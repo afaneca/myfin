@@ -164,7 +164,7 @@
     "changeCurrencyStrapline": "Choose the currency to be used on this platform",
     "annualPlanning": "Annual planning",
     "annualPlanningStrapline": "Yearly margins for categories with irregular spending",
-    "annualPlanningDescription": "Gives the categories you choose a yearly margin on top of their monthly plans. Money left unspent in finished months stays available and overspending eats into it. The Year to date page then shows how much is free to spend now and whether spending is ahead of the year's pace. Turning this off hides all of it; the margins you set are kept.",
+    "annualPlanningDescription": "Gives the categories you choose a yearly margin on top of their monthly plans. Money left unspent in finished months stays available and overspending eats into it. The Year to date page then shows how much is available until December and whether spending is above what the plan expected. Turning this off hides all of it; the margins you set are kept.",
     "annualPlanningSwitch": "Use annual planning",
     "changeTheme": "Change Theme",
     "darkTheme": "Classic Dark",
@@ -544,7 +544,7 @@
   "budgetYear": {
     "title": "Year to date",
     "strapLine": "Planned vs spent per category since January",
-    "description": "Compares what your monthly budgets planned for each category with what was actually spent, from January up to the current month. It is meant for categories with irregular spending: one expensive month doesn't put you off track if the year as a whole is still within plan. Star the categories you follow most to keep them at the top with more detail.",
+    "description": "Compares what your monthly budgets planned for each category with what was actually spent, from January up to the current month. It is meant for categories with irregular spending: one expensive month doesn't put the category off track if the year as a whole is still within plan. Star the categories you follow most to keep them at the top with more detail.",
     "previousYear": "Previous year",
     "nextYear": "Next year",
     "nothingToDate": "This year has not started yet, so nothing has been spent. Only planned amounts are shown.",
@@ -586,7 +586,7 @@
     "margins": {
       "open": "Yearly margins",
       "title": "Yearly margins for {{year}}",
-      "description": "Pick the categories you want to follow over the whole year and give each one a margin: extra money for the year on top of the monthly plans. Monthly budgets don't change: what each month leaves over (or overspends) adds to the year's free amount. With a margin of 0, that amount is just the result of the months.",
+      "description": "Pick the categories you want to follow over the whole year and give each one a margin: extra money for the year on top of the monthly plans. Monthly budgets don't change: what each month leaves over (or overspends) adds to what is available for the year. With a margin of 0, that amount is just the result of the months.",
       "inherited": "These are the margins from {{fromYear}}. Saving makes them the margins for {{year}}.",
       "conflict": "These margins were changed somewhere else. The latest version was loaded; check it and save again.",
       "enableFor": "Follow {{category}} over the year",
@@ -595,25 +595,25 @@
       "save": "Save"
     },
     "plan": {
-      "pageDescription": "For each category with a yearly margin: how much you can still spend this year without leaving the plan. The others show this year's spending against what was budgeted.",
+      "pageDescription": "For each category with a yearly margin: how much is still available this year without leaving the plan. The others show this year's spending against what was budgeted.",
       "noPlannedCategories": "Annual planning is on, but no category has a yearly margin for this year yet.",
       "attentionTitle_one": "1 category needs attention:",
       "attentionTitle_other": "{{count}} categories need attention:",
       "otherPlannedTitle": "Other categories with a yearly margin",
       "unplannedTitle": "Other categories",
       "unplannedDescription": "No yearly margin: they show this year's spending against what was budgeted so far.",
-      "remainingLabel": "Left to spend until December",
+      "remainingLabel": "Available until December",
       "remainingLabelYearEnded": "Left over at the end of the year",
       "perMonth_one": "About {{amount}}/month for the month left.",
       "perMonth_other": "About {{amount}}/month for the {{count}} months left.",
       "perMonthWithCurrent_one": "{{amount}} for the rest of {{month}}.",
       "perMonthWithCurrent_other": "About {{amount}}/month for the {{count}} months left, counting {{month}}.",
       "perMonthShort": "(≈ {{amount}}/month)",
-      "remainingShort": "<b>{{amount}}</b> left until December",
+      "remainingShort": "<b>{{amount}}</b> available until December",
       "remainingShortYearEnded": "<b>{{amount}}</b> left over at the end of the year",
-      "paceSentence": "So far you have spent {{spent}}. By this point of the year, the plan expected about {{expected}}.",
-      "aheadOfPlan": "You are {{amount}} above that.",
-      "behindPlan": "You are {{amount}} below that.",
+      "paceSentence": "Spent so far: {{spent}}. By this point of the year, the plan expected about {{expected}}.",
+      "aheadOfPlan": "That is {{amount}} above the plan.",
+      "behindPlan": "That is {{amount}} below the plan.",
       "noSlackHint": "There is no slack left: to end the year within the plan, the coming months must stay under budget.",
       "receivedNote": "Includes {{amount}} that came from other categories.",
       "pace": {
@@ -634,14 +634,20 @@
       "breakdown": {
         "title": "How we got to {{amount}}",
         "budgets": "Budgets from January to December",
-        "margin": "Margin you set for the year",
+        "margin": "Yearly margin",
         "received": "Received from other categories",
         "routedOut": "Sent to other categories",
         "spent": "Spent this year",
-        "remaining": "Left",
-        "split": "Of this, {{normal}} is the normal budget for the rest of the year. The other {{extra}} is your slack: what you can spend on top without leaving the plan.",
-        "splitShort": "The normal budget for the rest of the year is {{normal}}, but you have already spent {{missing}} more than the year allows. To end within the plan, the coming months must make up that difference.",
+        "remaining": "Available",
+        "split": "Of this, {{normal}} is the normal budget for the rest of the year. The other {{extra}} is slack: what can be spent on top without leaving the plan.",
+        "splitShort": "The normal budget for the rest of the year is {{normal}}, but {{missing}} more than the year allows has already been spent. To end within the plan, the coming months must make up that difference.",
         "notStarted": "The year hasn't started: for now it is just the year's budgets plus the margin."
+      },
+      "bar": {
+        "spent": "Spent: {{amount}}",
+        "expected": "Expected by today: {{amount}}",
+        "budgets": "Budgets only: {{amount}}",
+        "total": "End of bar: budgets + margin = {{amount}}"
       }
     }
   },

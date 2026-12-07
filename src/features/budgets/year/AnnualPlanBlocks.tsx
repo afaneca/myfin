@@ -441,6 +441,151 @@ const RemainingBreakdown = ({
   );
 };
 
+type BarMarker = {
+  key: string;
+  value: number;
+  label: string;
+  style: 'solid' | 'dashed';
+};
+
+/** Spending so far against the year: markers for what was expected by today and for the budgets alone; the bar ends at budgets plus margin. */
+const YearProgressBar = ({
+  plan,
+  remaining,
+}: {
+  plan: AnnualPlanCategory;
+  remaining: number;
+}) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const total = roundCents(plan.spent_ytd + remaining);
+  const plannedYear = roundCents(
+    plan.months.reduce((sum, month) => sum + month.planned, 0),
+  );
+  const scale = Math.max(total, plan.spent_ytd, 0.01);
+  const position = (value: number) =>
+    `${Math.min(Math.max(value / scale, 0), 1) * 100}%`;
+  const fill =
+    plan.pace === 'none'
+      ? theme.palette.info.main
+      : paceColor(theme, plan.pace);
+
+  const markers: BarMarker[] = [];
+  if (plan.pace !== 'none') {
+    markers.push({
+      key: 'expected',
+      value: plan.expected_to_date,
+      label: t('budgetYear.plan.bar.expected', {
+        amount: formatNumberAsCurrency.invoke(plan.expected_to_date),
+      }),
+      style: 'solid',
+    });
+  }
+  if (plannedYear > 0 && Math.abs(plannedYear - total) >= 0.01) {
+    markers.push({
+      key: 'budgets',
+      value: plannedYear,
+      label: t('budgetYear.plan.bar.budgets', {
+        amount: formatNumberAsCurrency.invoke(plannedYear),
+      }),
+      style: 'dashed',
+    });
+  }
+  const summary = [
+    t('budgetYear.plan.bar.spent', {
+      amount: formatNumberAsCurrency.invoke(plan.spent_ytd),
+    }),
+    ...markers.map((marker) => marker.label),
+    t('budgetYear.plan.bar.total', {
+      amount: formatNumberAsCurrency.invoke(total),
+    }),
+  ].join('. ');
+
+  const markerLine = (style: BarMarker['style']) =>
+    style === 'solid'
+      ? { backgroundColor: theme.palette.text.primary, width: 2 }
+      : {
+          width: 0,
+          borderLeft: `2px dashed ${theme.palette.text.secondary}`,
+        };
+
+  return (
+    <Box>
+      <Box
+        role="img"
+        aria-label={summary}
+        sx={{
+          position: 'relative',
+          height: 16,
+          borderRadius: 1,
+          backgroundColor: alpha(theme.palette.text.primary, 0.08),
+          overflow: 'hidden',
+        }}
+      >
+        <Box
+          sx={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: 0,
+            width: position(plan.spent_ytd),
+            backgroundColor: fill,
+          }}
+        />
+        {markers.map((marker) => (
+          <Box
+            key={marker.key}
+            sx={{
+              position: 'absolute',
+              top: -2,
+              bottom: -2,
+              left: `calc(${position(marker.value)} - 1px)`,
+              ...markerLine(marker.style),
+            }}
+          />
+        ))}
+      </Box>
+      <Stack
+        direction="row"
+        flexWrap="wrap"
+        columnGap={2}
+        rowGap={0.5}
+        mt={0.75}
+      >
+        <Stack direction="row" alignItems="center" gap={0.75}>
+          <Box
+            sx={{ width: 12, height: 10, borderRadius: 0.5, bgcolor: fill }}
+          />
+          <Typography variant="caption" color="text.secondary">
+            {t('budgetYear.plan.bar.spent', {
+              amount: formatNumberAsCurrency.invoke(plan.spent_ytd),
+            })}
+          </Typography>
+        </Stack>
+        {markers.map((marker) => (
+          <Stack
+            key={marker.key}
+            direction="row"
+            alignItems="center"
+            gap={0.75}
+          >
+            <Box sx={{ height: 12, ...markerLine(marker.style) }} />
+            <Typography variant="caption" color="text.secondary">
+              {marker.label}
+            </Typography>
+          </Stack>
+        ))}
+        <Typography variant="caption" color="text.secondary">
+          {t('budgetYear.plan.bar.total', {
+            amount: formatNumberAsCurrency.invoke(total),
+          })}
+        </Typography>
+      </Stack>
+    </Box>
+  );
+};
+
 type PlanProps = {
   plan: AnnualPlanCategory;
   currentMonth: number;
@@ -512,6 +657,8 @@ export const PlanDetails = ({ plan, currentMonth }: PlanProps) => {
           </Typography>
         )}
       </Box>
+
+      <YearProgressBar plan={plan} remaining={remaining} />
 
       {plan.pace !== 'none' && (
         <Typography
