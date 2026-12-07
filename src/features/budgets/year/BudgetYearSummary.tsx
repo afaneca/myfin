@@ -57,6 +57,7 @@ import {
   PlanSummary,
   paceColor,
   paceRank,
+  structuredTooltipSlotProps,
   type TooltipContent,
   TooltipLines,
   tooltipText,
@@ -317,6 +318,7 @@ const MonthStrip = ({ months, lastMonthToDate }: MonthsProps) => {
           <Tooltip
             key={month.month}
             title={<TooltipLines content={tooltip} />}
+            slotProps={structuredTooltipSlotProps}
             placement="top"
           >
             <Box
@@ -375,6 +377,7 @@ const MonthBars = ({ months, lastMonthToDate }: MonthsProps) => {
           <Tooltip
             key={month.month}
             title={<TooltipLines content={tooltip} />}
+            slotProps={structuredTooltipSlotProps}
             placement="top"
           >
             <Stack

@@ -125,6 +125,11 @@ export const tooltipText = (content: TooltipContent) =>
     .filter(Boolean)
     .join('. ');
 
+/** Lets structured tooltips grow past MUI's 300px default, so category names fit on one line. */
+export const structuredTooltipSlotProps = {
+  tooltip: { sx: { maxWidth: 'min(480px, calc(100vw - 32px))' } },
+};
+
 export const TooltipLines = ({ content }: { content: TooltipContent }) => (
   <Box sx={{ py: 0.25, minWidth: 160 }}>
     <Typography
@@ -141,7 +146,7 @@ export const TooltipLines = ({ content }: { content: TooltipContent }) => (
         justifyContent="space-between"
         gap={2}
       >
-        <Typography variant="caption" component="div">
+        <Typography variant="caption" component="div" sx={{ minWidth: 0 }}>
           {row.label}
         </Typography>
         <Typography
@@ -151,6 +156,7 @@ export const TooltipLines = ({ content }: { content: TooltipContent }) => (
             fontWeight: row.strong ? 700 : 500,
             fontVariantNumeric: 'tabular-nums',
             whiteSpace: 'nowrap',
+            flexShrink: 0,
           }}
         >
           {row.value}
@@ -383,6 +389,7 @@ const MonthResults = ({
           <Tooltip
             key={cell.key}
             title={<TooltipLines content={cell.tooltip} />}
+            slotProps={structuredTooltipSlotProps}
             placement="top"
           >
             <Box
@@ -995,6 +1002,7 @@ const YearTableRow = ({
         <Tooltip
           key={cell.key}
           title={<TooltipLines content={cell.tooltip} />}
+          slotProps={structuredTooltipSlotProps}
           placement="top"
         >
           <Box
@@ -1245,6 +1253,7 @@ export const LeftBudgetSection = ({
             <Tooltip
               key={month}
               title={<TooltipLines content={tooltip} />}
+              slotProps={structuredTooltipSlotProps}
               placement="top"
             >
               <Box
