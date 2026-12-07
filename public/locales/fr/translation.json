@@ -641,7 +641,7 @@
       },
       "bar": {
         "spent": "Dépensé : {{amount}}",
-        "expected": "Prévu à ce jour : {{amount}}",
+        "expected": "Prévu à ce jour (budgets + part de la marge) : {{amount}}",
         "budgets": "Budgets seuls : {{amount}}",
         "total": "Fin de la barre : budgets + marge = {{amount}}"
       }

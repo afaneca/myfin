@@ -645,7 +645,7 @@
       },
       "bar": {
         "spent": "Gasto: {{amount}}",
-        "expected": "Previsto para hoje: {{amount}}",
+        "expected": "Previsto para hoje (orçamentos + parte da margem): {{amount}}",
         "budgets": "Só orçamentos: {{amount}}",
         "total": "Fim da barra: orçamentos + margem = {{amount}}"
       }

@@ -645,7 +645,7 @@
       },
       "bar": {
         "spent": "Spent: {{amount}}",
-        "expected": "Expected by today: {{amount}}",
+        "expected": "Expected by today (budgets + share of the margin): {{amount}}",
         "budgets": "Budgets only: {{amount}}",
         "total": "End of bar: budgets + margin = {{amount}}"
       }
