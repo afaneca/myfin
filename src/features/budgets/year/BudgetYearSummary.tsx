@@ -2,6 +2,7 @@ import {
   CallSplit,
   ChevronLeft,
   ChevronRight,
+  ExpandMore,
   InfoOutlined,
   Search,
   Star,
@@ -13,6 +14,7 @@ import {
   alpha,
   Box,
   Button,
+  Collapse,
   IconButton,
   InputAdornment,
   Paper,
@@ -584,7 +586,66 @@ const FavoriteSpendDetails = ({
   );
 };
 
-const CategoryRow = ({
+/** Compact row; expanding it shows the same details as a favorite card. */
+const CategoryRow = (props: CategoryProps) => {
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const { category, plan, currentMonth, lastMonthToDate, categoryNames } =
+    props;
+  const detailsId = `category-details-${category.category_id.toString()}`;
+
+  return (
+    <Box sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
+      <Stack direction="row" alignItems="center" gap={0.5}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <CategoryRowContent {...props} />
+        </Box>
+        <Tooltip
+          title={
+            expanded ? t('budgetYear.hideDetails') : t('budgetYear.showDetails')
+          }
+        >
+          <IconButton
+            size="small"
+            aria-label={`${category.name}: ${
+              expanded
+                ? t('budgetYear.hideDetails')
+                : t('budgetYear.showDetails')
+            }`}
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            <ExpandMore
+              sx={{
+                transform: expanded ? 'rotate(180deg)' : 'none',
+                transition: 'transform 180ms',
+              }}
+            />
+          </IconButton>
+        </Tooltip>
+      </Stack>
+      <Collapse in={expanded} unmountOnExit>
+        <Box id={detailsId} sx={{ pb: 2, pt: 0.5, pl: { xs: 0, sm: 5 } }}>
+          {plan ? (
+            <PlanDetails
+              plan={plan}
+              currentMonth={currentMonth}
+              categoryNames={categoryNames}
+            />
+          ) : (
+            <FavoriteSpendDetails
+              category={category}
+              lastMonthToDate={lastMonthToDate}
+            />
+          )}
+        </Box>
+      </Collapse>
+    </Box>
+  );
+};
+
+const CategoryRowContent = ({
   category,
   lastMonthToDate,
   isFavorite,
@@ -605,7 +666,7 @@ const CategoryRow = ({
         direction={{ xs: 'column', md: 'row' }}
         alignItems={{ xs: 'stretch', md: 'center' }}
         gap={1}
-        sx={{ py: 1.25, borderBottom: '1px solid', borderColor: 'divider' }}
+        sx={{ py: 1.25 }}
       >
         <Stack
           direction="row"
@@ -632,8 +693,6 @@ const CategoryRow = ({
     <Box
       sx={{
         py: 1.25,
-        borderBottom: '1px solid',
-        borderColor: 'divider',
         opacity: isExcluded ? 0.55 : 1,
       }}
     >

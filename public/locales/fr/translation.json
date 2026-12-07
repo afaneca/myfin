@@ -538,6 +538,8 @@
     "noBudgets": "Aucun budget disponible."
   },
   "budgetYear": {
+    "showDetails": "Voir les détails",
+    "hideDetails": "Masquer les détails",
     "title": "Cumul annuel",
     "strapLine": "Prévu et dépensé par catégorie depuis janvier",
     "description": "Compare, pour chaque catégorie, ce que les budgets mensuels ont prévu avec ce qui a réellement été dépensé, de janvier jusqu'au mois en cours. C'est surtout utile pour les catégories aux dépenses irrégulières : un mois avec une grosse dépense ne veut pas dire que la catégorie sort du plan si l'année, dans son ensemble, reste dedans. Ajoutez une étoile aux catégories que vous suivez pour les garder en haut, avec plus de détails.",
