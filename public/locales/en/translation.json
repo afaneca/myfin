@@ -744,6 +744,7 @@
         "categories_one": "{{count}} category",
         "categories_other": "{{count}} categories",
         "availableTotal": "Available in total: {{amount}}",
+        "overTotal": "Over in total: {{amount}}",
         "surplusRules": "Surplus with a destination",
         "surplusRulesCaption": "{{send}} send to another, {{leave}} leave the budget"
       },
@@ -755,6 +756,7 @@
       },
       "item": {
         "available": "Available",
+        "over": "Over by",
         "margin": "Margin {{amount}}",
         "noMargin": "No margin",
         "keeps": "surplus stays",
@@ -791,6 +793,7 @@
         "notSaved": "Not saved",
         "undoMove": "Undo this move",
         "available": "Available until December",
+        "over": "{{amount}} more than the year's plan allows has already been spent.",
         "afterSave": "The rest of the account shows up after saving.",
         "noMargin": "No yearly margin: the surplus that is not sent leaves the budget.",
         "setMargin": "Set a margin"

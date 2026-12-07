@@ -207,7 +207,10 @@ const YearPlanDialog = ({
     noSsr: true,
   });
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const money = (value: number) => formatNumberAsCurrency.invoke(value);
+  const money = (value: number) =>
+    value < 0
+      ? `−${formatNumberAsCurrency.invoke(Math.abs(value))}`
+      : formatNumberAsCurrency.invoke(value);
   const configRequest = useGetAnnualPlanConfig(year, open);
   const categoriesRequest = useGetCategories();
   const saveRequest = useSaveAnnualPlanConfig();
@@ -514,12 +517,26 @@ const YearPlanDialog = ({
     if (plan.inPlan) {
       parts.push(
         accountById.has(id) ? (
-          <span key="available">
-            {t('budgetYear.planner.item.available')}{' '}
-            <Box component="b" sx={{ color: 'text.primary', fontWeight: 600 }}>
-              {money(availableFor(id))}
+          availableFor(id) < 0 ? (
+            <Box
+              component="span"
+              key="available"
+              sx={{ color: 'error.main', fontWeight: 600 }}
+            >
+              {t('budgetYear.planner.item.over')}{' '}
+              {money(Math.abs(availableFor(id)))}
             </Box>
-          </span>
+          ) : (
+            <span key="available">
+              {t('budgetYear.planner.item.available')}{' '}
+              <Box
+                component="b"
+                sx={{ color: 'text.primary', fontWeight: 600 }}
+              >
+                {money(availableFor(id))}
+              </Box>
+            </span>
+          )
         ) : (
           t('budgetYear.planner.item.margin', {
             amount: money(
@@ -884,11 +901,20 @@ const YearPlanDialog = ({
             >
               {availableTotal !== undefined && (
                 <Typography
-                  sx={{ fontSize: 12, color: 'text.secondary', mt: 0.5 }}
+                  sx={{
+                    fontSize: 12,
+                    mt: 0.5,
+                    color: availableTotal < 0 ? 'error.main' : 'text.secondary',
+                    fontWeight: availableTotal < 0 ? 600 : undefined,
+                  }}
                 >
-                  {t('budgetYear.planner.stats.availableTotal', {
-                    amount: money(availableTotal),
-                  })}
+                  {availableTotal < 0
+                    ? t('budgetYear.planner.stats.overTotal', {
+                        amount: money(Math.abs(availableTotal)),
+                      })
+                    : t('budgetYear.planner.stats.availableTotal', {
+                        amount: money(availableTotal),
+                      })}
                 </Typography>
               )}
             </AccentStat>
@@ -1106,7 +1132,10 @@ const CategoryPlanEditor = ({
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const money = (value: number) => formatNumberAsCurrency.invoke(value);
+  const money = (value: number) =>
+    value < 0
+      ? `−${formatNumberAsCurrency.invoke(Math.abs(value))}`
+      : formatNumberAsCurrency.invoke(value);
   const signed = (value: number) =>
     `${value > 0 ? '+' : '−'} ${money(Math.abs(value))}`;
   const currencySymbol = useCurrencySymbol();
@@ -1433,6 +1462,20 @@ const CategoryPlanEditor = ({
                 color={available < 0 ? theme.palette.error.main : undefined}
                 strong
               />
+              {available < 0 && (
+                <Typography
+                  sx={{
+                    gridColumn: '1 / -1',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: 'error.main',
+                  }}
+                >
+                  {t('budgetYear.planner.account.over', {
+                    amount: money(Math.abs(available)),
+                  })}
+                </Typography>
+              )}
               {!account && (
                 <Typography
                   sx={{

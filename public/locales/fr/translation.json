@@ -740,6 +740,7 @@
         "categories_one": "{{count}} catégorie",
         "categories_other": "{{count}} catégories",
         "availableTotal": "Disponible au total : {{amount}}",
+        "overTotal": "Dépassé au total : {{amount}}",
         "surplusRules": "Excédent avec destination",
         "surplusRulesCaption": "{{send}} envoient ailleurs, {{leave}} sortent du budget"
       },
@@ -751,6 +752,7 @@
       },
       "item": {
         "available": "Disponible",
+        "over": "Dépassé de",
         "margin": "Marge {{amount}}",
         "noMargin": "Sans marge",
         "keeps": "l'excédent reste",
@@ -787,6 +789,7 @@
         "notSaved": "Non enregistré",
         "undoMove": "Annuler ce déplacement",
         "available": "Disponible jusqu'en décembre",
+        "over": "{{amount}} de plus que ce que permet le plan de l'année a déjà été dépensé.",
         "afterSave": "Le reste du compte s'affiche après l'enregistrement.",
         "noMargin": "Sans marge annuelle : l'excédent qui n'est pas envoyé sort du budget.",
         "setMargin": "Définir une marge"
