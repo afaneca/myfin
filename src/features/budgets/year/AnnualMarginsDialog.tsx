@@ -1,22 +1,27 @@
-import { Search } from '@mui/icons-material';
+import { Add, Close, History, InfoOutlined, Search } from '@mui/icons-material';
 import {
   Alert,
+  alpha,
   Box,
   Button,
-  Checkbox,
+  ButtonBase,
   CircularProgress,
+  Collapse,
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
+  IconButton,
   InputAdornment,
   Stack,
   TextField,
+  Tooltip,
   Typography,
+  useTheme,
 } from '@mui/material';
 import { AxiosError } from 'axios';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useUserData } from '../../../providers/UserProvider.tsx';
 import {
   useGetAnnualPlanConfig,
   useSaveAnnualPlanConfig,
@@ -24,11 +29,20 @@ import {
 import { useGetCategories } from '../../../services/category/CategoryHooks.tsx';
 import CategoryIconBadge from '../../../services/category/CategoryIconBadge.tsx';
 import { CategoryStatus } from '../../../services/category/categoryServices.ts';
+import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
+import {
+  CategoryTile,
+  figureSx,
+  yearBoardSx,
+  yearCardSx,
+} from './AnnualPlanBlocks.tsx';
 
 type Props = {
   year: number;
   open: boolean;
   onClose: () => void;
+  /** What the monthly budgets plan for the whole year, per category id, shown next to each margin. */
+  yearBudgets?: Map<string, number>;
 };
 
 type DraftEntry = { enabled: boolean; margin: string };
@@ -41,13 +55,30 @@ const normalizeText = (value: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
-const AnnualMarginsDialog = ({ year, open, onClose }: Props) => {
+const parseMargin = (value: string) =>
+  Number((value.trim() || '0').replace(',', '.'));
+
+const useCurrencySymbol = () => {
+  const { userSessionData } = useUserData();
+  const currency = userSessionData?.currency ?? 'EUR';
+  return (
+    Intl.NumberFormat('en', { style: 'currency', currency })
+      .formatToParts(0)
+      .find((part) => part.type === 'currency')?.value ?? currency
+  );
+};
+
+const AnnualMarginsDialog = ({ year, open, onClose, yearBudgets }: Props) => {
+  const theme = useTheme();
   const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const currencySymbol = useCurrencySymbol();
   const configRequest = useGetAnnualPlanConfig(year, open);
   const categoriesRequest = useGetCategories();
   const saveRequest = useSaveAnnualPlanConfig();
   const [draft, setDraft] = useState<Record<string, DraftEntry>>({});
   const [query, setQuery] = useState('');
+  const [showHelp, setShowHelp] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const config = configRequest.data;
 
@@ -62,31 +93,34 @@ const AnnualMarginsDialog = ({ year, open, onClose }: Props) => {
     }
     setDraft(next);
     setSaveError(null);
+    setQuery('');
   }, [open, config]);
 
-  const categories = useMemo(() => {
+  const budgetCategories = useMemo(
+    () =>
+      (categoriesRequest.data ?? [])
+        .filter(
+          (category) =>
+            category.status === CategoryStatus.Active &&
+            Number(category.exclude_from_budgets) !== 1,
+        )
+        .sort((left, right) => left.name.localeCompare(right.name)),
+    [categoriesRequest.data],
+  );
+
+  const tracked = budgetCategories.filter(
+    (category) => draft[category.category_id.toString()]?.enabled,
+  );
+  const untracked = useMemo(() => {
     const normalizedQuery = normalizeText(query.trim());
-    const plannedIds = new Set(
-      (config?.plans ?? []).map((plan) => plan.category_id.toString()),
+    return budgetCategories.filter(
+      (category) =>
+        !draft[category.category_id.toString()]?.enabled &&
+        (!normalizedQuery ||
+          normalizeText(category.name).includes(normalizedQuery)),
     );
-    return (categoriesRequest.data ?? [])
-      .filter(
-        (category) =>
-          category.status === CategoryStatus.Active &&
-          Number(category.exclude_from_budgets) !== 1,
-      )
-      .filter(
-        (category) =>
-          !normalizedQuery ||
-          normalizeText(category.name).includes(normalizedQuery),
-      )
-      .sort((left, right) => {
-        const leftPlanned = plannedIds.has(left.category_id.toString());
-        const rightPlanned = plannedIds.has(right.category_id.toString());
-        if (leftPlanned !== rightPlanned) return leftPlanned ? -1 : 1;
-        return left.name.localeCompare(right.name);
-      });
-  }, [categoriesRequest.data, config, query]);
+  }, [budgetCategories, draft, query]);
+  const untrackedCount = budgetCategories.length - tracked.length;
 
   const invalidIds = Object.entries(draft)
     .filter(
@@ -94,6 +128,35 @@ const AnnualMarginsDialog = ({ year, open, onClose }: Props) => {
         entry.enabled && !MONEY_PATTERN.test(entry.margin.trim() || '0'),
     )
     .map(([id]) => id);
+
+  const totalMargin = tracked.reduce((sum, category) => {
+    const entry = draft[category.category_id.toString()];
+    const margin = entry ? parseMargin(entry.margin) : 0;
+    return Number.isFinite(margin) ? sum + margin : sum;
+  }, 0);
+
+  const pendingChanges = useMemo(() => {
+    if (!config) return 0;
+    const saved = new Map(
+      config.plans.map((plan) => [plan.category_id.toString(), plan.margin]),
+    );
+    const ids = new Set([...saved.keys(), ...Object.keys(draft)]);
+    let count = 0;
+    for (const id of ids) {
+      const entry = draft[id];
+      const isTracked = Boolean(entry?.enabled);
+      if (isTracked !== saved.has(id)) {
+        count += 1;
+      } else if (
+        isTracked &&
+        entry &&
+        parseMargin(entry.margin) !== Number(saved.get(id))
+      ) {
+        count += 1;
+      }
+    }
+    return count;
+  }, [config, draft]);
 
   const updateEntry = (categoryId: string, change: Partial<DraftEntry>) => {
     setDraft((current) => ({
@@ -112,7 +175,7 @@ const AnnualMarginsDialog = ({ year, open, onClose }: Props) => {
       .filter(([, entry]) => entry.enabled)
       .map(([categoryId, entry]) => ({
         category_id: BigInt(categoryId),
-        margin: Number((entry.margin.trim() || '0').replace(',', '.')),
+        margin: parseMargin(entry.margin),
       }));
     const plannedIds = new Set(
       plans.map((plan) => plan.category_id.toString()),
@@ -141,116 +204,327 @@ const AnnualMarginsDialog = ({ year, open, onClose }: Props) => {
   };
 
   const isLoading = configRequest.isLoading || categoriesRequest.isLoading;
+  const board = yearBoardSx(theme);
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>{t('budgetYear.margins.title', { year })}</DialogTitle>
-      <DialogContent dividers>
-        <Typography variant="body2" color="text.secondary" mb={1.5}>
-          {t('budgetYear.margins.description')}
-        </Typography>
-        {config?.inherited && config.inherited_from_year && (
-          <Alert severity="info" sx={{ mb: 1.5 }}>
-            {t('budgetYear.margins.inherited', {
-              fromYear: config.inherited_from_year,
-              year,
-            })}
-          </Alert>
-        )}
-        {saveError && (
-          <Alert severity="error" sx={{ mb: 1.5 }}>
-            {saveError}
-          </Alert>
-        )}
-        <TextField
-          size="small"
-          fullWidth
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('budgetYear.searchCategories')}
-          aria-label={t('budgetYear.searchCategories')}
-          sx={{ mb: 1 }}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Search fontSize="small" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
-        {isLoading && (
-          <Box display="flex" justifyContent="center" py={3}>
-            <CircularProgress size={28} />
-          </Box>
-        )}
-        {!isLoading &&
-          categories.map((category) => {
-            const id = category.category_id.toString();
-            const entry = draft[id];
-            const enabled = entry?.enabled ?? false;
-            const invalid = invalidIds.includes(id);
-            return (
-              <Stack
-                key={id}
-                direction="row"
-                alignItems="center"
-                gap={1}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      aria-labelledby="annual-margins-title"
+    >
+      <Stack
+        direction="row"
+        alignItems="flex-start"
+        gap={1}
+        sx={{ p: 3, pb: 2 }}
+      >
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography
+            id="annual-margins-title"
+            component="h2"
+            sx={{ fontSize: 20, fontWeight: 600 }}
+          >
+            {t('budgetYear.margins.title', { year })}
+          </Typography>
+          <Typography sx={{ fontSize: 13, color: 'text.secondary', mt: 0.5 }}>
+            {t('budgetYear.margins.subtitle')}
+          </Typography>
+        </Box>
+        <Tooltip title={t('budgetYear.margins.help')}>
+          <IconButton
+            aria-label={t('budgetYear.margins.help')}
+            aria-expanded={showHelp}
+            onClick={() => setShowHelp((value) => !value)}
+            sx={{ color: showHelp ? 'primary.main' : 'text.secondary' }}
+          >
+            <InfoOutlined />
+          </IconButton>
+        </Tooltip>
+        <IconButton
+          aria-label={t('common.close')}
+          onClick={onClose}
+          sx={{ color: 'text.secondary' }}
+        >
+          <Close />
+        </IconButton>
+      </Stack>
+
+      <DialogContent sx={{ pt: 0 }}>
+        <Stack gap={2}>
+          <Collapse in={showHelp}>
+            <Typography
+              sx={{
+                fontSize: 13,
+                color: 'text.secondary',
+                bgcolor: alpha(theme.palette.text.primary, 0.04),
+                borderRadius: 1,
+                p: 1.5,
+              }}
+            >
+              {t('budgetYear.margins.description')}
+            </Typography>
+          </Collapse>
+          {config?.inherited && config.inherited_from_year && (
+            <Alert severity="info" icon={<History fontSize="small" />}>
+              {t('budgetYear.margins.inherited', {
+                fromYear: config.inherited_from_year,
+                year,
+              })}
+            </Alert>
+          )}
+          {saveError && <Alert severity="error">{saveError}</Alert>}
+
+          {isLoading && (
+            <Box display="flex" justifyContent="center" py={3}>
+              <CircularProgress size={28} />
+            </Box>
+          )}
+
+          {!isLoading && (
+            <>
+              <Box
                 sx={{
-                  py: 0.5,
-                  borderBottom: '1px solid',
-                  borderColor: 'divider',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: 1.5,
                 }}
               >
-                <Checkbox
-                  checked={enabled}
-                  onChange={(_, checked) =>
-                    updateEntry(id, {
-                      enabled: checked,
-                      margin: entry?.margin ?? '0',
-                    })
-                  }
-                  slotProps={{
-                    input: {
-                      'aria-label': t('budgetYear.margins.enableFor', {
-                        category: category.name,
-                      }),
-                    },
-                  }}
-                />
-                <CategoryIconBadge
-                  iconKey={category.icon_key}
-                  colorGradient={category.color_gradient}
-                  size="compact"
-                />
-                <Typography sx={{ flex: 1, minWidth: 0 }} noWrap>
-                  {category.name}
+                <Box sx={{ ...board, px: 2, py: 1.5 }}>
+                  <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
+                    {t('budgetYear.margins.trackedCount')}
+                  </Typography>
+                  <Typography sx={{ ...figureSx, fontSize: 24, mt: 0.5 }}>
+                    {tracked.length}
+                  </Typography>
+                </Box>
+                <Box sx={{ ...board, px: 2, py: 1.5 }}>
+                  <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
+                    {t('budgetYear.margins.totalMargin')}
+                  </Typography>
+                  <Typography sx={{ ...figureSx, fontSize: 24, mt: 0.5 }}>
+                    {formatNumberAsCurrency.invoke(totalMargin)}
+                  </Typography>
+                </Box>
+              </Box>
+
+              <Stack gap={1}>
+                <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                  {t('budgetYear.margins.trackedTitle')}
                 </Typography>
-                <TextField
-                  size="small"
-                  disabled={!enabled}
-                  value={enabled ? (entry?.margin ?? '0') : ''}
-                  onChange={(event) =>
-                    updateEntry(id, { margin: event.target.value })
-                  }
-                  error={invalid}
-                  placeholder={t('budgetYear.margins.marginLabel')}
-                  sx={{ width: 120 }}
-                  slotProps={{
-                    htmlInput: {
-                      inputMode: 'decimal',
-                      'aria-label': t('budgetYear.margins.marginFor', {
-                        category: category.name,
-                      }),
-                    },
-                  }}
-                />
+                {tracked.length === 0 && (
+                  <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+                    {t('budgetYear.margins.noneTracked')}
+                  </Typography>
+                )}
+                {tracked.map((category) => {
+                  const id = category.category_id.toString();
+                  const entry = draft[id];
+                  const invalid = invalidIds.includes(id);
+                  const budget = yearBudgets?.get(id);
+                  return (
+                    <Box
+                      key={id}
+                      sx={{
+                        ...yearCardSx(theme),
+                        display: 'grid',
+                        gridTemplateColumns: {
+                          xs: 'minmax(0, 1fr) 112px auto',
+                          sm: 'minmax(0, 1fr) 140px auto',
+                        },
+                        alignItems: 'center',
+                        gap: 1.5,
+                        pl: 1.5,
+                        pr: 1,
+                        py: 1.25,
+                        ...(invalid ? { borderColor: 'error.main' } : {}),
+                      }}
+                    >
+                      <Stack
+                        direction="row"
+                        alignItems="center"
+                        gap={1.5}
+                        minWidth={0}
+                      >
+                        <CategoryTile
+                          iconKey={category.icon_key}
+                          colorGradient={category.color_gradient}
+                          color={theme.palette.primary.main}
+                        />
+                        <Box minWidth={0}>
+                          <Typography
+                            noWrap
+                            sx={{ fontSize: 14, fontWeight: 600 }}
+                          >
+                            {category.name}
+                          </Typography>
+                          {budget !== undefined && budget > 0 && (
+                            <Typography
+                              noWrap
+                              sx={{
+                                fontSize: 12,
+                                color: 'text.secondary',
+                                fontVariantNumeric: 'tabular-nums',
+                              }}
+                            >
+                              {t('budgetYear.margins.yearBudget', {
+                                amount: formatNumberAsCurrency.invoke(budget),
+                              })}
+                            </Typography>
+                          )}
+                        </Box>
+                      </Stack>
+                      <TextField
+                        size="small"
+                        value={entry?.margin ?? '0'}
+                        onChange={(event) =>
+                          updateEntry(id, { margin: event.target.value })
+                        }
+                        error={invalid}
+                        slotProps={{
+                          htmlInput: {
+                            inputMode: 'decimal',
+                            style: {
+                              textAlign: 'right',
+                              fontVariantNumeric: 'tabular-nums',
+                            },
+                            'aria-label': t('budgetYear.margins.marginFor', {
+                              category: category.name,
+                            }),
+                          },
+                          input: {
+                            endAdornment: (
+                              <InputAdornment position="end">
+                                {currencySymbol}
+                              </InputAdornment>
+                            ),
+                          },
+                        }}
+                      />
+                      <Tooltip title={t('budgetYear.margins.untrack')}>
+                        <IconButton
+                          aria-label={t('budgetYear.margins.untrackCategory', {
+                            category: category.name,
+                          })}
+                          onClick={() => updateEntry(id, { enabled: false })}
+                          sx={{ color: 'text.secondary' }}
+                        >
+                          <Close fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </Box>
+                  );
+                })}
+                {invalidIds.length > 0 && (
+                  <Typography sx={{ fontSize: 12, color: 'error.main' }}>
+                    {t('budgetYear.margins.invalid')}
+                  </Typography>
+                )}
               </Stack>
-            );
-          })}
+
+              {untrackedCount > 0 && (
+                <Stack gap={1}>
+                  <Stack
+                    direction="row"
+                    alignItems="baseline"
+                    justifyContent="space-between"
+                    gap={1}
+                  >
+                    <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                      {t('budgetYear.margins.addTitle')}
+                    </Typography>
+                    <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+                      {t('budgetYear.margins.untrackedCount', {
+                        count: untrackedCount,
+                      })}
+                    </Typography>
+                  </Stack>
+                  <TextField
+                    size="small"
+                    fullWidth
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder={t('budgetYear.searchCategories')}
+                    aria-label={t('budgetYear.searchCategories')}
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <Search fontSize="small" />
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                  />
+                  <Stack direction="row" flexWrap="wrap" gap={1}>
+                    {untracked.map((category) => {
+                      const id = category.category_id.toString();
+                      return (
+                        <ButtonBase
+                          key={id}
+                          aria-label={t('budgetYear.margins.enableFor', {
+                            category: category.name,
+                          })}
+                          onClick={() =>
+                            updateEntry(id, {
+                              enabled: true,
+                              margin: draft[id]?.margin ?? '0',
+                            })
+                          }
+                          sx={{
+                            height: 36,
+                            pl: 0.25,
+                            pr: 1.25,
+                            gap: 0.75,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            borderRadius: 18,
+                            fontSize: 13,
+                            color: 'text.primary',
+                            transition: 'border-color 150ms',
+                            '&:hover, &.Mui-focusVisible': {
+                              borderColor: 'primary.main',
+                            },
+                          }}
+                        >
+                          <CategoryIconBadge
+                            iconKey={category.icon_key}
+                            colorGradient={category.color_gradient}
+                            size="small"
+                          />
+                          {category.name}
+                          <Add sx={{ fontSize: 16, color: 'primary.main' }} />
+                        </ButtonBase>
+                      );
+                    })}
+                    {untracked.length === 0 && (
+                      <Typography
+                        sx={{ fontSize: 13, color: 'text.secondary' }}
+                      >
+                        {t('budgetYear.noMatches')}
+                      </Typography>
+                    )}
+                  </Stack>
+                </Stack>
+              )}
+            </>
+          )}
+        </Stack>
       </DialogContent>
-      <DialogActions>
+      <DialogActions
+        sx={{
+          px: 3,
+          py: 1.5,
+          borderTop: '1px solid',
+          borderColor: 'divider',
+        }}
+      >
+        <Typography sx={{ flex: 1, fontSize: 12, color: 'text.secondary' }}>
+          {pendingChanges > 0
+            ? t('budgetYear.margins.pending', { count: pendingChanges })
+            : ''}
+        </Typography>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
         <Button
           variant="contained"

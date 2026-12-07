@@ -493,18 +493,18 @@
     "transactionsList": "Transactions list",
     "cloneAPreviousMonth": "Clone a previous month",
     "cloneBudgetCTA": "Clone budget",
-    "catRemainderCreditUnder": "You've received <strong>{{amount}}</strong> <strong>under</strong> the budgeted amount so far \uD83D\uDC4E",
+    "catRemainderCreditUnder": "You've received <strong>{{amount}}</strong> <strong>under</strong> the budgeted amount so far 👎",
     "catRemainderCreditEqual": "You've received <strong>EXACTLY</strong> what you've budgeted for in this category!",
-    "catRemainderCreditOver": "You've received <strong>{{amount}}</strong> <strong>over</strong> the expected amount so far \uD83D\uDC4D",
-    "catRemainderDebitUnder": "You still have <strong>{{amount}}</strong> available for spending in this category \uD83D\uDC4D",
+    "catRemainderCreditOver": "You've received <strong>{{amount}}</strong> <strong>over</strong> the expected amount so far 👍",
+    "catRemainderDebitUnder": "You still have <strong>{{amount}}</strong> available for spending in this category 👍",
     "catRemainderDebitEqual": "You've spent <strong>EXACTLY</strong> what you've budgeted for in this category!",
-    "catRemainderDebitOver": "You've overspent in this category by <strong>{{amount}}</strong> so far \uD83D\uDC4E",
-    "catRemainderCreditUnderClosed": "You've received <strong>{{amount}}</strong> <strong>under</strong> the budgeted amount \uD83D\uDC4E",
+    "catRemainderDebitOver": "You've overspent in this category by <strong>{{amount}}</strong> so far 👎",
+    "catRemainderCreditUnderClosed": "You've received <strong>{{amount}}</strong> <strong>under</strong> the budgeted amount 👎",
     "catRemainderCreditEqualClosed": "You've received <strong>EXACTLY</strong> what you've budgeted for in this category!",
-    "catRemainderCreditOverClosed": "You've received <strong>{{amount}}</strong> <strong>over</strong> the expected amount so far \uD83D\uDC4D",
-    "catRemainderDebitUnderClosed": "You've <strong>underspent</strong> in this category by <strong>{{amount}}</strong> \uD83D\uDC4D",
+    "catRemainderCreditOverClosed": "You've received <strong>{{amount}}</strong> <strong>over</strong> the expected amount so far 👍",
+    "catRemainderDebitUnderClosed": "You've <strong>underspent</strong> in this category by <strong>{{amount}}</strong> 👍",
     "catRemainderDebitEqualClosed": "You've spent <strong>EXACTLY</strong> what you've budgeted for in this category!",
-    "catRemainderDebitOverClosed": "You've <strong>overspent</strong> in this category by <strong>{{amount}}</strong> \uD83D\uDC4E",
+    "catRemainderDebitOverClosed": "You've <strong>overspent</strong> in this category by <strong>{{amount}}</strong> 👎",
     "annual": {
       "alert": {
         "exceeded": "Year exceeded",
@@ -595,7 +595,6 @@
     "showDetails": "Show details",
     "hideDetails": "Hide details",
     "title": "Year to date",
-    "strapLine": "Planned vs spent per category since January",
     "description": "Compares what your monthly budgets planned for each category with what was actually spent, from January up to the current month. It is meant for categories with irregular spending: one expensive month doesn't put the category off track if the year as a whole is still within plan. Star the categories you follow most to keep them at the top with more detail.",
     "previousYear": "Previous year",
     "nextYear": "Next year",
@@ -611,14 +610,13 @@
     "unbudgetedSpendHint": "Spent in months that have no budget. These months are left out of the other totals.",
     "unbudgetedShort": "+ {{amount}} in months without a budget",
     "excludedFromTotals": "Excluded from budget totals",
-    "spentOfPlanned": "Spent {{spent}} of the {{planned}} planned so far",
     "thisMonth": "{{month}}: spent {{spent}} of {{planned}}",
     "barLabel": "Spent {{spent}} of {{planned}} planned",
     "searchCategories": "Search categories",
     "noMatches": "No categories match your search.",
     "addFavorite": "Add to favorites",
     "removeFavorite": "Remove from favorites",
-    "favoritesHint": "Star a category to pin it at the top with a detailed view. Favorites are saved on this device.",
+    "favoritesHint": "Click a category's star to pin it at the top. Favorites are saved on this device.",
     "status": {
       "none": "Nothing planned or spent",
       "onPlan": "On plan",
@@ -635,48 +633,55 @@
     "loadFailed": "The year summary could not be loaded.",
     "margins": {
       "open": "Yearly margins",
-      "title": "Yearly margins for {{year}}",
+      "title": "Yearly margins · {{year}}",
       "description": "Pick the categories you want to follow over the whole year and give each one a margin: extra money for the year on top of the monthly plans. Monthly budgets don't change: what each month leaves over (or overspends) adds to what is available for the year. With a margin of 0, that amount is just the result of the months.",
-      "inherited": "These are the margins from {{fromYear}}. Saving makes them the margins for {{year}}.",
+      "inherited": "Copied from {{fromYear}}. They become the {{year}} margins when you save.",
       "conflict": "These margins were changed somewhere else. The latest version was loaded; check it and save again.",
       "enableFor": "Follow {{category}} over the year",
-      "marginLabel": "Margin",
       "marginFor": "Yearly margin for {{category}}",
-      "save": "Save"
+      "save": "Save",
+      "subtitle": "Extra money for the year, on top of each month's budget.",
+      "help": "How it works",
+      "trackedCount": "Tracked categories",
+      "totalMargin": "Total margin for the year",
+      "trackedTitle": "Tracked",
+      "noneTracked": "No category is tracked yet. Add one below.",
+      "yearBudget": "{{amount}} in budgets this year",
+      "untrack": "Stop tracking",
+      "untrackCategory": "Stop tracking {{category}}",
+      "invalid": "Use an amount like 250 or 99.90.",
+      "addTitle": "Add categories",
+      "untrackedCount_one": "1 without a margin",
+      "untrackedCount_other": "{{count}} without a margin",
+      "pending_one": "1 change not saved",
+      "pending_other": "{{count}} changes not saved"
     },
     "plan": {
       "pageDescription": "For each category with a yearly margin: how much is still available this year without leaving the plan. The others show this year's spending against what was budgeted.",
       "noPlannedCategories": "Annual planning is on, but no category has a yearly margin for this year yet.",
-      "attentionTitle_one": "1 category needs attention:",
-      "attentionTitle_other": "{{count}} categories need attention:",
-      "otherPlannedTitle": "Other categories with a yearly margin",
+      "otherPlannedTitle": "With a yearly margin",
       "unplannedTitle": "Other categories",
-      "unplannedDescription": "No yearly margin: they show this year's spending against what was budgeted so far.",
       "remainingLabel": "Available until December",
       "remainingLabelYearEnded": "Left over at the end of the year",
       "perMonth_one": "About {{amount}}/month for the month left.",
       "perMonth_other": "About {{amount}}/month for the {{count}} months left.",
       "perMonthWithCurrent_one": "{{amount}} for the rest of {{month}}.",
       "perMonthWithCurrent_other": "About {{amount}}/month for the {{count}} months left, counting {{month}}.",
-      "perMonthShort": "(≈ {{amount}}/month)",
-      "remainingShort": "<b>{{amount}}</b> available until December",
-      "remainingShortYearEnded": "<b>{{amount}}</b> left over at the end of the year",
       "paceSentence": "Spent so far: {{spent}}. By this point of the year, the plan expected about {{expected}}.",
       "aheadOfPlan": "That is {{amount}} above the plan.",
       "behindPlan": "That is {{amount}} below the plan.",
       "noSlackHint": "There is no slack left: to end the year within the plan, the coming months must stay under budget.",
       "pace": {
-        "green": "On plan",
-        "amber": "Spending fast",
-        "red": "No slack left"
+        "green": "On pace",
+        "amber": "Fast pace",
+        "red": "Margin used up"
       },
       "months": {
-        "title": "What each month left (budget minus spending)",
-        "toSpend": "to spend",
-        "futureHint": "Grey months haven't started yet and show their budget. ≈ means the month has no budget yet and the latest one is used."
+        "title": "Leftovers by month",
+        "toSpend": "to spend"
       },
       "breakdown": {
-        "title": "How we got to {{amount}}",
+        "title": "Show the math",
         "budgets": "Budgets from January to December",
         "margin": "Yearly margin",
         "received": "Received from other categories",
@@ -689,9 +694,8 @@
       },
       "bar": {
         "spent": "Spent: {{amount}}",
-        "expected": "Expected by today (budgets + share of the margin): {{amount}}",
-        "budgets": "Budgets only: {{amount}}",
-        "total": "End of bar: budgets + margin = {{amount}}"
+        "expected": "Expected by today: {{amount}}",
+        "total": "Budgets plus margin: {{amount}}"
       },
       "flow": {
         "receivedFrom": "Received from:",
@@ -703,35 +707,57 @@
         "viewLabel": "View",
         "cardsView": "Cards",
         "tableView": "Year table",
-        "description": "Each cell shows what the month left (budget minus spending). For the current month, what is still left to spend; for the months after it, the budget.",
+        "description": "What each month left. Current month: what is still to spend. Later months: their budget.",
         "category": "Category",
         "remaining": "Available",
         "legend": "↗ sent to other destinations · ↙ received from other categories · ≈ month without a budget, the latest one is used"
+      },
+      "untilDecember": "Until December",
+      "yearEnd": "Year end",
+      "meter": {
+        "spent": "<b>{{amount}}</b> spent",
+        "cap": "of <b>{{amount}}</b> with margin"
       }
     },
     "routes": {
       "open": "Where leftovers go",
-      "title": "Where leftovers go in {{year}}",
-      "description": "Choose where the money left over in each closed month goes, and what share. Any budget category can send. A category that receives is followed over the year (with a margin of 0 if it has none yet).",
-      "rules": "In a category with a yearly margin, leftovers first cover what it overspent in earlier months, and whatever isn't sent stays in it. In a category without a margin, whatever isn't sent leaves the budget, as usual. Money received is never sent on.",
-      "inherited": "These destinations come from {{fromYear}}. Saving makes them the destinations for {{year}}.",
-      "joinsWithZeroMargin": "Receives leftovers: it will be followed over the year with a margin of 0.",
-      "keeps": "Stays in the category: {{percent}}%",
+      "title": "Leftover destinations · {{year}}",
+      "inherited": "Copied from {{fromYear}}. They become the {{year}} destinations when you save.",
+      "joinsWithZeroMargin": "Receives leftovers, so it gets a yearly margin of 0",
       "destination": "Destination",
       "percentFor": "Share of {{category}} leftovers",
-      "add": "Add destination",
+      "add": "Another destination",
       "remove": "Remove destination",
       "errors": {
         "percent": "Each percentage must be a whole number between 1 and 100.",
         "destination": "Choose a destination for each line.",
         "duplicate": "The same destination appears more than once.",
-        "total": "The percentages can't add up to more than 100%."
+        "total": "The total is over 100%. Lower one of the percentages."
       },
-      "leaves": "Leaves the budget: {{percent}}%"
+      "subtitle": "When a month closes, send part of what was left to another category.",
+      "howItWorks": "How it works",
+      "rules": {
+        "closedMonths": "Only closed months count.",
+        "withMargin": "With a yearly margin, leftovers first cover what the category overspent. Whatever is not sent stays in it.",
+        "withoutMargin": "Without a yearly margin, whatever is not sent leaves the budget.",
+        "receivers": "A category that receives gets a yearly margin (0 if it had none). What it receives is not sent on again."
+      },
+      "kindPlanned": "With a yearly margin",
+      "kindUnplanned": "Without a yearly margin",
+      "keepsLabel": "Stays in the category",
+      "leavesLabel": "Leaves the budget",
+      "pickDestination": "Choose a destination",
+      "removeSource": "Stop sending leftovers",
+      "removeSourceFor": "Stop sending leftovers from {{category}}",
+      "addSource": "Send leftovers from another category",
+      "pickSource": "Which category sends its leftovers?",
+      "empty": "No category sends its leftovers yet.",
+      "fixBeforeSaving_one": "Fix 1 problem before saving",
+      "fixBeforeSaving_other": "Fix {{count}} problems before saving"
     },
     "leftBudget": {
-      "title": "Left the budget in {{year}}",
-      "description": "What categories without a yearly margin didn't spend and didn't send to others, minus what they overspent. It is money freed outside the budget, for example to invest or save."
+      "title": "Left the budget, month by month",
+      "description": "Leftovers from categories without a margin, minus what they overspent."
     },
     "tooltip": {
       "budget": "Budget",
@@ -747,6 +773,35 @@
       "estimateNote": "No budget yet: the latest budget is used.",
       "noBudgetNote": "No budget: does not count for the year.",
       "notClosedNote": "Month not closed yet or without a budget."
+    },
+    "about": "About this page",
+    "favoritesTitle": "Favorites",
+    "categoriesTitle": "Categories",
+    "legendLabel": "What the colors mean",
+    "spentThisYear": "Spent this year",
+    "ofPlannedSoFar": "of {{planned}} planned so far",
+    "board": {
+      "leftBudget": "Left the budget",
+      "leftBudgetCaption": "Since January, in categories without a yearly margin",
+      "monthByMonth": "Month by month ↓",
+      "onPace": "On pace",
+      "onPaceCaption": "categories with a yearly margin",
+      "attention": "Needs attention",
+      "attentionCaption": "spending faster than planned",
+      "withoutMargin": "No margin",
+      "withoutMarginCaption": "categories with monthly budgets only",
+      "sinceJanuary": "Since January",
+      "untilDecember": "Budgets already created until December"
+    },
+    "chip": {
+      "under": "Under",
+      "onPlan": "On plan",
+      "over": "+{{percentage}}%",
+      "noPlan": "No plan"
+    },
+    "row": {
+      "spentOfPlanned": "Spent / planned",
+      "byMonth": "By month"
     }
   },
   "investments": {

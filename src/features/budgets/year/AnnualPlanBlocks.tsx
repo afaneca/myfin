@@ -5,7 +5,7 @@ import {
   AccordionSummary,
   alpha,
   Box,
-  Chip,
+  darken,
   Stack,
   Tooltip,
   Typography,
@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useUserData } from '../../../providers/UserProvider.tsx';
 import type {
@@ -21,11 +22,119 @@ import type {
   AnnualPlanMonth,
   AnnualPlanPace,
 } from '../../../services/budget/budgetServices.ts';
+import CategoryIconBadge from '../../../services/category/CategoryIconBadge.tsx';
 import {
   getMonthsFullName,
   getMonthsShortName,
 } from '../../../utils/dateUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
+
+/** Category card, same recipe as the category rows of the budget details page. */
+export const yearCardSx = (theme: Theme) => ({
+  border: '1px solid',
+  borderColor: alpha(theme.palette.text.primary, 0.08),
+  borderRadius: 2,
+  background:
+    theme.palette.mode === 'dark'
+      ? `linear-gradient(110deg, ${darken(theme.palette.background.default, 0.3)}, ${darken(theme.palette.background.default, 0.4)})`
+      : theme.palette.background.paper,
+  minWidth: 0,
+});
+
+/** Summary card, same recipe as the summary board of the budget details page. */
+export const yearBoardSx = (theme: Theme) => ({
+  border: '1px solid',
+  borderColor: 'divider',
+  borderRadius: 2,
+  bgcolor:
+    theme.palette.mode === 'dark'
+      ? darken(theme.palette.background.default, 0.42)
+      : 'background.paper',
+  minWidth: 0,
+});
+
+/** Large figures share the budget details style: bold, tight and tabular. */
+export const figureSx = {
+  fontWeight: 700,
+  letterSpacing: '-0.04em',
+  fontVariantNumeric: 'tabular-nums',
+  lineHeight: 1.15,
+};
+
+export const sectionTitleSx = { fontSize: 15, fontWeight: 600 };
+
+/** The category icon inside a tile tinted with a status color. */
+export const CategoryTile = ({
+  iconKey,
+  colorGradient,
+  color,
+}: {
+  iconKey: string;
+  colorGradient: string;
+  color: string;
+}) => (
+  <Box
+    sx={{
+      width: 44,
+      height: 44,
+      display: 'grid',
+      placeItems: 'center',
+      flexShrink: 0,
+      bgcolor: alpha(color, 0.1),
+      borderRadius: 1.5,
+      '& > div': {
+        bgcolor: 'transparent',
+        width: 38,
+        height: 38,
+        '& svg': { fontSize: 24 },
+      },
+    }}
+  >
+    <CategoryIconBadge iconKey={iconKey} colorGradient={colorGradient} />
+  </Box>
+);
+
+/** Small tinted label for a status, optionally explained in a tooltip. */
+export const StatusPill = ({
+  label,
+  color,
+  tooltip,
+}: {
+  label: string;
+  color: string;
+  tooltip?: string;
+}) => {
+  const pill = (
+    <Box
+      component="span"
+      tabIndex={tooltip ? 0 : undefined}
+      aria-label={tooltip ? `${label}. ${tooltip}` : undefined}
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        px: 1,
+        py: 0.25,
+        borderRadius: 1,
+        fontSize: 11,
+        fontWeight: 600,
+        lineHeight: 1.6,
+        whiteSpace: 'nowrap',
+        color,
+        bgcolor: alpha(color, 0.1),
+        cursor: tooltip ? 'help' : 'default',
+      }}
+    >
+      {label}
+    </Box>
+  );
+  return tooltip ? (
+    <Tooltip title={tooltip} placement="top">
+      {pill}
+    </Tooltip>
+  ) : (
+    pill
+  );
+};
 
 export const paceColor = (theme: Theme, pace: AnnualPlanPace) => {
   switch (pace) {
@@ -90,20 +199,42 @@ const useFormatWholeCurrency = () => {
     }).format(value);
 };
 
-export const PaceChip = ({ pace }: { pace: AnnualPlanPace }) => {
+/** The pace explained in one sentence: what was spent against what the plan expected by now. */
+export const usePaceSentence = () => {
+  const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  return (plan: AnnualPlanCategory) => {
+    const difference = roundCents(plan.spent_ytd - plan.expected_to_date);
+    return [
+      t('budgetYear.plan.paceSentence', {
+        spent: formatNumberAsCurrency.invoke(plan.spent_ytd),
+        expected: formatNumberAsCurrency.invoke(plan.expected_to_date),
+      }),
+      difference > 0
+        ? t('budgetYear.plan.aheadOfPlan', {
+            amount: formatNumberAsCurrency.invoke(difference),
+          })
+        : t('budgetYear.plan.behindPlan', {
+            amount: formatNumberAsCurrency.invoke(-difference),
+          }),
+      plan.pace === 'red' ? t('budgetYear.plan.noSlackHint') : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  };
+};
+
+/** Pace of a category with a yearly margin; the tooltip says why. */
+export const PaceChip = ({ plan }: { plan: AnnualPlanCategory }) => {
   const theme = useTheme();
   const { t } = useTranslation();
-  if (pace === 'none') return null;
-  const color = paceColor(theme, pace);
+  const paceSentence = usePaceSentence();
+  if (plan.pace === 'none') return null;
   return (
-    <Chip
-      size="small"
-      label={t(`budgetYear.plan.pace.${pace}`)}
-      sx={{
-        fontWeight: 600,
-        color,
-        backgroundColor: alpha(color, 0.12),
-      }}
+    <StatusPill
+      label={t(`budgetYear.plan.pace.${plan.pace}`)}
+      color={paceColor(theme, plan.pace)}
+      tooltip={paceSentence(plan)}
     />
   );
 };
@@ -175,16 +306,206 @@ export const TooltipLines = ({ content }: { content: TooltipContent }) => (
   </Box>
 );
 
-type MonthCell = {
+type MonthTone = 'good' | 'bad' | 'even' | 'future' | 'none';
+
+/** One month of a horizontal month strip. */
+type MonthTile = {
   key: number;
   label: string;
   value: string;
   caption?: string;
   tooltip: TooltipContent;
-  tone: 'good' | 'bad' | 'even' | 'current' | 'future' | 'none';
+  tone: MonthTone;
+  /** Signed amount drawn as a small bar around the middle line; none for months still to come. */
+  amount?: number;
+  isCurrent?: boolean;
 };
 
-const useMonthCells = (
+const toneColors = (theme: Theme, tone: MonthTone) => {
+  switch (tone) {
+    case 'good':
+      return {
+        color: theme.palette.success.main,
+        background: alpha(theme.palette.success.main, 0.08),
+      };
+    case 'bad':
+      return {
+        color: theme.palette.error.main,
+        background: alpha(theme.palette.error.main, 0.08),
+      };
+    case 'even':
+      return {
+        color: theme.palette.info.main,
+        background: alpha(theme.palette.info.main, 0.08),
+      };
+    case 'none':
+      return { color: theme.palette.text.secondary, background: 'transparent' };
+    default:
+      return {
+        color: theme.palette.text.secondary,
+        background: alpha(theme.palette.text.primary, 0.04),
+      };
+  }
+};
+
+const BAR_HALF = 18;
+
+const MonthTileView = ({ tile, scale }: { tile: MonthTile; scale: number }) => {
+  const theme = useTheme();
+  const { color, background } = toneColors(theme, tile.tone);
+  const barHeight =
+    tile.amount !== undefined && tile.amount !== 0 && scale > 0
+      ? Math.max(3, Math.round((Math.abs(tile.amount) / scale) * BAR_HALF))
+      : 0;
+  const border = tile.isCurrent
+    ? `1px solid ${theme.palette.primary.main}`
+    : tile.tone === 'none'
+      ? `1px dashed ${theme.palette.divider}`
+      : '1px solid transparent';
+
+  return (
+    <Tooltip
+      title={<TooltipLines content={tile.tooltip} />}
+      slotProps={structuredTooltipSlotProps}
+      placement="top"
+    >
+      <Box
+        tabIndex={0}
+        aria-label={tooltipText(tile.tooltip)}
+        sx={{
+          flex: '0 0 64px',
+          minHeight: 104,
+          boxSizing: 'border-box',
+          borderRadius: 1,
+          border,
+          bgcolor: tile.isCurrent
+            ? alpha(theme.palette.primary.main, 0.08)
+            : background,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 0.5,
+          py: 1,
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: 11,
+            lineHeight: 1.2,
+            color: tile.isCurrent ? 'text.primary' : 'text.secondary',
+            fontWeight: tile.isCurrent ? 700 : 400,
+          }}
+        >
+          {tile.label}
+        </Typography>
+        <Box
+          aria-hidden="true"
+          sx={{ position: 'relative', width: 10, height: BAR_HALF * 2 }}
+        >
+          <Box
+            sx={{
+              position: 'absolute',
+              left: -8,
+              right: -8,
+              top: BAR_HALF,
+              height: '1px',
+              bgcolor: 'divider',
+            }}
+          />
+          {barHeight > 0 && (
+            <Box
+              sx={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: (tile.amount ?? 0) > 0 ? BAR_HALF - barHeight : BAR_HALF,
+                height: barHeight,
+                borderRadius: '3px',
+                bgcolor: tile.isCurrent ? theme.palette.primary.main : color,
+              }}
+            />
+          )}
+        </Box>
+        <Typography
+          sx={{
+            fontSize: 11,
+            lineHeight: 1.2,
+            fontWeight: tile.tone === 'future' ? 400 : 700,
+            color:
+              tile.isCurrent && tile.tone !== 'bad' ? 'primary.main' : color,
+            whiteSpace: 'nowrap',
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          {tile.value}
+        </Typography>
+        {tile.caption && (
+          <Typography
+            sx={{
+              fontSize: 10,
+              lineHeight: 1.2,
+              color: 'text.secondary',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {tile.caption}
+          </Typography>
+        )}
+      </Box>
+    </Tooltip>
+  );
+};
+
+/** Months side by side in a row that scrolls sideways, opened at the month in focus. */
+const MonthTileStrip = ({
+  tiles,
+  focusIndex,
+  padding = 0,
+}: {
+  tiles: MonthTile[];
+  focusIndex: number;
+  padding?: number;
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const scale = Math.max(...tiles.map((tile) => Math.abs(tile.amount ?? 0)), 0);
+
+  useLayoutEffect(() => {
+    const container = ref.current;
+    const target = container?.children[focusIndex] as HTMLElement | undefined;
+    if (!container || !target) return;
+    const paddingRight =
+      Number.parseFloat(getComputedStyle(container).paddingRight) || 0;
+    container.scrollLeft = Math.max(
+      0,
+      target.offsetLeft +
+        target.offsetWidth +
+        paddingRight -
+        container.clientWidth,
+    );
+  }, [focusIndex]);
+
+  return (
+    <Box
+      ref={ref}
+      sx={{
+        position: 'relative',
+        display: 'flex',
+        gap: 0.75,
+        overflowX: 'auto',
+        px: padding,
+        pb: 0.5,
+        scrollbarWidth: 'thin',
+      }}
+    >
+      {tiles.map((tile) => (
+        <MonthTileView key={tile.key} tile={tile} scale={scale} />
+      ))}
+    </Box>
+  );
+};
+
+const usePlanTiles = (
   plan: AnnualPlanCategory,
   currentMonth: number,
   categoryNames: Map<string, string>,
@@ -196,7 +517,7 @@ const useMonthCells = (
   const formatWhole = useFormatWholeCurrency();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
 
-  return plan.months.map((month): MonthCell => {
+  return plan.months.map((month): MonthTile => {
     const label = getMonthsShortName(month.month);
     const fullName = getMonthsFullName(month.month);
     const result = roundCents(month.planned - month.actual);
@@ -227,7 +548,9 @@ const useMonthCells = (
             },
           ],
         },
-        tone: result < 0 ? 'bad' : 'current',
+        tone: result < 0 ? 'bad' : 'future',
+        amount: result,
+        isCurrent: true,
       };
     }
     if (isFutureMonth(month, currentMonth)) {
@@ -262,13 +585,14 @@ const useMonthCells = (
         tone: 'none',
       };
     }
-    let tone: MonthCell['tone'] = 'even';
+    let tone: MonthTone = 'even';
     if (result > 0) tone = 'good';
     else if (result < 0) tone = 'bad';
     return {
       key: month.month,
       label,
       value: formatWhole(result, true),
+      amount: result,
       tooltip: {
         title: fullName,
         rows: [
@@ -320,118 +644,32 @@ const useMonthCells = (
   });
 };
 
-/** Twelve cells: what each closed month left over or overspent, what is left this month, and the budgets still to come. */
+/** The month the strip opens at: the current one, or else the last closed one. */
+const planFocusIndex = (plan: AnnualPlanCategory, currentMonth: number) => {
+  if (currentMonth > 0) return currentMonth - 1;
+  const closed = plan.months.filter((month) => month.is_closed);
+  return closed.length > 0 ? closed[closed.length - 1].month - 1 : 0;
+};
+
+/** What each closed month left over or overspent, what is left this month, and the budgets still to come. */
 export const MonthResults = ({
   plan,
   currentMonth,
   categoryNames,
+  padding = 0,
 }: {
   plan: AnnualPlanCategory;
   currentMonth: number;
   categoryNames: Map<string, string>;
+  padding?: number;
 }) => {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  const cells = useMonthCells(plan, currentMonth, categoryNames);
-
-  const toneStyle = (tone: MonthCell['tone']) => {
-    switch (tone) {
-      case 'good':
-        return {
-          backgroundColor: alpha(theme.palette.success.main, 0.14),
-          color: theme.palette.success.dark,
-        };
-      case 'bad':
-        return {
-          backgroundColor: alpha(theme.palette.error.main, 0.14),
-          color: theme.palette.error.dark,
-        };
-      case 'even':
-        return {
-          backgroundColor: alpha(theme.palette.info.main, 0.14),
-          color: theme.palette.info.dark,
-        };
-      case 'current':
-        return {
-          border: `2px solid ${theme.palette.text.primary}`,
-          color: theme.palette.text.primary,
-        };
-      case 'none':
-        return {
-          border: `1px dashed ${theme.palette.divider}`,
-          color: theme.palette.text.secondary,
-        };
-      default:
-        return {
-          backgroundColor: alpha(theme.palette.text.primary, 0.06),
-          color: theme.palette.text.secondary,
-        };
-    }
-  };
-
+  const tiles = usePlanTiles(plan, currentMonth, categoryNames);
   return (
-    <Box>
-      <Typography variant="body2" color="text.secondary" mb={0.75}>
-        {t('budgetYear.plan.months.title')}
-      </Typography>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'repeat(4, minmax(0, 1fr))',
-            sm: 'repeat(6, minmax(0, 1fr))',
-            lg: 'repeat(12, minmax(0, 1fr))',
-          },
-          gap: 0.5,
-        }}
-      >
-        {cells.map((cell) => (
-          <Tooltip
-            key={cell.key}
-            title={<TooltipLines content={cell.tooltip} />}
-            slotProps={structuredTooltipSlotProps}
-            placement="top"
-          >
-            <Box
-              aria-label={tooltipText(cell.tooltip)}
-              sx={{
-                borderRadius: 1,
-                px: 0.25,
-                py: 0.75,
-                textAlign: 'center',
-                minWidth: 0,
-                ...toneStyle(cell.tone),
-              }}
-            >
-              <Typography sx={{ fontSize: 11, lineHeight: 1.2 }}>
-                {cell.label}
-              </Typography>
-              <Typography
-                sx={{
-                  fontSize: 13,
-                  fontWeight: cell.tone === 'future' ? 400 : 700,
-                  lineHeight: 1.3,
-                  whiteSpace: 'nowrap',
-                  fontVariantNumeric: 'tabular-nums',
-                }}
-              >
-                {cell.value}
-              </Typography>
-              {cell.caption && (
-                <Typography sx={{ fontSize: 10, lineHeight: 1.2 }}>
-                  {cell.caption}
-                </Typography>
-              )}
-            </Box>
-          </Tooltip>
-        ))}
-      </Box>
-      {currentMonth > 0 && currentMonth < 12 && (
-        <Typography variant="caption" color="text.secondary">
-          {t('budgetYear.plan.months.futureHint')}
-        </Typography>
-      )}
-    </Box>
+    <MonthTileStrip
+      tiles={tiles}
+      focusIndex={planFocusIndex(plan, currentMonth)}
+      padding={padding}
+    />
   );
 };
 
@@ -476,263 +714,6 @@ const StatementLine = ({
     </Typography>
   </>
 );
-
-/** How the amount left for the year adds up, and how much of it is above the normal budgets. */
-const RemainingBreakdown = ({
-  plan,
-  currentMonth,
-  remaining,
-}: {
-  plan: AnnualPlanCategory;
-  currentMonth: number;
-  remaining: number;
-}) => {
-  const { t } = useTranslation();
-  const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const plannedYear = roundCents(
-    plan.months.reduce((sum, month) => sum + month.planned, 0),
-  );
-  const normalAhead = roundCents(remaining - plan.free_now);
-  const signed = (value: number) =>
-    `${value < 0 ? '−' : '+'} ${formatNumberAsCurrency.invoke(Math.abs(value))}`;
-
-  return (
-    <Accordion
-      disableGutters
-      elevation={0}
-      sx={{
-        backgroundColor: 'transparent',
-        borderTop: '1px solid',
-        borderColor: 'divider',
-        '&::before': { display: 'none' },
-      }}
-    >
-      <AccordionSummary expandIcon={<ExpandMore />} sx={{ px: 0 }}>
-        <Typography variant="body2" fontWeight={600}>
-          {t('budgetYear.plan.breakdown.title', {
-            amount: formatNumberAsCurrency.invoke(remaining),
-          })}
-        </Typography>
-      </AccordionSummary>
-      <AccordionDetails sx={{ px: 0, pt: 0 }}>
-        <Box
-          component="dl"
-          sx={{
-            m: 0,
-            display: 'grid',
-            gridTemplateColumns: '1fr auto',
-            columnGap: 3,
-            rowGap: 0.75,
-            maxWidth: 480,
-          }}
-        >
-          <StatementLine
-            label={t('budgetYear.plan.breakdown.budgets')}
-            value={formatNumberAsCurrency.invoke(plannedYear)}
-          />
-          <StatementLine
-            label={t('budgetYear.plan.breakdown.margin')}
-            value={signed(plan.margin)}
-          />
-          {plan.received > 0 && (
-            <StatementLine
-              label={t('budgetYear.plan.breakdown.received')}
-              value={signed(plan.received)}
-            />
-          )}
-          {plan.routed_out > 0 && (
-            <StatementLine
-              label={t('budgetYear.plan.breakdown.routedOut')}
-              value={signed(-plan.routed_out)}
-            />
-          )}
-          <StatementLine
-            label={t('budgetYear.plan.breakdown.spent')}
-            value={signed(-plan.spent_ytd)}
-          />
-          <StatementLine
-            bold
-            label={t('budgetYear.plan.breakdown.remaining')}
-            value={formatNumberAsCurrency.invoke(remaining)}
-          />
-        </Box>
-        {normalAhead > 0 && (
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            mt={1.5}
-            sx={{ maxWidth: 640 }}
-          >
-            {plan.free_now >= 0
-              ? t('budgetYear.plan.breakdown.split', {
-                  normal: formatNumberAsCurrency.invoke(normalAhead),
-                  extra: formatNumberAsCurrency.invoke(plan.free_now),
-                })
-              : t('budgetYear.plan.breakdown.splitShort', {
-                  normal: formatNumberAsCurrency.invoke(normalAhead),
-                  missing: formatNumberAsCurrency.invoke(-plan.free_now),
-                })}
-          </Typography>
-        )}
-        {currentMonth === 0 && plan.months.every((m) => !m.is_closed) && (
-          <Typography variant="body2" color="text.secondary" mt={1.5}>
-            {t('budgetYear.plan.breakdown.notStarted')}
-          </Typography>
-        )}
-      </AccordionDetails>
-    </Accordion>
-  );
-};
-
-type BarMarker = {
-  key: string;
-  value: number;
-  label: string;
-  style: 'solid' | 'dashed';
-};
-
-/** Spending so far against the year: markers for what was expected by today and for the budgets alone; the bar ends at budgets plus margin. */
-export const YearProgressBar = ({
-  plan,
-  remaining,
-}: {
-  plan: AnnualPlanCategory;
-  remaining: number;
-}) => {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const total = roundCents(plan.spent_ytd + remaining);
-  const plannedYear = roundCents(
-    plan.months.reduce((sum, month) => sum + month.planned, 0),
-  );
-  const scale = Math.max(total, plan.spent_ytd, 0.01);
-  const position = (value: number) =>
-    `${Math.min(Math.max(value / scale, 0), 1) * 100}%`;
-  const fill =
-    plan.pace === 'none'
-      ? theme.palette.info.main
-      : paceColor(theme, plan.pace);
-
-  const markers: BarMarker[] = [];
-  if (plan.pace !== 'none') {
-    markers.push({
-      key: 'expected',
-      value: plan.expected_to_date,
-      label: t('budgetYear.plan.bar.expected', {
-        amount: formatNumberAsCurrency.invoke(plan.expected_to_date),
-      }),
-      style: 'solid',
-    });
-  }
-  if (plannedYear > 0 && Math.abs(plannedYear - total) >= 0.01) {
-    markers.push({
-      key: 'budgets',
-      value: plannedYear,
-      label: t('budgetYear.plan.bar.budgets', {
-        amount: formatNumberAsCurrency.invoke(plannedYear),
-      }),
-      style: 'dashed',
-    });
-  }
-  const summary = [
-    t('budgetYear.plan.bar.spent', {
-      amount: formatNumberAsCurrency.invoke(plan.spent_ytd),
-    }),
-    ...markers.map((marker) => marker.label),
-    t('budgetYear.plan.bar.total', {
-      amount: formatNumberAsCurrency.invoke(total),
-    }),
-  ].join('. ');
-
-  const markerLine = (style: BarMarker['style']) =>
-    style === 'solid'
-      ? { backgroundColor: theme.palette.text.primary, width: 2 }
-      : {
-          width: 0,
-          borderLeft: `2px dashed ${theme.palette.text.secondary}`,
-        };
-
-  return (
-    <Box>
-      <Box
-        role="img"
-        aria-label={summary}
-        sx={{
-          position: 'relative',
-          height: 16,
-          borderRadius: 1,
-          backgroundColor: alpha(theme.palette.text.primary, 0.08),
-          overflow: 'hidden',
-        }}
-      >
-        <Box
-          sx={{
-            position: 'absolute',
-            top: 0,
-            bottom: 0,
-            left: 0,
-            width: position(plan.spent_ytd),
-            backgroundColor: fill,
-          }}
-        />
-        {markers.map((marker) => (
-          <Box
-            key={marker.key}
-            sx={{
-              position: 'absolute',
-              top: -2,
-              bottom: -2,
-              left: `calc(${position(marker.value)} - 1px)`,
-              ...markerLine(marker.style),
-            }}
-          />
-        ))}
-      </Box>
-      <Stack
-        direction="row"
-        flexWrap="wrap"
-        columnGap={2}
-        rowGap={0.5}
-        mt={0.75}
-      >
-        <Stack direction="row" alignItems="center" gap={0.75}>
-          <Box
-            sx={{ width: 12, height: 10, borderRadius: 0.5, bgcolor: fill }}
-          />
-          <Typography variant="caption" color="text.secondary">
-            {t('budgetYear.plan.bar.spent', {
-              amount: formatNumberAsCurrency.invoke(plan.spent_ytd),
-            })}
-          </Typography>
-        </Stack>
-        {markers.map((marker) => (
-          <Stack
-            key={marker.key}
-            direction="row"
-            alignItems="center"
-            gap={0.75}
-          >
-            <Box sx={{ height: 12, ...markerLine(marker.style) }} />
-            <Typography variant="caption" color="text.secondary">
-              {marker.label}
-            </Typography>
-          </Stack>
-        ))}
-        <Typography variant="caption" color="text.secondary">
-          {t('budgetYear.plan.bar.total', {
-            amount: formatNumberAsCurrency.invoke(total),
-          })}
-        </Typography>
-      </Stack>
-    </Box>
-  );
-};
-
-type PlanProps = {
-  plan: AnnualPlanCategory;
-  currentMonth: number;
-};
 
 /** Where this category's leftovers went, and what it received from others. */
 const MoneyFlow = ({
@@ -784,6 +765,243 @@ const MoneyFlow = ({
   );
 };
 
+/** Collapsed footer with the math behind the amount left for the year. */
+const RemainingBreakdown = ({
+  plan,
+  currentMonth,
+  remaining,
+  categoryNames,
+  padding,
+}: {
+  plan: AnnualPlanCategory;
+  currentMonth: number;
+  remaining: number;
+  categoryNames: Map<string, string>;
+  padding: number;
+}) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const paceSentence = usePaceSentence();
+  const plannedYear = roundCents(
+    plan.months.reduce((sum, month) => sum + month.planned, 0),
+  );
+  const normalAhead = roundCents(remaining - plan.free_now);
+  const signed = (value: number) =>
+    `${value < 0 ? '−' : '+'} ${formatNumberAsCurrency.invoke(Math.abs(value))}`;
+
+  return (
+    <Accordion
+      disableGutters
+      elevation={0}
+      sx={{
+        mx: -padding,
+        mb: -padding,
+        backgroundColor: 'transparent',
+        backgroundImage: 'none',
+        borderTop: '1px solid',
+        borderColor: 'divider',
+        borderRadius: 0,
+        '&::before': { display: 'none' },
+      }}
+    >
+      <AccordionSummary
+        expandIcon={<ExpandMore />}
+        sx={{ px: padding, minHeight: 44, color: 'primary.main' }}
+      >
+        <Typography sx={{ fontSize: 13, fontWeight: 500 }}>
+          {t('budgetYear.plan.breakdown.title')}
+        </Typography>
+      </AccordionSummary>
+      <AccordionDetails sx={{ px: padding, pt: 0, pb: padding }}>
+        <Stack gap={2}>
+          {plan.pace !== 'none' && (
+            <Typography
+              variant="body2"
+              sx={{
+                color: paceColor(theme, plan.pace),
+                bgcolor: alpha(paceColor(theme, plan.pace), 0.08),
+                borderRadius: 1,
+                px: 1.5,
+                py: 1,
+              }}
+            >
+              {paceSentence(plan)}
+            </Typography>
+          )}
+          <Box
+            component="dl"
+            sx={{
+              m: 0,
+              display: 'grid',
+              gridTemplateColumns: '1fr auto',
+              columnGap: 3,
+              rowGap: 0.75,
+            }}
+          >
+            <StatementLine
+              label={t('budgetYear.plan.breakdown.budgets')}
+              value={formatNumberAsCurrency.invoke(plannedYear)}
+            />
+            <StatementLine
+              label={t('budgetYear.plan.breakdown.margin')}
+              value={signed(plan.margin)}
+            />
+            {plan.received > 0 && (
+              <StatementLine
+                label={t('budgetYear.plan.breakdown.received')}
+                value={signed(plan.received)}
+              />
+            )}
+            {plan.routed_out > 0 && (
+              <StatementLine
+                label={t('budgetYear.plan.breakdown.routedOut')}
+                value={signed(-plan.routed_out)}
+              />
+            )}
+            <StatementLine
+              label={t('budgetYear.plan.breakdown.spent')}
+              value={signed(-plan.spent_ytd)}
+            />
+            <StatementLine
+              bold
+              label={t('budgetYear.plan.breakdown.remaining')}
+              value={formatNumberAsCurrency.invoke(remaining)}
+            />
+          </Box>
+          {normalAhead > 0 && (
+            <Typography variant="body2" color="text.secondary">
+              {plan.free_now >= 0
+                ? t('budgetYear.plan.breakdown.split', {
+                    normal: formatNumberAsCurrency.invoke(normalAhead),
+                    extra: formatNumberAsCurrency.invoke(plan.free_now),
+                  })
+                : t('budgetYear.plan.breakdown.splitShort', {
+                    normal: formatNumberAsCurrency.invoke(normalAhead),
+                    missing: formatNumberAsCurrency.invoke(-plan.free_now),
+                  })}
+            </Typography>
+          )}
+          {currentMonth === 0 && plan.months.every((m) => !m.is_closed) && (
+            <Typography variant="body2" color="text.secondary">
+              {t('budgetYear.plan.breakdown.notStarted')}
+            </Typography>
+          )}
+          <MoneyFlow plan={plan} categoryNames={categoryNames} />
+        </Stack>
+      </AccordionDetails>
+    </Accordion>
+  );
+};
+
+/** One bar for the year: spent so far, a tick where the plan expected to be by today, and the end at budgets plus margin. */
+export const YearMeter = ({
+  plan,
+  remaining,
+}: {
+  plan: AnnualPlanCategory;
+  remaining: number;
+}) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const total = roundCents(plan.spent_ytd + remaining);
+  const scale = Math.max(total, plan.spent_ytd, 0.01);
+  const position = (value: number) =>
+    `${Math.min(Math.max(value / scale, 0), 1) * 100}%`;
+  const fill =
+    plan.pace === 'none'
+      ? theme.palette.info.main
+      : paceColor(theme, plan.pace);
+  const expected = t('budgetYear.plan.bar.expected', {
+    amount: formatNumberAsCurrency.invoke(plan.expected_to_date),
+  });
+  const spent = formatNumberAsCurrency.invoke(plan.spent_ytd);
+  const cap = formatNumberAsCurrency.invoke(total);
+  const summary = [
+    t('budgetYear.plan.bar.spent', { amount: spent }),
+    plan.pace !== 'none' ? expected : '',
+    t('budgetYear.plan.bar.total', { amount: cap }),
+  ]
+    .filter(Boolean)
+    .join('. ');
+
+  return (
+    <Box>
+      <Box
+        role="img"
+        aria-label={summary}
+        sx={{
+          position: 'relative',
+          height: 10,
+          borderRadius: 5,
+          bgcolor: alpha(theme.palette.text.primary, 0.13),
+        }}
+      >
+        <Box
+          sx={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: 0,
+            width: position(plan.spent_ytd),
+            borderRadius: 5,
+            bgcolor: fill,
+          }}
+        />
+        {plan.pace !== 'none' && (
+          <Tooltip title={expected} placement="top">
+            <Box
+              sx={{
+                position: 'absolute',
+                top: -4,
+                bottom: -4,
+                left: `calc(${position(plan.expected_to_date)} - 1px)`,
+                width: 2,
+                borderRadius: 1,
+                bgcolor: 'text.primary',
+                cursor: 'help',
+                '&::after': {
+                  content: '""',
+                  position: 'absolute',
+                  inset: '-4px -6px',
+                },
+              }}
+            />
+          </Tooltip>
+        )}
+      </Box>
+      <Stack
+        direction="row"
+        justifyContent="space-between"
+        gap={2}
+        mt={1}
+        sx={{
+          fontSize: 12,
+          color: 'text.secondary',
+          fontVariantNumeric: 'tabular-nums',
+          '& b': { color: 'text.primary', fontWeight: 600 },
+        }}
+      >
+        <span>
+          <Trans
+            i18nKey="budgetYear.plan.meter.spent"
+            values={{ amount: spent }}
+            components={{ b: <b /> }}
+          />
+        </span>
+        <span>
+          <Trans
+            i18nKey="budgetYear.plan.meter.cap"
+            values={{ amount: cap }}
+            components={{ b: <b /> }}
+          />
+        </span>
+      </Stack>
+    </Box>
+  );
+};
+
 export const useRemainingText = () => {
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
@@ -813,13 +1031,21 @@ export const useRemainingText = () => {
   };
 };
 
-/** Detailed block for a favorite category with a yearly margin. */
+/**
+ * Details of a category with a yearly margin. `padding` is the padding of the card around it,
+ * so the month strip and the footer can run edge to edge.
+ */
 export const PlanDetails = ({
   plan,
   currentMonth,
   categoryNames,
-}: PlanProps & { categoryNames: Map<string, string> }) => {
-  const theme = useTheme();
+  padding,
+}: {
+  plan: AnnualPlanCategory;
+  currentMonth: number;
+  categoryNames: Map<string, string>;
+  padding: number;
+}) => {
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
   const remainingText = useRemainingText();
@@ -827,115 +1053,71 @@ export const PlanDetails = ({
     plan,
     currentMonth,
   );
-  const paceDifference = roundCents(plan.spent_ytd - plan.expected_to_date);
-  const color = paceColor(theme, plan.pace);
 
   return (
     <Stack gap={2}>
-      <Box>
-        <Typography variant="body2" color="text.secondary">
-          {monthsLeft > 0
-            ? t('budgetYear.plan.remainingLabel')
-            : t('budgetYear.plan.remainingLabelYearEnded')}
-        </Typography>
-        <Typography
-          variant="h4"
-          fontWeight={700}
-          sx={{
-            lineHeight: 1.15,
-            color: remaining < 0 ? 'error.main' : 'text.primary',
-          }}
-        >
-          {formatNumberAsCurrency.invoke(remaining)}
-        </Typography>
+      <Stack
+        direction="row"
+        alignItems="flex-end"
+        justifyContent="space-between"
+        flexWrap="wrap"
+        gap={1}
+      >
+        <Box minWidth={0}>
+          <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
+            {monthsLeft > 0
+              ? t('budgetYear.plan.remainingLabel')
+              : t('budgetYear.plan.remainingLabelYearEnded')}
+          </Typography>
+          <Typography
+            sx={{
+              ...figureSx,
+              fontSize: { xs: 28, xl: 32 },
+              color: remaining < 0 ? 'error.main' : 'text.primary',
+              overflowWrap: 'anywhere',
+            }}
+          >
+            {formatNumberAsCurrency.invoke(remaining)}
+          </Typography>
+        </Box>
         {perMonthText && (
-          <Typography variant="body2" color="text.secondary" mt={0.5}>
+          <Typography
+            sx={{
+              fontSize: 12,
+              color: 'text.secondary',
+              textAlign: 'right',
+              maxWidth: 260,
+              pb: 0.5,
+            }}
+          >
             {perMonthText}
           </Typography>
         )}
-      </Box>
+      </Stack>
 
-      <YearProgressBar plan={plan} remaining={remaining} />
+      <YearMeter plan={plan} remaining={remaining} />
 
-      {plan.pace !== 'none' && (
+      <Box sx={{ mx: -padding }}>
         <Typography
-          variant="body2"
-          sx={{
-            color,
-            backgroundColor: alpha(color, 0.08),
-            borderRadius: 1,
-            px: 1.5,
-            py: 1,
-          }}
+          sx={{ fontSize: 11, color: 'text.secondary', px: padding, mb: 0.75 }}
         >
-          {t('budgetYear.plan.paceSentence', {
-            spent: formatNumberAsCurrency.invoke(plan.spent_ytd),
-            expected: formatNumberAsCurrency.invoke(plan.expected_to_date),
-          })}{' '}
-          {paceDifference > 0
-            ? t('budgetYear.plan.aheadOfPlan', {
-                amount: formatNumberAsCurrency.invoke(paceDifference),
-              })
-            : t('budgetYear.plan.behindPlan', {
-                amount: formatNumberAsCurrency.invoke(-paceDifference),
-              })}
-          {plan.pace === 'red' && ` ${t('budgetYear.plan.noSlackHint')}`}
+          {t('budgetYear.plan.months.title')}
         </Typography>
-      )}
-
-      <MonthResults
-        plan={plan}
-        currentMonth={currentMonth}
-        categoryNames={categoryNames}
-      />
-
-      <MoneyFlow plan={plan} categoryNames={categoryNames} />
+        <MonthResults
+          plan={plan}
+          currentMonth={currentMonth}
+          categoryNames={categoryNames}
+          padding={padding}
+        />
+      </Box>
 
       <RemainingBreakdown
         plan={plan}
         currentMonth={currentMonth}
         remaining={remaining}
+        categoryNames={categoryNames}
+        padding={padding}
       />
-    </Stack>
-  );
-};
-
-/** One-line summary for a category with a yearly margin in the list. */
-export const PlanSummary = ({ plan, currentMonth }: PlanProps) => {
-  const { t } = useTranslation();
-  const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const remainingText = useRemainingText();
-  const { remaining, perMonth, monthsLeft } = remainingText(plan, currentMonth);
-
-  return (
-    <Stack
-      direction="row"
-      flexWrap="wrap"
-      alignItems="center"
-      columnGap={1.5}
-      rowGap={0.5}
-      justifyContent={{ xs: 'flex-start', md: 'flex-end' }}
-    >
-      <PaceChip pace={plan.pace} />
-      <Typography variant="body2">
-        <Trans
-          i18nKey={
-            monthsLeft > 0
-              ? 'budgetYear.plan.remainingShort'
-              : 'budgetYear.plan.remainingShortYearEnded'
-          }
-          values={{ amount: formatNumberAsCurrency.invoke(remaining) }}
-          components={{ b: <strong /> }}
-        />
-        {perMonth > 0 && (
-          <Box component="span" color="text.secondary">
-            {' '}
-            {t('budgetYear.plan.perMonthShort', {
-              amount: formatNumberAsCurrency.invoke(perMonth),
-            })}
-          </Box>
-        )}
-      </Typography>
     </Stack>
   );
 };
@@ -944,29 +1126,17 @@ const YearTableRow = ({
   plan,
   currentMonth,
   categoryNames,
+  stickyBackground,
 }: {
   plan: AnnualPlanCategory;
   currentMonth: number;
   categoryNames: Map<string, string>;
+  stickyBackground: string;
 }) => {
   const theme = useTheme();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const cells = useMonthCells(plan, currentMonth, categoryNames);
+  const tiles = usePlanTiles(plan, currentMonth, categoryNames);
   const remaining = getRemainingForYear(plan, currentMonth);
-  const toneColor = (tone: MonthCell['tone']) => {
-    switch (tone) {
-      case 'good':
-        return theme.palette.success.main;
-      case 'bad':
-        return theme.palette.error.main;
-      case 'even':
-        return theme.palette.info.main;
-      case 'current':
-        return theme.palette.text.primary;
-      default:
-        return theme.palette.text.secondary;
-    }
-  };
 
   return (
     <Box component="tr">
@@ -979,7 +1149,7 @@ const YearTableRow = ({
           pr: 2,
           position: 'sticky',
           left: 0,
-          backgroundColor: 'background.paper',
+          backgroundColor: stickyBackground,
           zIndex: 1,
         }}
       >
@@ -998,16 +1168,16 @@ const YearTableRow = ({
           </Typography>
         </Stack>
       </Box>
-      {cells.map((cell) => (
+      {tiles.map((tile) => (
         <Tooltip
-          key={cell.key}
-          title={<TooltipLines content={cell.tooltip} />}
+          key={tile.key}
+          title={<TooltipLines content={tile.tooltip} />}
           slotProps={structuredTooltipSlotProps}
           placement="top"
         >
           <Box
             component="td"
-            aria-label={tooltipText(cell.tooltip)}
+            aria-label={tooltipText(tile.tooltip)}
             sx={{
               px: 1,
               py: 1,
@@ -1015,16 +1185,17 @@ const YearTableRow = ({
               whiteSpace: 'nowrap',
               fontVariantNumeric: 'tabular-nums',
               fontSize: 13,
-              color: toneColor(cell.tone),
-              fontWeight: cell.tone === 'future' ? 400 : 600,
-              outline:
-                cell.tone === 'current'
-                  ? `1px solid ${theme.palette.divider}`
-                  : undefined,
+              color: tile.isCurrent
+                ? 'primary.main'
+                : toneColors(theme, tile.tone).color,
+              fontWeight: tile.tone === 'future' ? 400 : 600,
+              bgcolor: tile.isCurrent
+                ? alpha(theme.palette.primary.main, 0.08)
+                : undefined,
             }}
           >
-            {cell.value}
-            {cell.caption && cell.tone !== 'current' && (
+            {tile.value}
+            {tile.caption && !tile.isCurrent && (
               <Box
                 component="span"
                 sx={{
@@ -1034,7 +1205,7 @@ const YearTableRow = ({
                   color: 'text.secondary',
                 }}
               >
-                {cell.caption}
+                {tile.caption}
               </Box>
             )}
           </Box>
@@ -1068,10 +1239,12 @@ export const YearTable = ({
   currentMonth: number;
   categoryNames: Map<string, string>;
 }) => {
+  const theme = useTheme();
   const { t } = useTranslation();
+  const board = yearBoardSx(theme);
   return (
-    <Box>
-      <Typography variant="body2" color="text.secondary" mb={1}>
+    <Box sx={{ ...board, p: 2 }}>
+      <Typography sx={{ fontSize: 12, color: 'text.secondary', mb: 1 }}>
         {t('budgetYear.plan.table.description')}
       </Typography>
       <Box sx={{ overflowX: 'auto' }}>
@@ -1088,7 +1261,7 @@ export const YearTable = ({
                   pr: 2,
                   position: 'sticky',
                   left: 0,
-                  backgroundColor: 'background.paper',
+                  backgroundColor: board.bgcolor,
                   zIndex: 1,
                 }}
               >
@@ -1136,6 +1309,7 @@ export const YearTable = ({
                 plan={plan}
                 currentMonth={currentMonth}
                 categoryNames={categoryNames}
+                stickyBackground={board.bgcolor}
               />
             ))}
           </Box>
@@ -1158,12 +1332,10 @@ export const LeftBudgetSection = ({
   total,
   months,
   categoryNames,
-  year,
 }: {
   total: number;
   months: AnnualPlanLeftBudgetMonth[];
   categoryNames: Map<string, string>;
-  year: number;
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -1174,115 +1346,74 @@ export const LeftBudgetSection = ({
     categoryNames.get(categoryId.toString()) ??
     t('budgetYear.plan.flow.unknownCategory');
 
+  const tiles = Array.from({ length: 12 }, (_, index) => index + 1).map(
+    (month): MonthTile => {
+      const entry = byMonth.get(month);
+      if (!entry) {
+        return {
+          key: month,
+          label: getMonthsShortName(month),
+          value: '—',
+          tone: 'none',
+          tooltip: {
+            title: getMonthsFullName(month),
+            note: t('budgetYear.tooltip.notClosedNote'),
+          },
+        };
+      }
+      const amount = entry.amount;
+      return {
+        key: month,
+        label: getMonthsShortName(month),
+        value: formatWhole(amount, true),
+        amount,
+        tone: amount > 0 ? 'good' : amount < 0 ? 'bad' : 'even',
+        tooltip: {
+          title: getMonthsFullName(month),
+          rows: [
+            ...entry.categories.map((item) => ({
+              label: name(item.category_id),
+              value: formatNumberAsCurrency.invoke(item.amount),
+            })),
+            {
+              label: t('budgetYear.tooltip.total'),
+              value: formatNumberAsCurrency.invoke(amount),
+              strong: true,
+            },
+          ],
+        },
+      };
+    },
+  );
+  const lastMonth = Math.max(...months.map((month) => month.month), 1);
+
   return (
-    <Box
-      sx={{
-        p: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 1,
-      }}
-    >
+    <Box sx={{ ...yearBoardSx(theme), py: 2 }}>
       <Stack
-        direction={{ xs: 'column', sm: 'row' }}
+        direction="row"
         justifyContent="space-between"
-        alignItems={{ xs: 'flex-start', sm: 'baseline' }}
-        gap={1}
+        alignItems="center"
+        gap={2}
+        px={2}
+        mb={1.5}
       >
-        <Box>
-          <Typography variant="subtitle1" fontWeight={700}>
-            {t('budgetYear.leftBudget.title', { year })}
-          </Typography>
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ maxWidth: 640 }}
-          >
-            {t('budgetYear.leftBudget.description')}
-          </Typography>
-        </Box>
         <Typography
-          variant="h5"
-          fontWeight={700}
-          sx={{ color: total < 0 ? 'error.main' : 'text.primary' }}
+          sx={{ fontSize: 12, color: 'text.secondary', maxWidth: 320 }}
+        >
+          {t('budgetYear.leftBudget.description')}
+        </Typography>
+        <Typography
+          sx={{
+            ...figureSx,
+            fontSize: 22,
+            whiteSpace: 'nowrap',
+            color: total < 0 ? 'error.main' : 'text.primary',
+          }}
         >
           {formatNumberAsCurrency.invoke(total)}
         </Typography>
       </Stack>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'repeat(4, minmax(0, 1fr))',
-            sm: 'repeat(6, minmax(0, 1fr))',
-            lg: 'repeat(12, minmax(0, 1fr))',
-          },
-          gap: 0.5,
-          mt: 1.5,
-        }}
-      >
-        {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => {
-          const entry = byMonth.get(month);
-          const amount = entry?.amount ?? 0;
-          const tooltip: TooltipContent = entry
-            ? {
-                title: getMonthsFullName(month),
-                rows: [
-                  ...entry.categories.map((item) => ({
-                    label: name(item.category_id),
-                    value: formatNumberAsCurrency.invoke(item.amount),
-                  })),
-                  {
-                    label: t('budgetYear.tooltip.total'),
-                    value: formatNumberAsCurrency.invoke(amount),
-                    strong: true,
-                  },
-                ],
-              }
-            : {
-                title: getMonthsFullName(month),
-                note: t('budgetYear.tooltip.notClosedNote'),
-              };
-          let background = alpha(theme.palette.text.primary, 0.04);
-          if (entry && amount > 0) {
-            background = alpha(theme.palette.success.main, 0.14);
-          } else if (entry && amount < 0) {
-            background = alpha(theme.palette.error.main, 0.14);
-          }
-          return (
-            <Tooltip
-              key={month}
-              title={<TooltipLines content={tooltip} />}
-              slotProps={structuredTooltipSlotProps}
-              placement="top"
-            >
-              <Box
-                aria-label={tooltipText(tooltip)}
-                sx={{
-                  borderRadius: 1,
-                  py: 0.5,
-                  textAlign: 'center',
-                  backgroundColor: background,
-                }}
-              >
-                <Typography sx={{ fontSize: 11, lineHeight: 1.2 }}>
-                  {getMonthsShortName(month)}
-                </Typography>
-                <Typography
-                  sx={{
-                    fontSize: 12,
-                    fontWeight: entry ? 700 : 400,
-                    color: entry ? 'text.primary' : 'text.secondary',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {entry ? formatWhole(amount, amount < 0) : '—'}
-                </Typography>
-              </Box>
-            </Tooltip>
-          );
-        })}
-      </Box>
+      <MonthTileStrip tiles={tiles} focusIndex={lastMonth - 1} padding={2} />
     </Box>
   );
 };

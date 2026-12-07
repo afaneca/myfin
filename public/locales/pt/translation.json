@@ -493,18 +493,18 @@
     "transactionsList": "Lista de transações",
     "cloneAPreviousMonth": "Clonar um mês anterior",
     "cloneBudgetCTA": "Clonar orçamento",
-    "catRemainderCreditUnder": "Recebeu <strong>menos {{amount}}</strong> do que o esperado até ao momento \uD83D\uDC4E",
+    "catRemainderCreditUnder": "Recebeu <strong>menos {{amount}}</strong> do que o esperado até ao momento 👎",
     "catRemainderCreditEqual": "Recebeu <strong>EXATAMENTE</strong> o que orçamentou para esta categoria!",
-    "catRemainderCreditOver": "Recebeu <strong>mais</strong> <strong>{{amount}}</strong> do que o esperado até ao momento \uD83D\uDC4D",
-    "catRemainderDebitUnder": "Ainda tem <strong>{{amount}}</strong> disponíveis para gastar nesta categoria \uD83D\uDC4D",
+    "catRemainderCreditOver": "Recebeu <strong>mais</strong> <strong>{{amount}}</strong> do que o esperado até ao momento 👍",
+    "catRemainderDebitUnder": "Ainda tem <strong>{{amount}}</strong> disponíveis para gastar nesta categoria 👍",
     "catRemainderDebitEqual": "Gastou <strong>EXATAMENTE</strong> o que orçamentou para esta categoria!",
-    "catRemainderDebitOver": "Gastou <strong>{{amount}}</strong> <strong>a mais</strong> nesta categoria até ao momento \uD83D\uDC4E",
-    "catRemainderCreditUnderClosed": "Recebeu <strong>menos</strong> <strong>{{amount}}</strong> do que o esperado \uD83D\uDC4E",
+    "catRemainderDebitOver": "Gastou <strong>{{amount}}</strong> <strong>a mais</strong> nesta categoria até ao momento 👎",
+    "catRemainderCreditUnderClosed": "Recebeu <strong>menos</strong> <strong>{{amount}}</strong> do que o esperado 👎",
     "catRemainderCreditEqualClosed": "Recebeu <strong>EXATAMENTE</strong> o que orçamentou para esta categoria!",
-    "catRemainderCreditOverClosed": "Recebeu <strong>mais</strong> <strong>{{amount}}</strong> do que o esperado \uD83D\uDC4D",
-    "catRemainderDebitUnderClosed": "Gastou <strong>menos</strong> <strong>{{amount}}</strong> do que o orçamentado para esta categoria \uD83D\uDC4D",
+    "catRemainderCreditOverClosed": "Recebeu <strong>mais</strong> <strong>{{amount}}</strong> do que o esperado 👍",
+    "catRemainderDebitUnderClosed": "Gastou <strong>menos</strong> <strong>{{amount}}</strong> do que o orçamentado para esta categoria 👍",
     "catRemainderDebitEqualClosed": "Gastou <strong>EXATAMENTE</strong> o que orçamentou para esta categoria!",
-    "catRemainderDebitOverClosed": "Gastou <strong>mais</strong> <strong>{{amount}}</strong> do que o orçamentado para esta categoria \uD83D\uDC4E",
+    "catRemainderDebitOverClosed": "Gastou <strong>mais</strong> <strong>{{amount}}</strong> do que o orçamentado para esta categoria 👎",
     "annual": {
       "alert": {
         "exceeded": "Ano ultrapassado",
@@ -595,7 +595,6 @@
     "showDetails": "Ver detalhes",
     "hideDetails": "Esconder detalhes",
     "title": "Acumulado do ano",
-    "strapLine": "Planeado vs gasto por categoria desde janeiro",
     "description": "Compara, para cada categoria, o que os orçamentos mensais planearam com o que foi realmente gasto, de janeiro até ao mês atual. Serve sobretudo para categorias com gastos irregulares: um mês com uma despesa grande não quer dizer que a categoria esteja fora do plano se o ano, no seu conjunto, ainda estiver dentro. Marque com estrela as categorias que acompanha para as ter no topo, com mais detalhe.",
     "previousYear": "Ano anterior",
     "nextYear": "Ano seguinte",
@@ -611,14 +610,13 @@
     "unbudgetedSpendHint": "Gasto em meses sem orçamento. Estes meses ficam fora dos restantes totais.",
     "unbudgetedShort": "+ {{amount}} em meses sem orçamento",
     "excludedFromTotals": "Excluída dos totais do orçamento",
-    "spentOfPlanned": "Gastos {{spent}} dos {{planned}} planeados até agora",
     "thisMonth": "{{month}}: gastos {{spent}} de {{planned}}",
     "barLabel": "Gasto {{spent}} de {{planned}} planeados",
     "searchCategories": "Pesquisar categorias",
     "noMatches": "Nenhuma categoria corresponde à pesquisa.",
     "addFavorite": "Adicionar aos favoritos",
     "removeFavorite": "Remover dos favoritos",
-    "favoritesHint": "Marque uma categoria com estrela para a fixar no topo com uma vista detalhada. Os favoritos ficam guardados neste dispositivo.",
+    "favoritesHint": "Clique na estrela de uma categoria para a fixar no topo. Os favoritos ficam guardados neste dispositivo.",
     "status": {
       "none": "Nada planeado nem gasto",
       "onPlan": "Dentro do planeado",
@@ -627,7 +625,7 @@
       "overWithoutPlan": "{{amount}} gastos sem nada planeado"
     },
     "legendUnder": "Abaixo do planeado",
-    "legendOnPlan": "Igual ao planeado (±2%)",
+    "legendOnPlan": "No plano (±2%)",
     "legendOver": "Acima do planeado",
     "legendWayOver": "Mais de {{percentage}}% acima",
     "legendNoBudget": "Mês sem orçamento",
@@ -635,48 +633,55 @@
     "loadFailed": "Não foi possível carregar o resumo do ano.",
     "margins": {
       "open": "Margens anuais",
-      "title": "Margens anuais de {{year}}",
+      "title": "Margens anuais · {{year}}",
       "description": "Escolha as categorias a acompanhar ao longo do ano e dê a cada uma uma margem: dinheiro extra para o ano, além dos orçamentos mensais. Os orçamentos mensais não mudam: o que sobra (ou falta) em cada mês soma-se ao disponível do ano. Com margem 0, esse valor é só o resultado dos meses.",
-      "inherited": "Estas são as margens de {{fromYear}}. Ao guardar passam a ser as margens de {{year}}.",
+      "inherited": "Copiadas de {{fromYear}}. Ficam para {{year}} quando guardar.",
       "conflict": "As margens foram alteradas noutro lado. Foi carregada a versão mais recente; reveja e guarde de novo.",
       "enableFor": "Acompanhar {{category}} ao longo do ano",
-      "marginLabel": "Margem",
       "marginFor": "Margem anual de {{category}}",
-      "save": "Guardar"
+      "save": "Guardar",
+      "subtitle": "Dinheiro extra para o ano, além dos orçamentos de cada mês.",
+      "help": "Como funciona",
+      "trackedCount": "Categorias acompanhadas",
+      "totalMargin": "Margem total do ano",
+      "trackedTitle": "Acompanhadas",
+      "noneTracked": "Ainda não acompanha nenhuma categoria. Adicione uma abaixo.",
+      "yearBudget": "{{amount}} em orçamentos este ano",
+      "untrack": "Deixar de acompanhar",
+      "untrackCategory": "Deixar de acompanhar {{category}}",
+      "invalid": "Use um valor como 250 ou 99,90.",
+      "addTitle": "Adicionar categorias",
+      "untrackedCount_one": "1 sem margem",
+      "untrackedCount_other": "{{count}} sem margem",
+      "pending_one": "1 alteração por guardar",
+      "pending_other": "{{count}} alterações por guardar"
     },
     "plan": {
       "pageDescription": "Para cada categoria com margem anual: quanto ainda há para gastar este ano sem sair do plano. As outras mostram o gasto do ano face ao orçamentado.",
       "noPlannedCategories": "O planeamento anual está ligado, mas nenhuma categoria tem ainda margem anual para este ano.",
-      "attentionTitle_one": "1 categoria precisa de atenção:",
-      "attentionTitle_other": "{{count}} categorias precisam de atenção:",
-      "otherPlannedTitle": "Outras categorias com margem anual",
+      "otherPlannedTitle": "Com margem anual",
       "unplannedTitle": "Restantes categorias",
-      "unplannedDescription": "Sem margem anual: mostram o gasto do ano face ao orçamentado até agora.",
       "remainingLabel": "Disponível até dezembro",
       "remainingLabelYearEnded": "Sobrou no fim do ano",
       "perMonth_one": "Cerca de {{amount}}/mês no mês que falta.",
       "perMonth_other": "Cerca de {{amount}}/mês nos {{count}} meses que faltam.",
       "perMonthWithCurrent_one": "{{amount}} para o que resta de {{month}}.",
       "perMonthWithCurrent_other": "Cerca de {{amount}}/mês nos {{count}} meses que faltam, contando com {{month}}.",
-      "perMonthShort": "(≈ {{amount}}/mês)",
-      "remainingShort": "<b>{{amount}}</b> disponíveis até dezembro",
-      "remainingShortYearEnded": "Sobrou <b>{{amount}}</b> no fim do ano",
       "paceSentence": "Gasto até agora: {{spent}}. Para esta altura do ano, o plano previa cerca de {{expected}}.",
       "aheadOfPlan": "São {{amount}} acima do previsto.",
       "behindPlan": "São {{amount}} abaixo do previsto.",
       "noSlackHint": "Já não há folga: para fechar o ano dentro do plano, os próximos meses têm de ficar abaixo do orçamento.",
       "pace": {
-        "green": "Dentro do plano",
-        "amber": "A gastar depressa",
-        "red": "Sem folga"
+        "green": "No ritmo",
+        "amber": "Ritmo acelerado",
+        "red": "Margem esgotada"
       },
       "months": {
-        "title": "O que cada mês deixou (orçamento menos o gasto)",
-        "toSpend": "por gastar",
-        "futureHint": "Os meses a cinzento ainda não chegaram e mostram o orçamento. ≈ quer dizer que o mês ainda não tem orçamento e se usou o último."
+        "title": "Sobras de cada mês",
+        "toSpend": "por gastar"
       },
       "breakdown": {
-        "title": "Como chegámos aos {{amount}}",
+        "title": "Ver as contas",
         "budgets": "Orçamentos de janeiro a dezembro",
         "margin": "Margem anual",
         "received": "Recebido de outras categorias",
@@ -689,9 +694,8 @@
       },
       "bar": {
         "spent": "Gasto: {{amount}}",
-        "expected": "Previsto para hoje (orçamentos + parte da margem): {{amount}}",
-        "budgets": "Só orçamentos: {{amount}}",
-        "total": "Fim da barra: orçamentos + margem = {{amount}}"
+        "expected": "Previsto até hoje: {{amount}}",
+        "total": "Orçamentos mais margem: {{amount}}"
       },
       "flow": {
         "receivedFrom": "Recebido de:",
@@ -703,35 +707,57 @@
         "viewLabel": "Vista",
         "cardsView": "Cartões",
         "tableView": "Tabela do ano",
-        "description": "Cada célula mostra o que o mês deixou (orçamento menos o gasto). No mês atual, o que ainda há por gastar; nos meses seguintes, o orçamento.",
+        "description": "O que cada mês deixou. Mês atual: o que falta gastar. Meses seguintes: o orçamento.",
         "category": "Categoria",
         "remaining": "Disponível",
         "legend": "↗ enviado para outros destinos · ↙ recebido de outras categorias · ≈ mês sem orçamento, conta o último"
+      },
+      "untilDecember": "Até dezembro",
+      "yearEnd": "No fim do ano",
+      "meter": {
+        "spent": "<b>{{amount}}</b> gasto",
+        "cap": "de <b>{{amount}}</b> com margem"
       }
     },
     "routes": {
       "open": "Destino das sobras",
-      "title": "Destino das sobras em {{year}}",
-      "description": "Escolha para onde vai o que sobra em cada mês fechado e em que percentagem. Qualquer categoria do orçamento pode enviar. Quem recebe passa a ser acompanhada no ano (com margem 0, se ainda não tiver margem).",
-      "rules": "Numa categoria com margem anual, a sobra serve primeiro para cobrir o que gastou a mais em meses anteriores, e o que não for enviado fica nela. Numa categoria sem margem, o que não for enviado sai do orçamento, como habitualmente. O dinheiro recebido não volta a ser enviado.",
-      "inherited": "Estes destinos vêm de {{fromYear}}. Ao guardar passam a ser os destinos de {{year}}.",
-      "joinsWithZeroMargin": "Recebe sobras: passa a ser acompanhada no ano com margem 0.",
-      "keeps": "Fica na categoria: {{percent}}%",
+      "title": "Destino das sobras · {{year}}",
+      "inherited": "Copiados de {{fromYear}}. Ficam para {{year}} quando guardar.",
+      "joinsWithZeroMargin": "Recebe sobras, por isso passa a ter margem anual de 0",
       "destination": "Destino",
       "percentFor": "Percentagem da sobra de {{category}}",
-      "add": "Adicionar destino",
+      "add": "Outro destino",
       "remove": "Remover destino",
       "errors": {
         "percent": "Cada percentagem tem de ser um número inteiro entre 1 e 100.",
         "destination": "Escolha um destino para cada linha.",
         "duplicate": "O mesmo destino aparece mais do que uma vez.",
-        "total": "A soma das percentagens não pode passar de 100%."
+        "total": "A soma passa de 100%. Baixe uma das percentagens."
       },
-      "leaves": "Sai do orçamento: {{percent}}%"
+      "subtitle": "Quando um mês fecha, envie parte do que sobrou para outra categoria.",
+      "howItWorks": "Como funciona",
+      "rules": {
+        "closedMonths": "Só contam os meses já fechados.",
+        "withMargin": "Com margem anual, a sobra tapa primeiro o que a categoria gastou a mais. O que não enviar fica nela.",
+        "withoutMargin": "Sem margem anual, o que não enviar sai do orçamento.",
+        "receivers": "Quem recebe passa a ter margem anual (0 se ainda não tiver). O que recebe não volta a ser enviado."
+      },
+      "kindPlanned": "Com margem anual",
+      "kindUnplanned": "Sem margem anual",
+      "keepsLabel": "Fica na categoria",
+      "leavesLabel": "Sai do orçamento",
+      "pickDestination": "Escolha um destino",
+      "removeSource": "Deixar de enviar sobras",
+      "removeSourceFor": "Deixar de enviar sobras de {{category}}",
+      "addSource": "Enviar sobras de outra categoria",
+      "pickSource": "Que categoria envia as sobras?",
+      "empty": "Nenhuma categoria envia ainda as suas sobras.",
+      "fixBeforeSaving_one": "Corrija 1 problema antes de guardar",
+      "fixBeforeSaving_other": "Corrija {{count}} problemas antes de guardar"
     },
     "leftBudget": {
-      "title": "Saiu do orçamento em {{year}}",
-      "description": "O que as categorias sem margem anual não gastaram e não enviaram para outras, menos o que gastaram a mais. É dinheiro que ficou livre fora do orçamento, por exemplo para investir ou poupar."
+      "title": "Saiu do orçamento, mês a mês",
+      "description": "Sobras das categorias sem margem, menos o que gastaram a mais."
     },
     "tooltip": {
       "budget": "Orçamento",
@@ -747,6 +773,35 @@
       "estimateNote": "Ainda sem orçamento: conta o último orçamento.",
       "noBudgetNote": "Sem orçamento: não conta para o ano.",
       "notClosedNote": "Mês ainda não fechado ou sem orçamento."
+    },
+    "about": "Sobre esta página",
+    "favoritesTitle": "Favoritas",
+    "categoriesTitle": "Categorias",
+    "legendLabel": "O que significam as cores",
+    "spentThisYear": "Gasto este ano",
+    "ofPlannedSoFar": "de {{planned}} planeados até agora",
+    "board": {
+      "leftBudget": "Saiu do orçamento",
+      "leftBudgetCaption": "Desde janeiro, nas categorias sem margem anual",
+      "monthByMonth": "Mês a mês ↓",
+      "onPace": "No ritmo",
+      "onPaceCaption": "categorias com margem anual",
+      "attention": "Atenção",
+      "attentionCaption": "a gastar acima do previsto",
+      "withoutMargin": "Sem margem",
+      "withoutMarginCaption": "categorias só com orçamento mensal",
+      "sinceJanuary": "Desde janeiro",
+      "untilDecember": "Orçamentos já criados até dezembro"
+    },
+    "chip": {
+      "under": "Abaixo",
+      "onPlan": "No plano",
+      "over": "+{{percentage}}%",
+      "noPlan": "Sem plano"
+    },
+    "row": {
+      "spentOfPlanned": "Gasto / planeado",
+      "byMonth": "Por mês"
     }
   },
   "investments": {

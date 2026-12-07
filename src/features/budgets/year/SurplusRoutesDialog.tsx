@@ -1,20 +1,34 @@
-import { Add, DeleteOutline, Search } from '@mui/icons-material';
+import {
+  Add,
+  Close,
+  DeleteOutline,
+  ExpandMore,
+  History,
+  InfoOutlined,
+  SubdirectoryArrowRight,
+} from '@mui/icons-material';
 import {
   Alert,
+  alpha,
+  Autocomplete,
   Box,
   Button,
+  ButtonBase,
   CircularProgress,
+  Collapse,
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
   IconButton,
   InputAdornment,
   MenuItem,
   Stack,
   TextField,
+  Tooltip,
   Typography,
+  useTheme,
 } from '@mui/material';
+import type { Theme } from '@mui/material/styles';
 import type { AxiosError } from 'axios';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +39,7 @@ import {
 import { useGetCategories } from '../../../services/category/CategoryHooks.tsx';
 import CategoryIconBadge from '../../../services/category/CategoryIconBadge.tsx';
 import { CategoryStatus } from '../../../services/category/categoryServices.ts';
+import { CategoryTile, yearCardSx } from './AnnualPlanBlocks.tsx';
 
 type Props = {
   year: number;
@@ -35,12 +50,7 @@ type Props = {
 type DraftRoute = { key: number; destination: string; percent: string };
 
 const PERCENT_PATTERN = /^\d{1,3}$/;
-
-const normalizeText = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
+const RULE_KEYS = ['closedMonths', 'withMargin', 'withoutMargin', 'receivers'];
 
 let nextKey = 0;
 const newKey = () => {
@@ -48,14 +58,25 @@ const newKey = () => {
   return nextKey;
 };
 
+const segmentColors = (theme: Theme) => [
+  theme.palette.primary.main,
+  theme.palette.secondary.main,
+  theme.palette.info.main,
+  theme.palette.warning.main,
+  theme.palette.success.main,
+];
+
 const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
+  const theme = useTheme();
   const { t } = useTranslation();
   const configRequest = useGetAnnualPlanConfig(year, open);
   const categoriesRequest = useGetCategories();
   const saveRequest = useSaveAnnualPlanConfig();
   const [draft, setDraft] = useState<Record<string, DraftRoute[]>>({});
+  const [addedSources, setAddedSources] = useState<string[]>([]);
+  const [isPickingSource, setPickingSource] = useState(false);
+  const [showRules, setShowRules] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
   const config = configRequest.data;
   const plannedIds = useMemo(
     () =>
@@ -78,42 +99,44 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
       ];
     }
     setDraft(next);
+    setAddedSources([]);
+    setPickingSource(false);
     setSaveError(null);
   }, [open, config]);
 
   // Any budget category can send its leftovers; a destination needs annual planning and gets a margin of 0 if it has none.
-  const eligibleCategories = useMemo(() => {
-    const configuredSources = new Set(
-      (config?.routes ?? []).map((route) =>
-        route.source_category_id.toString(),
-      ),
-    );
-    const rank = (categoryId: string) => {
-      if (configuredSources.has(categoryId)) return 0;
-      return plannedIds.has(categoryId) ? 1 : 2;
-    };
-    return (categoriesRequest.data ?? [])
-      .filter(
-        (category) =>
-          category.status === CategoryStatus.Active &&
-          Number(category.exclude_from_budgets) !== 1,
-      )
-      .sort(
-        (left, right) =>
-          rank(left.category_id.toString()) -
-            rank(right.category_id.toString()) ||
-          left.name.localeCompare(right.name),
-      );
-  }, [categoriesRequest.data, config, plannedIds]);
+  const eligibleCategories = useMemo(
+    () =>
+      (categoriesRequest.data ?? [])
+        .filter(
+          (category) =>
+            category.status === CategoryStatus.Active &&
+            Number(category.exclude_from_budgets) !== 1,
+        )
+        .sort((left, right) => left.name.localeCompare(right.name)),
+    [categoriesRequest.data],
+  );
 
-  const visibleCategories = useMemo(() => {
-    const normalizedQuery = normalizeText(query.trim());
-    return eligibleCategories.filter(
-      (category) =>
-        !normalizedQuery ||
-        normalizeText(category.name).includes(normalizedQuery),
-    );
-  }, [eligibleCategories, query]);
+  /** Sources with at least one route, plus the ones added while editing, in the order they were added. */
+  const sourceIds = useMemo(() => {
+    const configured = eligibleCategories
+      .map((category) => category.category_id.toString())
+      .filter(
+        (id) => (draft[id]?.length ?? 0) > 0 && !addedSources.includes(id),
+      );
+    return [...configured, ...addedSources];
+  }, [eligibleCategories, draft, addedSources]);
+
+  const categoryById = useMemo(
+    () =>
+      new Map(
+        eligibleCategories.map((category) => [
+          category.category_id.toString(),
+          category,
+        ]),
+      ),
+    [eligibleCategories],
+  );
 
   /** Destinations of the routes being edited: they need annual planning to hold what they receive. */
   const destinationIds = useMemo(() => {
@@ -126,17 +149,21 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
     return ids;
   }, [draft]);
 
+  const totalPercent = (sourceId: string) =>
+    (draft[sourceId] ?? []).reduce(
+      (sum, route) => sum + (Number(route.percent) || 0),
+      0,
+    );
+
+  const isPercentInvalid = (route: DraftRoute) =>
+    !PERCENT_PATTERN.test(route.percent.trim()) ||
+    Number(route.percent) < 1 ||
+    Number(route.percent) > 100;
+
   const sourceErrors = (sourceId: string) => {
     const routes = draft[sourceId] ?? [];
     const errors: string[] = [];
-    if (
-      routes.some(
-        (route) =>
-          !PERCENT_PATTERN.test(route.percent.trim()) ||
-          Number(route.percent) < 1 ||
-          Number(route.percent) > 100,
-      )
-    ) {
+    if (routes.some(isPercentInvalid)) {
       errors.push(t('budgetYear.routes.errors.percent'));
     }
     if (routes.some((route) => route.destination === '')) {
@@ -154,15 +181,9 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
     return errors;
   };
 
-  const totalPercent = (sourceId: string) =>
-    (draft[sourceId] ?? []).reduce(
-      (sum, route) => sum + (Number(route.percent) || 0),
-      0,
-    );
-
-  const hasErrors = eligibleCategories.some(
+  const sourcesWithErrors = eligibleCategories.filter(
     (category) => sourceErrors(category.category_id.toString()).length > 0,
-  );
+  ).length;
 
   const updateRoutes = (
     sourceId: string,
@@ -174,11 +195,24 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
     }));
   };
 
-  const onSave = () => {
-    if (!config || hasErrors) return;
-    const eligibleIds = new Set(
-      eligibleCategories.map((category) => category.category_id.toString()),
+  const addSource = (sourceId: string) => {
+    setAddedSources((current) => [...current, sourceId]);
+    updateRoutes(sourceId, (current) =>
+      current.length > 0
+        ? current
+        : [{ key: newKey(), destination: '', percent: '100' }],
     );
+    setPickingSource(false);
+  };
+
+  const removeSource = (sourceId: string) => {
+    updateRoutes(sourceId, () => []);
+    setAddedSources((current) => current.filter((id) => id !== sourceId));
+  };
+
+  const onSave = () => {
+    if (!config || sourcesWithErrors > 0) return;
+    const eligibleIds = new Set(categoryById.keys());
     const plans = [
       ...config.plans,
       ...[...destinationIds]
@@ -213,211 +247,543 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
   };
 
   const isLoading = configRequest.isLoading || categoriesRequest.isLoading;
+  const pickableSources = eligibleCategories.filter(
+    (category) => !sourceIds.includes(category.category_id.toString()),
+  );
+  const colors = segmentColors(theme);
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle>{t('budgetYear.routes.title', { year })}</DialogTitle>
-      <DialogContent dividers>
-        <Typography variant="body2" color="text.secondary" mb={1}>
-          {t('budgetYear.routes.description')}
-        </Typography>
-        <Typography variant="body2" color="text.secondary" mb={2}>
-          {t('budgetYear.routes.rules')}
-        </Typography>
-        {config?.inherited && config.inherited_from_year && (
-          <Alert severity="info" sx={{ mb: 1.5 }}>
-            {t('budgetYear.routes.inherited', {
-              fromYear: config.inherited_from_year,
-              year,
-            })}
-          </Alert>
-        )}
-        {saveError && (
-          <Alert severity="error" sx={{ mb: 1.5 }}>
-            {saveError}
-          </Alert>
-        )}
-        {isLoading && (
-          <Box display="flex" justifyContent="center" py={3}>
-            <CircularProgress size={28} />
-          </Box>
-        )}
-        <TextField
-          size="small"
-          fullWidth
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('budgetYear.searchCategories')}
-          aria-label={t('budgetYear.searchCategories')}
-          sx={{ mb: 1 }}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Search fontSize="small" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
-        {!isLoading &&
-          visibleCategories.map((category) => {
-            const sourceId = category.category_id.toString();
-            const routes = draft[sourceId] ?? [];
-            const errors = sourceErrors(sourceId);
-            const keeps = Math.max(0, 100 - totalPercent(sourceId));
-            const isPlanned = plannedIds.has(sourceId);
-            const joinsWithZeroMargin =
-              destinationIds.has(sourceId) && !isPlanned;
-            const destinations = eligibleCategories.filter(
-              (other) => other.category_id.toString() !== sourceId,
-            );
-            return (
-              <Box
-                key={sourceId}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      aria-labelledby="surplus-routes-title"
+    >
+      <Stack
+        direction="row"
+        alignItems="flex-start"
+        gap={1}
+        sx={{ p: 3, pb: 2 }}
+      >
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography
+            id="surplus-routes-title"
+            component="h2"
+            sx={{ fontSize: 20, fontWeight: 600 }}
+          >
+            {t('budgetYear.routes.title', { year })}
+          </Typography>
+          <Typography sx={{ fontSize: 13, color: 'text.secondary', mt: 0.5 }}>
+            {t('budgetYear.routes.subtitle')}
+          </Typography>
+        </Box>
+        <IconButton
+          aria-label={t('common.close')}
+          onClick={onClose}
+          sx={{ color: 'text.secondary' }}
+        >
+          <Close />
+        </IconButton>
+      </Stack>
+
+      <DialogContent sx={{ pt: 0 }}>
+        <Stack gap={1.5}>
+          <Box
+            sx={{
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: 2,
+              overflow: 'hidden',
+            }}
+          >
+            <ButtonBase
+              onClick={() => setShowRules((value) => !value)}
+              aria-expanded={showRules}
+              sx={{
+                width: '100%',
+                justifyContent: 'flex-start',
+                gap: 1.25,
+                px: 1.75,
+                height: 44,
+                fontSize: 13,
+                fontWeight: 500,
+              }}
+            >
+              <InfoOutlined sx={{ fontSize: 18, color: 'text.secondary' }} />
+              <Box component="span" sx={{ flex: 1, textAlign: 'left' }}>
+                {t('budgetYear.routes.howItWorks')}
+              </Box>
+              <ExpandMore
                 sx={{
-                  py: 1.5,
-                  borderBottom: '1px solid',
-                  borderColor: 'divider',
+                  fontSize: 20,
+                  color: 'text.secondary',
+                  transform: showRules ? 'rotate(180deg)' : 'none',
+                  transition: 'transform 180ms',
+                }}
+              />
+            </ButtonBase>
+            <Collapse in={showRules}>
+              <Box
+                component="ul"
+                sx={{
+                  m: 0,
+                  pl: 5.5,
+                  pr: 2,
+                  pb: 1.75,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 0.75,
+                  fontSize: 12,
+                  lineHeight: 1.45,
+                  color: 'text.secondary',
                 }}
               >
-                <Stack direction="row" alignItems="center" gap={1} mb={1}>
-                  <CategoryIconBadge
-                    iconKey={category.icon_key}
-                    colorGradient={category.color_gradient}
-                    size="compact"
-                  />
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography fontWeight={600}>{category.name}</Typography>
-                    {joinsWithZeroMargin && (
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        display="block"
-                      >
-                        {t('budgetYear.routes.joinsWithZeroMargin')}
+                {RULE_KEYS.map((key) => (
+                  <li key={key}>{t(`budgetYear.routes.rules.${key}`)}</li>
+                ))}
+              </Box>
+            </Collapse>
+          </Box>
+
+          {config?.inherited && config.inherited_from_year && (
+            <Alert severity="info" icon={<History fontSize="small" />}>
+              {t('budgetYear.routes.inherited', {
+                fromYear: config.inherited_from_year,
+                year,
+              })}
+            </Alert>
+          )}
+          {saveError && <Alert severity="error">{saveError}</Alert>}
+
+          {isLoading && (
+            <Box display="flex" justifyContent="center" py={3}>
+              <CircularProgress size={28} />
+            </Box>
+          )}
+
+          {!isLoading && sourceIds.length === 0 && (
+            <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+              {t('budgetYear.routes.empty')}
+            </Typography>
+          )}
+
+          {!isLoading &&
+            sourceIds.map((sourceId) => {
+              const category = categoryById.get(sourceId);
+              if (!category) return null;
+              const routes = draft[sourceId] ?? [];
+              const errors = sourceErrors(sourceId);
+              const total = totalPercent(sourceId);
+              const keeps = Math.max(0, 100 - total);
+              const isPlanned = plannedIds.has(sourceId);
+              const joinsWithZeroMargin =
+                destinationIds.has(sourceId) && !isPlanned;
+              const keepsInCategory = isPlanned || joinsWithZeroMargin;
+              const scale = Math.max(total, 100);
+              const destinations = eligibleCategories.filter(
+                (other) => other.category_id.toString() !== sourceId,
+              );
+              const segments = [
+                ...routes.map((route, index) => ({
+                  key: String(route.key),
+                  label: route.destination
+                    ? (categoryById.get(route.destination)?.name ?? '')
+                    : t('budgetYear.routes.pickDestination'),
+                  percent: Number(route.percent) || 0,
+                  color:
+                    total > 100
+                      ? theme.palette.error.main
+                      : colors[index % colors.length],
+                })),
+                ...(keeps > 0
+                  ? [
+                      {
+                        key: 'rest',
+                        label: keepsInCategory
+                          ? t('budgetYear.routes.keepsLabel')
+                          : t('budgetYear.routes.leavesLabel'),
+                        percent: keeps,
+                        color: alpha(theme.palette.text.primary, 0.28),
+                      },
+                    ]
+                  : []),
+              ];
+
+              return (
+                <Stack
+                  key={sourceId}
+                  gap={1.5}
+                  sx={{
+                    ...yearCardSx(theme),
+                    px: 2,
+                    py: 1.75,
+                    ...(errors.length > 0
+                      ? { borderColor: alpha(theme.palette.error.main, 0.5) }
+                      : {}),
+                  }}
+                >
+                  <Stack direction="row" alignItems="center" gap={1.5}>
+                    <CategoryTile
+                      iconKey={category.icon_key}
+                      colorGradient={category.color_gradient}
+                      color={theme.palette.primary.main}
+                    />
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography noWrap sx={{ fontSize: 14, fontWeight: 600 }}>
+                        {category.name}
                       </Typography>
-                    )}
-                  </Box>
-                  <Typography variant="body2" color="text.secondary">
-                    {routes.length > 0 &&
-                      t(
-                        isPlanned || joinsWithZeroMargin
-                          ? 'budgetYear.routes.keeps'
-                          : 'budgetYear.routes.leaves',
-                        { percent: keeps },
-                      )}
-                  </Typography>
-                </Stack>
-                <Stack gap={1} pl={{ xs: 0, sm: 5 }}>
-                  {routes.map((route, index) => (
-                    <Stack
-                      key={route.key}
-                      direction="row"
-                      alignItems="center"
-                      gap={1}
-                    >
-                      <TextField
-                        select
-                        size="small"
-                        value={route.destination}
-                        onChange={(event) =>
-                          updateRoutes(sourceId, (current) =>
-                            current.map((item, itemIndex) =>
-                              itemIndex === index
-                                ? { ...item, destination: event.target.value }
-                                : item,
-                            ),
-                          )
-                        }
-                        label={t('budgetYear.routes.destination')}
-                        sx={{ flex: 1, minWidth: 0 }}
+                      <Typography
+                        sx={{ fontSize: 12, color: 'text.secondary', mt: 0.25 }}
                       >
-                        {destinations.map((destination) => (
-                          <MenuItem
-                            key={destination.category_id.toString()}
-                            value={destination.category_id.toString()}
-                          >
-                            {destination.name}
-                          </MenuItem>
-                        ))}
-                      </TextField>
-                      <TextField
-                        size="small"
-                        value={route.percent}
-                        onChange={(event) =>
-                          updateRoutes(sourceId, (current) =>
-                            current.map((item, itemIndex) =>
-                              itemIndex === index
-                                ? { ...item, percent: event.target.value }
-                                : item,
-                            ),
-                          )
-                        }
-                        sx={{ width: 110 }}
-                        slotProps={{
-                          htmlInput: {
-                            inputMode: 'numeric',
-                            'aria-label': t('budgetYear.routes.percentFor', {
-                              category: category.name,
-                            }),
-                          },
-                          input: {
-                            endAdornment: (
-                              <InputAdornment position="end">%</InputAdornment>
-                            ),
-                          },
-                        }}
-                      />
+                        {joinsWithZeroMargin
+                          ? t('budgetYear.routes.joinsWithZeroMargin')
+                          : isPlanned
+                            ? t('budgetYear.routes.kindPlanned')
+                            : t('budgetYear.routes.kindUnplanned')}
+                      </Typography>
+                    </Box>
+                    <Tooltip title={t('budgetYear.routes.removeSource')}>
                       <IconButton
-                        aria-label={t('budgetYear.routes.remove')}
-                        onClick={() =>
-                          updateRoutes(sourceId, (current) =>
-                            current.filter(
-                              (_, itemIndex) => itemIndex !== index,
-                            ),
-                          )
-                        }
+                        aria-label={t('budgetYear.routes.removeSourceFor', {
+                          category: category.name,
+                        })}
+                        onClick={() => removeSource(sourceId)}
+                        sx={{ color: 'text.secondary' }}
                       >
                         <DeleteOutline />
                       </IconButton>
-                    </Stack>
-                  ))}
+                    </Tooltip>
+                  </Stack>
+
                   <Box>
-                    <Button
-                      size="small"
-                      startIcon={<Add />}
-                      disabled={totalPercent(sourceId) >= 100}
-                      onClick={() =>
-                        updateRoutes(sourceId, (current) => [
-                          ...current,
-                          {
-                            key: newKey(),
-                            destination: '',
-                            percent: String(Math.max(1, keeps)),
-                          },
-                        ])
-                      }
+                    <Stack
+                      direction="row"
+                      aria-hidden="true"
+                      sx={{
+                        height: 10,
+                        gap: '2px',
+                        borderRadius: 5,
+                        overflow: 'hidden',
+                        bgcolor: alpha(theme.palette.text.primary, 0.1),
+                      }}
                     >
-                      {t('budgetYear.routes.add')}
-                    </Button>
+                      {segments.map((segment) => (
+                        <Box
+                          key={segment.key}
+                          sx={{
+                            width: `${(segment.percent / scale) * 100}%`,
+                            bgcolor: segment.color,
+                          }}
+                        />
+                      ))}
+                    </Stack>
+                    <Stack
+                      direction="row"
+                      flexWrap="wrap"
+                      columnGap={1.75}
+                      rowGap={0.5}
+                      mt={1}
+                    >
+                      {segments.map((segment) => (
+                        <Stack
+                          key={segment.key}
+                          direction="row"
+                          alignItems="center"
+                          gap={0.75}
+                          sx={{ fontSize: 12, color: 'text.secondary' }}
+                        >
+                          <Box
+                            sx={{
+                              width: 8,
+                              height: 8,
+                              borderRadius: 4,
+                              bgcolor: segment.color,
+                            }}
+                          />
+                          {segment.label}
+                          <Box
+                            component="b"
+                            sx={{
+                              color: 'text.primary',
+                              fontWeight: 600,
+                              fontVariantNumeric: 'tabular-nums',
+                            }}
+                          >
+                            {segment.percent}%
+                          </Box>
+                        </Stack>
+                      ))}
+                    </Stack>
                   </Box>
-                  {errors.map((error) => (
-                    <Typography key={error} variant="caption" color="error">
-                      {error}
-                    </Typography>
-                  ))}
+
+                  <Stack gap={1}>
+                    {routes.map((route, index) => {
+                      const percentInvalid = isPercentInvalid(route);
+                      return (
+                        <Box
+                          key={route.key}
+                          sx={{
+                            display: 'grid',
+                            gridTemplateColumns:
+                              '20px minmax(0, 1fr) 104px auto',
+                            alignItems: 'center',
+                            gap: 1,
+                          }}
+                        >
+                          <SubdirectoryArrowRight
+                            sx={{ fontSize: 20, color: 'text.disabled' }}
+                          />
+                          <TextField
+                            select
+                            size="small"
+                            value={route.destination}
+                            error={route.destination === ''}
+                            onChange={(event) =>
+                              updateRoutes(sourceId, (current) =>
+                                current.map((item, itemIndex) =>
+                                  itemIndex === index
+                                    ? {
+                                        ...item,
+                                        destination: event.target.value,
+                                      }
+                                    : item,
+                                ),
+                              )
+                            }
+                            slotProps={{
+                              select: {
+                                displayEmpty: true,
+                                renderValue: (value) => {
+                                  const selected = categoryById.get(
+                                    value as string,
+                                  );
+                                  return selected ? (
+                                    <Stack
+                                      direction="row"
+                                      alignItems="center"
+                                      gap={0.75}
+                                      minWidth={0}
+                                    >
+                                      <CategoryIconBadge
+                                        iconKey={selected.icon_key}
+                                        colorGradient={selected.color_gradient}
+                                        size="small"
+                                      />
+                                      <Box
+                                        component="span"
+                                        sx={{
+                                          overflow: 'hidden',
+                                          textOverflow: 'ellipsis',
+                                        }}
+                                      >
+                                        {selected.name}
+                                      </Box>
+                                    </Stack>
+                                  ) : (
+                                    <Box
+                                      component="span"
+                                      sx={{ color: 'text.secondary' }}
+                                    >
+                                      {t('budgetYear.routes.pickDestination')}
+                                    </Box>
+                                  );
+                                },
+                              },
+                              htmlInput: {
+                                'aria-label': t(
+                                  'budgetYear.routes.destination',
+                                ),
+                              },
+                            }}
+                          >
+                            {destinations.map((destination) => (
+                              <MenuItem
+                                key={destination.category_id.toString()}
+                                value={destination.category_id.toString()}
+                              >
+                                <Stack
+                                  direction="row"
+                                  alignItems="center"
+                                  gap={1}
+                                >
+                                  <CategoryIconBadge
+                                    iconKey={destination.icon_key}
+                                    colorGradient={destination.color_gradient}
+                                    size="small"
+                                  />
+                                  {destination.name}
+                                </Stack>
+                              </MenuItem>
+                            ))}
+                          </TextField>
+                          <TextField
+                            size="small"
+                            value={route.percent}
+                            error={percentInvalid || total > 100}
+                            onChange={(event) =>
+                              updateRoutes(sourceId, (current) =>
+                                current.map((item, itemIndex) =>
+                                  itemIndex === index
+                                    ? { ...item, percent: event.target.value }
+                                    : item,
+                                ),
+                              )
+                            }
+                            slotProps={{
+                              htmlInput: {
+                                inputMode: 'numeric',
+                                style: {
+                                  textAlign: 'right',
+                                  fontVariantNumeric: 'tabular-nums',
+                                },
+                                'aria-label': t(
+                                  'budgetYear.routes.percentFor',
+                                  { category: category.name },
+                                ),
+                              },
+                              input: {
+                                endAdornment: (
+                                  <InputAdornment position="end">
+                                    %
+                                  </InputAdornment>
+                                ),
+                              },
+                            }}
+                          />
+                          <Tooltip title={t('budgetYear.routes.remove')}>
+                            <IconButton
+                              aria-label={t('budgetYear.routes.remove')}
+                              onClick={() =>
+                                updateRoutes(sourceId, (current) =>
+                                  current.filter(
+                                    (_, itemIndex) => itemIndex !== index,
+                                  ),
+                                )
+                              }
+                              sx={{ color: 'text.secondary' }}
+                            >
+                              <Close fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
+                      );
+                    })}
+                    {errors.map((error) => (
+                      <Typography
+                        key={error}
+                        sx={{ fontSize: 12, color: 'error.main', pl: 3.5 }}
+                      >
+                        {error}
+                      </Typography>
+                    ))}
+                    <Box pl={2.5}>
+                      <Button
+                        size="small"
+                        startIcon={<Add />}
+                        disabled={total >= 100}
+                        onClick={() =>
+                          updateRoutes(sourceId, (current) => [
+                            ...current,
+                            {
+                              key: newKey(),
+                              destination: '',
+                              percent: String(Math.max(1, keeps)),
+                            },
+                          ])
+                        }
+                        sx={{ textTransform: 'none' }}
+                      >
+                        {t('budgetYear.routes.add')}
+                      </Button>
+                    </Box>
+                  </Stack>
                 </Stack>
-              </Box>
-            );
-          })}
+              );
+            })}
+
+          {!isLoading &&
+            pickableSources.length > 0 &&
+            (isPickingSource ? (
+              <Autocomplete
+                openOnFocus
+                options={pickableSources}
+                getOptionLabel={(option) => option.name}
+                onChange={(_, value) => {
+                  if (value) addSource(value.category_id.toString());
+                }}
+                onBlur={() => setPickingSource(false)}
+                renderOption={(props, option) => {
+                  const { key, ...optionProps } = props;
+                  return (
+                    <Box
+                      component="li"
+                      key={key}
+                      {...optionProps}
+                      sx={{ gap: 1 }}
+                    >
+                      <CategoryIconBadge
+                        iconKey={option.icon_key}
+                        colorGradient={option.color_gradient}
+                        size="small"
+                      />
+                      {option.name}
+                    </Box>
+                  );
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    autoFocus
+                    size="small"
+                    placeholder={t('budgetYear.routes.pickSource')}
+                  />
+                )}
+              />
+            ) : (
+              <ButtonBase
+                onClick={() => setPickingSource(true)}
+                sx={{
+                  height: 48,
+                  gap: 1,
+                  border: '1px dashed',
+                  borderColor: 'divider',
+                  borderRadius: 2,
+                  color: 'primary.main',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  transition: 'border-color 150ms',
+                  '&:hover, &.Mui-focusVisible': {
+                    borderColor: 'primary.main',
+                  },
+                }}
+              >
+                <Add fontSize="small" />
+                {t('budgetYear.routes.addSource')}
+              </ButtonBase>
+            ))}
+        </Stack>
       </DialogContent>
-      <DialogActions>
+      <DialogActions
+        sx={{
+          px: 3,
+          py: 1.5,
+          borderTop: '1px solid',
+          borderColor: 'divider',
+        }}
+      >
+        <Typography sx={{ flex: 1, fontSize: 12, color: 'error.main' }}>
+          {sourcesWithErrors > 0
+            ? t('budgetYear.routes.fixBeforeSaving', {
+                count: sourcesWithErrors,
+              })
+            : ''}
+        </Typography>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
         <Button
           variant="contained"
           onClick={onSave}
-          disabled={!config || hasErrors || saveRequest.isPending}
+          disabled={!config || sourcesWithErrors > 0 || saveRequest.isPending}
         >
           {t('budgetYear.margins.save')}
         </Button>

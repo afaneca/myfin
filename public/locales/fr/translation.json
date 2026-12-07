@@ -591,7 +591,6 @@
     "showDetails": "Voir les détails",
     "hideDetails": "Masquer les détails",
     "title": "Cumul annuel",
-    "strapLine": "Prévu et dépensé par catégorie depuis janvier",
     "description": "Compare, pour chaque catégorie, ce que les budgets mensuels ont prévu avec ce qui a réellement été dépensé, de janvier jusqu'au mois en cours. C'est surtout utile pour les catégories aux dépenses irrégulières : un mois avec une grosse dépense ne veut pas dire que la catégorie sort du plan si l'année, dans son ensemble, reste dedans. Ajoutez une étoile aux catégories que vous suivez pour les garder en haut, avec plus de détails.",
     "previousYear": "Année précédente",
     "nextYear": "Année suivante",
@@ -607,14 +606,13 @@
     "unbudgetedSpendHint": "Dépensé pendant des mois sans budget. Ces mois sont exclus des autres totaux.",
     "unbudgetedShort": "+ {{amount}} pendant des mois sans budget",
     "excludedFromTotals": "Exclue des totaux du budget",
-    "spentOfPlanned": "{{spent}} dépensés sur les {{planned}} prévus jusqu'ici",
     "thisMonth": "{{month}} : {{spent}} dépensés sur {{planned}}",
     "barLabel": "{{spent}} dépensés sur {{planned}} prévus",
     "searchCategories": "Rechercher des catégories",
     "noMatches": "Aucune catégorie ne correspond à la recherche.",
     "addFavorite": "Ajouter aux favoris",
     "removeFavorite": "Retirer des favoris",
-    "favoritesHint": "Ajoutez une étoile à une catégorie pour la fixer en haut avec une vue détaillée. Les favoris sont enregistrés sur cet appareil.",
+    "favoritesHint": "Cliquez sur l'étoile d'une catégorie pour l'épingler en haut. Les favoris sont enregistrés sur cet appareil.",
     "status": {
       "none": "Rien de prévu ni dépensé",
       "onPlan": "Conforme au prévu",
@@ -623,7 +621,7 @@
       "overWithoutPlan": "{{amount}} dépensés sans rien de prévu"
     },
     "legendUnder": "Sous le prévu",
-    "legendOnPlan": "Conforme au prévu (±2 %)",
+    "legendOnPlan": "Conforme (±2 %)",
     "legendOver": "Au-dessus du prévu",
     "legendWayOver": "Plus de {{percentage}} % au-dessus",
     "legendNoBudget": "Mois sans budget",
@@ -631,48 +629,55 @@
     "loadFailed": "Le résumé de l'année n'a pas pu être chargé.",
     "margins": {
       "open": "Marges annuelles",
-      "title": "Marges annuelles {{year}}",
+      "title": "Marges annuelles · {{year}}",
       "description": "Choisissez les catégories à suivre sur toute l'année et donnez à chacune une marge : de l'argent en plus pour l'année, au-delà des budgets mensuels. Les budgets mensuels ne changent pas : ce que chaque mois laisse (ou dépasse) s'ajoute au disponible de l'année. Avec une marge de 0, ce montant est seulement le résultat des mois.",
-      "inherited": "Ce sont les marges de {{fromYear}}. En enregistrant, elles deviennent les marges de {{year}}.",
+      "inherited": "Copiées de {{fromYear}}. Elles deviennent les marges de {{year}} à l’enregistrement.",
       "conflict": "Ces marges ont été modifiées ailleurs. La dernière version a été chargée ; vérifiez-la et enregistrez à nouveau.",
       "enableFor": "Suivre {{category}} sur l'année",
-      "marginLabel": "Marge",
       "marginFor": "Marge annuelle de {{category}}",
-      "save": "Enregistrer"
+      "save": "Enregistrer",
+      "subtitle": "De l'argent en plus pour l'année, en plus du budget de chaque mois.",
+      "help": "Comment ça marche",
+      "trackedCount": "Catégories suivies",
+      "totalMargin": "Marge totale de l'année",
+      "trackedTitle": "Suivies",
+      "noneTracked": "Aucune catégorie n’est encore suivie. Ajoutez-en une ci-dessous.",
+      "yearBudget": "{{amount}} de budgets cette année",
+      "untrack": "Ne plus suivre",
+      "untrackCategory": "Ne plus suivre {{category}}",
+      "invalid": "Utilisez un montant comme 250 ou 99,90.",
+      "addTitle": "Ajouter des catégories",
+      "untrackedCount_one": "1 sans marge",
+      "untrackedCount_other": "{{count}} sans marge",
+      "pending_one": "1 modification non enregistrée",
+      "pending_other": "{{count}} modifications non enregistrées"
     },
     "plan": {
       "pageDescription": "Pour chaque catégorie avec une marge annuelle : combien reste disponible cette année sans sortir du plan. Les autres montrent les dépenses de l'année par rapport au budget.",
       "noPlannedCategories": "La planification annuelle est activée, mais aucune catégorie n'a encore de marge annuelle pour cette année.",
-      "attentionTitle_one": "1 catégorie demande votre attention :",
-      "attentionTitle_other": "{{count}} catégories demandent votre attention :",
-      "otherPlannedTitle": "Autres catégories avec une marge annuelle",
+      "otherPlannedTitle": "Avec une marge annuelle",
       "unplannedTitle": "Autres catégories",
-      "unplannedDescription": "Sans marge annuelle : elles montrent les dépenses de l'année par rapport au budget prévu jusqu'ici.",
       "remainingLabel": "Disponible jusqu'en décembre",
       "remainingLabelYearEnded": "Reste à la fin de l'année",
       "perMonth_one": "Environ {{amount}}/mois pour le mois restant.",
       "perMonth_other": "Environ {{amount}}/mois pour les {{count}} mois restants.",
       "perMonthWithCurrent_one": "{{amount}} pour le reste de {{month}}.",
       "perMonthWithCurrent_other": "Environ {{amount}}/mois pour les {{count}} mois restants, {{month}} compris.",
-      "perMonthShort": "(≈ {{amount}}/mois)",
-      "remainingShort": "<b>{{amount}}</b> disponibles jusqu'en décembre",
-      "remainingShortYearEnded": "Reste <b>{{amount}}</b> à la fin de l'année",
       "paceSentence": "Dépensé jusqu'ici : {{spent}}. À ce stade de l'année, le plan prévoyait environ {{expected}}.",
       "aheadOfPlan": "Soit {{amount}} au-dessus du plan.",
       "behindPlan": "Soit {{amount}} en dessous du plan.",
       "noSlackHint": "Il n'y a plus de marge : pour finir l'année dans le plan, les prochains mois doivent rester sous le budget.",
       "pace": {
-        "green": "Dans le plan",
-        "amber": "Dépenses rapides",
-        "red": "Plus de marge"
+        "green": "Dans le rythme",
+        "amber": "Rythme rapide",
+        "red": "Marge épuisée"
       },
       "months": {
-        "title": "Ce que chaque mois a laissé (budget moins dépenses)",
-        "toSpend": "à dépenser",
-        "futureHint": "Les mois en gris ne sont pas encore arrivés et montrent leur budget. ≈ signifie que le mois n'a pas encore de budget et que le dernier est utilisé."
+        "title": "Reste de chaque mois",
+        "toSpend": "à dépenser"
       },
       "breakdown": {
-        "title": "Comment on arrive à {{amount}}",
+        "title": "Voir le calcul",
         "budgets": "Budgets de janvier à décembre",
         "margin": "Marge annuelle",
         "received": "Reçu d'autres catégories",
@@ -685,9 +690,8 @@
       },
       "bar": {
         "spent": "Dépensé : {{amount}}",
-        "expected": "Prévu à ce jour (budgets + part de la marge) : {{amount}}",
-        "budgets": "Budgets seuls : {{amount}}",
-        "total": "Fin de la barre : budgets + marge = {{amount}}"
+        "expected": "Prévu à aujourd'hui : {{amount}}",
+        "total": "Budgets plus marge : {{amount}}"
       },
       "flow": {
         "receivedFrom": "Reçu de :",
@@ -699,35 +703,57 @@
         "viewLabel": "Vue",
         "cardsView": "Cartes",
         "tableView": "Tableau de l'année",
-        "description": "Chaque cellule montre ce que le mois a laissé (budget moins dépenses). Pour le mois en cours, ce qui reste à dépenser ; pour les mois suivants, le budget.",
+        "description": "Ce que chaque mois a laissé. Mois en cours : ce qui reste à dépenser. Mois suivants : leur budget.",
         "category": "Catégorie",
         "remaining": "Disponible",
         "legend": "↗ envoyé vers d'autres destinations · ↙ reçu d'autres catégories · ≈ mois sans budget, le dernier est utilisé"
+      },
+      "untilDecember": "Jusqu'en décembre",
+      "yearEnd": "Fin d'année",
+      "meter": {
+        "spent": "<b>{{amount}}</b> dépensés",
+        "cap": "sur <b>{{amount}}</b> avec la marge"
       }
     },
     "routes": {
       "open": "Destination des excédents",
-      "title": "Destination des excédents en {{year}}",
-      "description": "Choisissez où va ce qui reste de chaque mois clôturé, et dans quelle proportion. Toute catégorie du budget peut envoyer. Une catégorie qui reçoit est suivie sur l'année (avec une marge de 0 si elle n'en a pas).",
-      "rules": "Dans une catégorie avec une marge annuelle, l'excédent couvre d'abord ce qu'elle a dépensé en trop les mois précédents, et ce qui n'est pas envoyé y reste. Dans une catégorie sans marge, ce qui n'est pas envoyé sort du budget, comme d'habitude. L'argent reçu n'est jamais renvoyé.",
-      "inherited": "Ces destinations viennent de {{fromYear}}. En enregistrant, elles deviennent celles de {{year}}.",
-      "joinsWithZeroMargin": "Reçoit des excédents : elle sera suivie sur l'année avec une marge de 0.",
-      "keeps": "Reste dans la catégorie : {{percent}} %",
+      "title": "Destination des restes · {{year}}",
+      "inherited": "Copiées de {{fromYear}}. Elles deviennent les destinations de {{year}} à l’enregistrement.",
+      "joinsWithZeroMargin": "Reçoit des restes, elle obtient donc une marge annuelle de 0",
       "destination": "Destination",
       "percentFor": "Part de l'excédent de {{category}}",
-      "add": "Ajouter une destination",
+      "add": "Autre destination",
       "remove": "Retirer la destination",
       "errors": {
         "percent": "Chaque pourcentage doit être un nombre entier entre 1 et 100.",
         "destination": "Choisissez une destination pour chaque ligne.",
         "duplicate": "La même destination apparaît plus d'une fois.",
-        "total": "La somme des pourcentages ne peut pas dépasser 100 %."
+        "total": "Le total dépasse 100 %. Baissez un des pourcentages."
       },
-      "leaves": "Sort du budget : {{percent}} %"
+      "subtitle": "Quand un mois se clôt, envoyez une partie de ce qui reste vers une autre catégorie.",
+      "howItWorks": "Comment ça marche",
+      "rules": {
+        "closedMonths": "Seuls les mois clôturés comptent.",
+        "withMargin": "Avec une marge annuelle, le reste couvre d'abord ce que la catégorie a dépensé en trop. Ce qui n'est pas envoyé y reste.",
+        "withoutMargin": "Sans marge annuelle, ce qui n'est pas envoyé sort du budget.",
+        "receivers": "Une catégorie qui reçoit obtient une marge annuelle (0 si elle n'en avait pas). Ce qu'elle reçoit n'est pas renvoyé."
+      },
+      "kindPlanned": "Avec une marge annuelle",
+      "kindUnplanned": "Sans marge annuelle",
+      "keepsLabel": "Reste dans la catégorie",
+      "leavesLabel": "Sort du budget",
+      "pickDestination": "Choisissez une destination",
+      "removeSource": "N'envoie plus ses restes",
+      "removeSourceFor": "{{category}} n'envoie plus ses restes",
+      "addSource": "Envoyer les restes d'une autre catégorie",
+      "pickSource": "Quelle catégorie envoie ses restes ?",
+      "empty": "Aucune catégorie n'envoie encore ses restes.",
+      "fixBeforeSaving_one": "Corrigez 1 problème avant d’enregistrer",
+      "fixBeforeSaving_other": "Corrigez {{count}} problèmes avant d’enregistrer"
     },
     "leftBudget": {
-      "title": "Sorti du budget en {{year}}",
-      "description": "Ce que les catégories sans marge annuelle n'ont pas dépensé ni envoyé ailleurs, moins ce qu'elles ont dépensé en trop. C'est de l'argent libéré hors du budget, par exemple pour investir ou épargner."
+      "title": "Sorti du budget, mois par mois",
+      "description": "Restes des catégories sans marge, moins ce qu'elles ont dépensé en trop."
     },
     "tooltip": {
       "budget": "Budget",
@@ -743,6 +769,35 @@
       "estimateNote": "Pas encore de budget : le dernier budget est utilisé.",
       "noBudgetNote": "Pas de budget : ne compte pas pour l'année.",
       "notClosedNote": "Mois pas encore clôturé ou sans budget."
+    },
+    "about": "À propos de cette page",
+    "favoritesTitle": "Favorites",
+    "categoriesTitle": "Catégories",
+    "legendLabel": "Signification des couleurs",
+    "spentThisYear": "Dépensé cette année",
+    "ofPlannedSoFar": "sur {{planned}} prévus à ce jour",
+    "board": {
+      "leftBudget": "Sorti du budget",
+      "leftBudgetCaption": "Depuis janvier, dans les catégories sans marge annuelle",
+      "monthByMonth": "Mois par mois ↓",
+      "onPace": "Dans le rythme",
+      "onPaceCaption": "catégories avec une marge annuelle",
+      "attention": "Attention",
+      "attentionCaption": "dépensent plus vite que prévu",
+      "withoutMargin": "Sans marge",
+      "withoutMarginCaption": "catégories avec budget mensuel seulement",
+      "sinceJanuary": "Depuis janvier",
+      "untilDecember": "Budgets déjà créés jusqu'en décembre"
+    },
+    "chip": {
+      "under": "En dessous",
+      "onPlan": "Conforme",
+      "over": "+{{percentage}} %",
+      "noPlan": "Sans prévision"
+    },
+    "row": {
+      "spentOfPlanned": "Dépensé / prévu",
+      "byMonth": "Par mois"
     }
   },
   "investments": {

@@ -7,6 +7,7 @@ import {
   Search,
   Star,
   StarBorder,
+  TrendingDown,
   Tune,
 } from '@mui/icons-material';
 import {
@@ -14,7 +15,12 @@ import {
   alpha,
   Box,
   Button,
+  ButtonBase,
   Collapse,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   IconButton,
   InputAdornment,
   Paper,
@@ -28,10 +34,10 @@ import {
   useTheme,
 } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
+import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import PageHeader from '../../../components/PageHeader.tsx';
 import localStore from '../../../data/localStore.ts';
 import { useUserData } from '../../../providers/UserProvider.tsx';
 import {
@@ -43,7 +49,6 @@ import type {
   BudgetYearSummaryCategory,
   BudgetYearSummaryMonth,
 } from '../../../services/budget/budgetServices.ts';
-import CategoryIconBadge from '../../../services/category/CategoryIconBadge.tsx';
 import {
   getCurrentYear,
   getMonthsFullName,
@@ -52,16 +57,23 @@ import {
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import AnnualMarginsDialog from './AnnualMarginsDialog.tsx';
 import {
+  CategoryTile,
+  figureSx,
   LeftBudgetSection,
   PaceChip,
   PlanDetails,
-  PlanSummary,
+  paceColor,
   paceRank,
+  StatusPill,
+  sectionTitleSx,
   structuredTooltipSlotProps,
   type TooltipContent,
   TooltipLines,
   tooltipText,
+  useRemainingText,
   YearTable,
+  yearBoardSx,
+  yearCardSx,
 } from './AnnualPlanBlocks.tsx';
 import SurplusRoutesDialog from './SurplusRoutesDialog.tsx';
 
@@ -69,6 +81,8 @@ import SurplusRoutesDialog from './SurplusRoutesDialog.tsx';
 const ON_PLAN_TOLERANCE = 0.02;
 /** Spending above this share of the plan counts as "way over". */
 const WAY_OVER_RATIO = 1.25;
+
+const LEFT_BUDGET_ANCHOR = 'year-left-budget';
 
 type SpendStatus = 'none' | 'under' | 'onPlan' | 'over' | 'wayOver';
 
@@ -148,6 +162,7 @@ const useFavoriteCategories = () => {
   return { favoriteIds, toggleFavorite };
 };
 
+/** The full sentence behind a spending pill. */
 const useStatusText = () => {
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
@@ -176,54 +191,161 @@ const useStatusText = () => {
   };
 };
 
-type StatProps = {
-  label: string;
-  value: string;
-  color?: string;
-  hint?: string;
+/** Short spending label: Under, On plan, +38% or No plan. */
+const SpendPill = ({
+  planned,
+  actual,
+}: {
+  planned: number;
+  actual: number;
+}) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const statusText = useStatusText();
+  const status = getSpendStatus(planned, actual);
+  if (status === 'none') return null;
+  let label = t('budgetYear.chip.noPlan');
+  if (status === 'under') label = t('budgetYear.chip.under');
+  else if (status === 'onPlan') label = t('budgetYear.chip.onPlan');
+  else if (planned > 0) {
+    label = t('budgetYear.chip.over', {
+      percentage: Math.round(((actual - planned) / planned) * 100),
+    });
+  }
+  return (
+    <StatusPill
+      label={label}
+      color={statusColor(theme, status)}
+      tooltip={statusText(planned, actual)}
+    />
+  );
 };
 
-const Stat = ({ label, value, color, hint }: StatProps) => (
-  <Box
-    sx={{
-      flex: '1 1 160px',
-      minWidth: 0,
-      px: 2,
-      py: 1.5,
-      border: '1px solid',
-      borderColor: 'divider',
-      borderRadius: 1,
-    }}
-  >
-    <Stack direction="row" alignItems="center" gap={0.5}>
-      <Typography variant="caption" color="text.secondary">
-        {label}
+type BoardCardProps = {
+  label: string;
+  value: string;
+  caption: string;
+  color: string;
+  icon?: ReactNode;
+  valueColor?: string;
+  hint?: string;
+  action?: string;
+  onClick?: () => void;
+};
+
+/** One card of the summary board, same recipe as the budget details board. */
+const BoardCard = ({
+  label,
+  value,
+  caption,
+  color,
+  icon,
+  valueColor,
+  hint,
+  action,
+  onClick,
+}: BoardCardProps) => {
+  const theme = useTheme();
+  const content = (
+    <>
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        gap={1}
+        width="100%"
+      >
+        <Stack direction="row" alignItems="center" gap={1} minWidth={0}>
+          <Box
+            sx={{
+              width: 30,
+              height: 30,
+              display: 'grid',
+              placeItems: 'center',
+              flexShrink: 0,
+              borderRadius: 1,
+              color,
+              bgcolor: alpha(color, 0.14),
+            }}
+          >
+            {icon ?? (
+              <Box
+                sx={{ width: 10, height: 10, borderRadius: 5, bgcolor: color }}
+              />
+            )}
+          </Box>
+          <Typography sx={{ fontSize: 13, fontWeight: 600 }} noWrap>
+            {label}
+          </Typography>
+          {hint && (
+            <Tooltip title={hint} placement="top">
+              <InfoOutlined
+                tabIndex={0}
+                aria-label={hint}
+                sx={{ fontSize: 15, color: 'text.secondary' }}
+              />
+            </Tooltip>
+          )}
+        </Stack>
+        {action && (
+          <Box
+            component="span"
+            sx={{
+              fontSize: 11,
+              px: 1,
+              py: 0.5,
+              borderRadius: 1,
+              color: 'primary.main',
+              bgcolor: alpha(theme.palette.primary.main, 0.1),
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {action}
+          </Box>
+        )}
+      </Stack>
+      <Typography
+        sx={{
+          ...figureSx,
+          mt: 2,
+          fontSize: { xs: 28, xl: 34 },
+          color: valueColor ?? 'text.primary',
+          overflowWrap: 'anywhere',
+        }}
+      >
+        {value}
       </Typography>
-      {hint && (
-        <Tooltip title={hint} placement="top">
-          <InfoOutlined sx={{ fontSize: 14, color: 'text.secondary' }} />
-        </Tooltip>
-      )}
-    </Stack>
-    <Typography
-      variant="h6"
-      fontWeight="bold"
-      sx={{ color: color ?? 'text.primary' }}
-      noWrap
+      <Typography sx={{ mt: 0.75, fontSize: 12, color: 'text.secondary' }}>
+        {caption}
+      </Typography>
+    </>
+  );
+  const sx = { ...yearBoardSx(theme), p: { xs: 2, xl: 2.5 } };
+  if (!onClick) return <Box sx={sx}>{content}</Box>;
+  return (
+    <ButtonBase
+      onClick={onClick}
+      sx={{
+        ...sx,
+        display: 'block',
+        textAlign: 'left',
+        width: '100%',
+        transition: 'border-color 180ms',
+        '&:hover, &.Mui-focusVisible': { borderColor: 'primary.main' },
+      }}
     >
-      {value}
-    </Typography>
-  </Box>
-);
+      {content}
+    </ButtonBase>
+  );
+};
 
 type ProgressBarProps = {
   planned: number;
   actual: number;
-  height: number;
   label: string;
 };
 
-const ProgressBar = ({ planned, actual, height, label }: ProgressBarProps) => {
+const ProgressBar = ({ planned, actual, label }: ProgressBarProps) => {
   const theme = useTheme();
   const status = getSpendStatus(planned, actual);
   const barMax = Math.max(planned, actual, 0.01);
@@ -233,10 +355,9 @@ const ProgressBar = ({ planned, actual, height, label }: ProgressBarProps) => {
       aria-label={label}
       sx={{
         position: 'relative',
-        height,
-        borderRadius: height / 2,
-        backgroundColor: alpha(theme.palette.text.primary, 0.08),
-        overflow: 'hidden',
+        height: 10,
+        borderRadius: 5,
+        backgroundColor: alpha(theme.palette.text.primary, 0.13),
       }}
     >
       <Box
@@ -244,7 +365,7 @@ const ProgressBar = ({ planned, actual, height, label }: ProgressBarProps) => {
           position: 'absolute',
           inset: 0,
           width: `${(actual / barMax) * 100}%`,
-          borderRadius: height / 2,
+          borderRadius: 5,
           backgroundColor: statusColor(theme, status),
         }}
       />
@@ -252,10 +373,11 @@ const ProgressBar = ({ planned, actual, height, label }: ProgressBarProps) => {
         <Box
           sx={{
             position: 'absolute',
-            top: 0,
-            bottom: 0,
+            top: -4,
+            bottom: -4,
             left: `calc(${(planned / barMax) * 100}% - 1px)`,
             width: 2,
+            borderRadius: 1,
             backgroundColor: theme.palette.text.primary,
           }}
         />
@@ -292,16 +414,22 @@ type MonthsProps = {
   lastMonthToDate: number;
 };
 
-/** Compact strip: one square per month, colored by how that month went. */
+/** Twelve thin cells, one per month, colored by how that month went. */
 const MonthStrip = ({ months, lastMonthToDate }: MonthsProps) => {
   const theme = useTheme();
   const monthTooltip = useMonthTooltip();
 
   return (
-    <Stack direction="row" gap={0.5} sx={{ width: '100%' }}>
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
+        gap: 0.5,
+      }}
+    >
       {months.map((month) => {
         const isFuture = month.month > lastMonthToDate;
-        let background = alpha(theme.palette.text.primary, 0.06);
+        let background = alpha(theme.palette.text.primary, 0.1);
         let border = 'transparent';
         if (!month.has_budget) {
           border = theme.palette.divider;
@@ -310,8 +438,8 @@ const MonthStrip = ({ months, lastMonthToDate }: MonthsProps) => {
           const status = getSpendStatus(month.planned, month.actual);
           background =
             status === 'none'
-              ? alpha(theme.palette.text.primary, 0.12)
-              : alpha(statusColor(theme, status), 0.65);
+              ? alpha(theme.palette.text.primary, 0.16)
+              : statusColor(theme, status);
         }
         const tooltip = monthTooltip(month);
         return (
@@ -324,34 +452,18 @@ const MonthStrip = ({ months, lastMonthToDate }: MonthsProps) => {
             <Box
               aria-label={tooltipText(tooltip)}
               sx={{
-                flex: 1,
-                minWidth: 0,
-                height: 18,
-                borderRadius: 0.5,
+                height: 8,
+                boxSizing: 'border-box',
+                borderRadius: '4px',
                 border: '1px dashed',
                 borderColor: border,
                 backgroundColor: background,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
               }}
-            >
-              <Typography
-                component="span"
-                sx={{
-                  fontSize: 10,
-                  lineHeight: 1,
-                  color: 'text.secondary',
-                  display: { xs: 'none', sm: 'inline' },
-                }}
-              >
-                {getMonthsShortName(month.month).charAt(0)}
-              </Typography>
-            </Box>
+            />
           </Tooltip>
         );
       })}
-    </Stack>
+    </Box>
   );
 };
 
@@ -451,9 +563,15 @@ const MonthBars = ({ months, lastMonthToDate }: MonthsProps) => {
 type FavoriteButtonProps = {
   isFavorite: boolean;
   onToggle: () => void;
+  /** Rows show the star only on hover; cards always show it. */
+  revealOnHover?: boolean;
 };
 
-const FavoriteButton = ({ isFavorite, onToggle }: FavoriteButtonProps) => {
+const FavoriteButton = ({
+  isFavorite,
+  onToggle,
+  revealOnHover,
+}: FavoriteButtonProps) => {
   const { t } = useTranslation();
   const label = isFavorite
     ? t('budgetYear.removeFavorite')
@@ -462,10 +580,20 @@ const FavoriteButton = ({ isFavorite, onToggle }: FavoriteButtonProps) => {
     <Tooltip title={label} placement="top">
       <IconButton
         size="small"
+        className="favorite-toggle"
         aria-label={label}
         aria-pressed={isFavorite}
-        onClick={onToggle}
-        sx={{ color: isFavorite ? 'warning.main' : 'text.secondary' }}
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggle();
+        }}
+        sx={{
+          color: isFavorite ? 'warning.main' : 'text.secondary',
+          opacity: revealOnHover && !isFavorite ? 0 : 1,
+          transition: 'opacity 150ms',
+          '&:focus-visible': { opacity: 1 },
+          '@media (hover: none)': { opacity: 1 },
+        }}
       >
         {isFavorite ? <Star /> : <StarBorder />}
       </IconButton>
@@ -483,172 +611,234 @@ type CategoryProps = {
   categoryNames: Map<string, string>;
 };
 
+/** Tint of the category tile: the pace with a yearly margin, otherwise how spending compares with the plan. */
+const useTileColor = () => {
+  const theme = useTheme();
+  return (category: BudgetYearSummaryCategory, plan?: AnnualPlanCategory) => {
+    if (plan) return paceColor(theme, plan.pace);
+    return statusColor(
+      theme,
+      getSpendStatus(category.planned_ytd, category.actual_ytd),
+    );
+  };
+};
+
+const SpendDetails = ({
+  category,
+  lastMonthToDate,
+}: Pick<CategoryProps, 'category' | 'lastMonthToDate'>) => {
+  const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const currentMonth = category.months.find(
+    (month) => month.month === lastMonthToDate,
+  );
+
+  return (
+    <Stack gap={2}>
+      <Stack
+        direction="row"
+        alignItems="flex-end"
+        justifyContent="space-between"
+        flexWrap="wrap"
+        gap={1}
+      >
+        <Box minWidth={0}>
+          <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
+            {t('budgetYear.spentThisYear')}
+          </Typography>
+          <Typography sx={{ ...figureSx, fontSize: { xs: 28, xl: 32 } }}>
+            {formatNumberAsCurrency.invoke(category.actual_ytd)}
+          </Typography>
+        </Box>
+        <Typography
+          sx={{
+            fontSize: 12,
+            color: 'text.secondary',
+            textAlign: 'right',
+            pb: 0.5,
+          }}
+        >
+          {t('budgetYear.ofPlannedSoFar', {
+            planned: formatNumberAsCurrency.invoke(category.planned_ytd),
+          })}
+        </Typography>
+      </Stack>
+      <ProgressBar
+        planned={category.planned_ytd}
+        actual={category.actual_ytd}
+        label={t('budgetYear.barLabel', {
+          spent: formatNumberAsCurrency.invoke(category.actual_ytd),
+          planned: formatNumberAsCurrency.invoke(category.planned_ytd),
+        })}
+      />
+      {(currentMonth?.has_budget || category.unbudgeted_actual_ytd > 0) && (
+        <Box>
+          {currentMonth?.has_budget && (
+            <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+              {t('budgetYear.thisMonth', {
+                month: getMonthsFullName(currentMonth.month),
+                spent: formatNumberAsCurrency.invoke(currentMonth.actual),
+                planned: formatNumberAsCurrency.invoke(currentMonth.planned),
+              })}
+            </Typography>
+          )}
+          {category.unbudgeted_actual_ytd > 0 && (
+            <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+              {t('budgetYear.unbudgetedShort', {
+                amount: formatNumberAsCurrency.invoke(
+                  category.unbudgeted_actual_ytd,
+                ),
+              })}
+            </Typography>
+          )}
+        </Box>
+      )}
+      <MonthBars months={category.months} lastMonthToDate={lastMonthToDate} />
+    </Stack>
+  );
+};
+
 const FavoriteCategoryCard = ({
   category,
   lastMonthToDate,
   isFavorite,
   onToggleFavorite,
   plan,
-  currentMonth: planCurrentMonth,
+  currentMonth,
   categoryNames,
 }: CategoryProps) => {
+  const theme = useTheme();
+  const tileColor = useTileColor();
   return (
-    <Box
-      sx={{
-        p: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 2,
-        minWidth: 0,
-      }}
-    >
-      <Stack direction="row" alignItems="center" gap={1} mb={1.5}>
-        <CategoryIconBadge
+    <Box sx={{ ...yearCardSx(theme), p: 2, overflow: 'hidden' }}>
+      <Stack direction="row" alignItems="center" gap={1.5} mb={2}>
+        <CategoryTile
           iconKey={category.icon_key}
           colorGradient={category.color_gradient}
+          color={tileColor(category, plan)}
         />
-        <Typography
-          variant="subtitle1"
-          fontWeight={700}
-          noWrap
-          title={category.name}
-          sx={{ flex: 1, minWidth: 0 }}
-        >
-          {category.name}
-        </Typography>
-        {plan && <PaceChip pace={plan.pace} />}
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography
+            noWrap
+            title={category.name}
+            sx={{ fontSize: 14, fontWeight: 600 }}
+          >
+            {category.name}
+          </Typography>
+          <Box mt={0.5}>
+            {plan ? (
+              <PaceChip plan={plan} />
+            ) : (
+              <SpendPill
+                planned={category.planned_ytd}
+                actual={category.actual_ytd}
+              />
+            )}
+          </Box>
+        </Box>
         <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />
       </Stack>
-
       {plan ? (
         <PlanDetails
           plan={plan}
-          currentMonth={planCurrentMonth}
+          currentMonth={currentMonth}
           categoryNames={categoryNames}
+          padding={2}
         />
       ) : (
-        <FavoriteSpendDetails
-          category={category}
-          lastMonthToDate={lastMonthToDate}
-        />
+        <SpendDetails category={category} lastMonthToDate={lastMonthToDate} />
       )}
     </Box>
   );
 };
 
-const FavoriteSpendDetails = ({
+/** Shell of a list row: a card that expands to the same details as a favorite card. */
+const CategoryRowCard = ({
   category,
+  plan,
+  isFavorite,
+  onToggleFavorite,
   lastMonthToDate,
-}: Pick<CategoryProps, 'category' | 'lastMonthToDate'>) => {
+  currentMonth,
+  categoryNames,
+  gridSx,
+  children,
+}: CategoryProps & { gridSx: object; children: ReactNode }) => {
   const theme = useTheme();
   const { t } = useTranslation();
-  const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const statusText = useStatusText();
-  const status = getSpendStatus(category.planned_ytd, category.actual_ytd);
-  const currentMonth = category.months.find(
-    (month) => month.month === lastMonthToDate,
-  );
-
-  return (
-    <>
-      <Typography
-        variant="h6"
-        fontWeight={700}
-        sx={{ color: statusColor(theme, status), lineHeight: 1.3 }}
-      >
-        {statusText(category.planned_ytd, category.actual_ytd)}
-      </Typography>
-      <Typography variant="body2" color="text.secondary" mb={1}>
-        {t('budgetYear.spentOfPlanned', {
-          spent: formatNumberAsCurrency.invoke(category.actual_ytd),
-          planned: formatNumberAsCurrency.invoke(category.planned_ytd),
-        })}
-      </Typography>
-      <ProgressBar
-        planned={category.planned_ytd}
-        actual={category.actual_ytd}
-        height={14}
-        label={t('budgetYear.barLabel', {
-          spent: formatNumberAsCurrency.invoke(category.actual_ytd),
-          planned: formatNumberAsCurrency.invoke(category.planned_ytd),
-        })}
-      />
-
-      {currentMonth?.has_budget && (
-        <Typography variant="body2" mt={1.5}>
-          {t('budgetYear.thisMonth', {
-            month: getMonthsFullName(currentMonth.month),
-            spent: formatNumberAsCurrency.invoke(currentMonth.actual),
-            planned: formatNumberAsCurrency.invoke(currentMonth.planned),
-          })}
-        </Typography>
-      )}
-      {category.unbudgeted_actual_ytd > 0 && (
-        <Typography variant="caption" color="text.secondary" display="block">
-          {t('budgetYear.unbudgetedShort', {
-            amount: formatNumberAsCurrency.invoke(
-              category.unbudgeted_actual_ytd,
-            ),
-          })}
-        </Typography>
-      )}
-
-      <Box mt={2}>
-        <MonthBars months={category.months} lastMonthToDate={lastMonthToDate} />
-      </Box>
-    </>
-  );
-};
-
-/** Compact row; expanding it shows the same details as a favorite card. */
-const CategoryRow = (props: CategoryProps) => {
-  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
-  const { category, plan, currentMonth, lastMonthToDate, categoryNames } =
-    props;
   const detailsId = `category-details-${category.category_id.toString()}`;
+  const toggleLabel = expanded
+    ? t('budgetYear.hideDetails')
+    : t('budgetYear.showDetails');
 
   return (
-    <Box sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
-      <Stack direction="row" alignItems="center" gap={0.5}>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <CategoryRowContent {...props} />
+    <Box
+      sx={{
+        ...yearCardSx(theme),
+        overflow: 'hidden',
+        borderColor: expanded
+          ? 'primary.main'
+          : alpha(theme.palette.text.primary, 0.08),
+        transition: 'border-color 180ms',
+        '&:hover .favorite-toggle': { opacity: 1 },
+      }}
+    >
+      <Box
+        onClick={() => setExpanded((value) => !value)}
+        sx={{
+          display: 'grid',
+          alignItems: 'center',
+          columnGap: 2,
+          rowGap: 1.5,
+          px: 2,
+          py: 1.5,
+          cursor: 'pointer',
+          ...gridSx,
+        }}
+      >
+        {children}
+        <Box sx={{ gridArea: 'fav' }}>
+          <FavoriteButton
+            isFavorite={isFavorite}
+            onToggle={onToggleFavorite}
+            revealOnHover
+          />
         </Box>
-        <Tooltip
-          title={
-            expanded ? t('budgetYear.hideDetails') : t('budgetYear.showDetails')
-          }
-        >
-          <IconButton
-            size="small"
-            aria-label={`${category.name}: ${
-              expanded
-                ? t('budgetYear.hideDetails')
-                : t('budgetYear.showDetails')
-            }`}
-            aria-expanded={expanded}
-            aria-controls={detailsId}
-            onClick={() => setExpanded((value) => !value)}
-          >
-            <ExpandMore
-              sx={{
-                transform: expanded ? 'rotate(180deg)' : 'none',
-                transition: 'transform 180ms',
+        <Box sx={{ gridArea: 'exp' }}>
+          <Tooltip title={toggleLabel}>
+            <IconButton
+              size="small"
+              aria-label={`${category.name}: ${toggleLabel}`}
+              aria-expanded={expanded}
+              aria-controls={detailsId}
+              onClick={(event) => {
+                event.stopPropagation();
+                setExpanded((value) => !value);
               }}
-            />
-          </IconButton>
-        </Tooltip>
-      </Stack>
+              sx={{ color: 'text.secondary' }}
+            >
+              <ExpandMore
+                sx={{
+                  transform: expanded ? 'rotate(180deg)' : 'none',
+                  transition: 'transform 180ms',
+                }}
+              />
+            </IconButton>
+          </Tooltip>
+        </Box>
+      </Box>
       <Collapse in={expanded} unmountOnExit>
-        <Box id={detailsId} sx={{ pb: 2, pt: 0.5, pl: { xs: 0, sm: 5 } }}>
+        <Box id={detailsId} sx={{ px: 2, pt: 0.5, pb: 2 }}>
           {plan ? (
             <PlanDetails
               plan={plan}
               currentMonth={currentMonth}
               categoryNames={categoryNames}
+              padding={2}
             />
           ) : (
-            <FavoriteSpendDetails
+            <SpendDetails
               category={category}
               lastMonthToDate={lastMonthToDate}
             />
@@ -659,135 +849,178 @@ const CategoryRow = (props: CategoryProps) => {
   );
 };
 
-const CategoryRowContent = ({
+const RowName = ({
   category,
-  lastMonthToDate,
-  isFavorite,
-  onToggleFavorite,
   plan,
-  currentMonth,
-}: CategoryProps) => {
-  const theme = useTheme();
+  pill,
+  note,
+}: {
+  category: BudgetYearSummaryCategory;
+  plan?: AnnualPlanCategory;
+  pill?: ReactNode;
+  note?: string;
+}) => {
+  const tileColor = useTileColor();
+  return (
+    <Stack
+      direction="row"
+      alignItems="center"
+      gap={1.5}
+      sx={{ gridArea: 'name', minWidth: 0 }}
+    >
+      <CategoryTile
+        iconKey={category.icon_key}
+        colorGradient={category.color_gradient}
+        color={tileColor(category, plan)}
+      />
+      <Box minWidth={0}>
+        <Typography
+          noWrap
+          title={category.name}
+          sx={{ fontSize: 14, fontWeight: 600 }}
+        >
+          {category.name}
+        </Typography>
+        {pill && <Box mt={0.5}>{pill}</Box>}
+        {note && (
+          <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 0.25 }}>
+            {note}
+          </Typography>
+        )}
+      </Box>
+    </Stack>
+  );
+};
+
+const RowFigure = ({
+  label,
+  children,
+  area,
+}: {
+  label: string;
+  children: ReactNode;
+  area: string;
+}) => (
+  <Box
+    sx={{
+      gridArea: area,
+      minWidth: 0,
+      borderLeft: { md: '1px solid' },
+      borderColor: { md: 'divider' },
+      pl: { md: 2 },
+    }}
+  >
+    <Typography sx={{ fontSize: 11, color: 'text.secondary', mb: 0.5 }}>
+      {label}
+    </Typography>
+    {children}
+  </Box>
+);
+
+/** List row of a category with a yearly margin: pace and what is left until December. */
+const PlannedCategoryRow = (
+  props: CategoryProps & { plan: AnnualPlanCategory },
+) => {
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const statusText = useStatusText();
-  const isExcluded = Number(category.exclude_from_budgets) === 1;
-  const status = getSpendStatus(category.planned_ytd, category.actual_ytd);
-
-  if (plan) {
-    return (
-      <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        alignItems={{ xs: 'stretch', md: 'center' }}
-        gap={1}
-        sx={{ py: 1.25 }}
-      >
-        <Stack
-          direction="row"
-          alignItems="center"
-          gap={1}
-          sx={{ flex: 1, minWidth: 0 }}
-        >
-          <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />
-          <CategoryIconBadge
-            iconKey={category.icon_key}
-            colorGradient={category.color_gradient}
-            size="compact"
-          />
-          <Typography fontWeight={600} noWrap title={category.name}>
-            {category.name}
-          </Typography>
-        </Stack>
-        <PlanSummary plan={plan} currentMonth={currentMonth} />
-      </Stack>
-    );
-  }
+  const remainingText = useRemainingText();
+  const { plan, currentMonth, category } = props;
+  const { remaining, monthsLeft } = remainingText(plan, currentMonth);
 
   return (
-    <Box
-      sx={{
-        py: 1.25,
-        opacity: isExcluded ? 0.55 : 1,
+    <CategoryRowCard
+      {...props}
+      gridSx={{
+        gridTemplateColumns: 'minmax(0, 1fr) auto auto auto',
+        gridTemplateAreas: '"name amount fav exp"',
       }}
     >
-      <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        gap={{ xs: 1, md: 2 }}
-        alignItems={{ xs: 'stretch', md: 'center' }}
+      <RowName
+        category={category}
+        plan={plan}
+        pill={<PaceChip plan={plan} />}
+      />
+      <RowFigure
+        area="amount"
+        label={
+          monthsLeft > 0
+            ? t('budgetYear.plan.untilDecember')
+            : t('budgetYear.plan.yearEnd')
+        }
       >
-        <Stack
-          direction="row"
-          alignItems="center"
-          gap={1}
-          sx={{ width: { md: 240 }, flexShrink: 0, minWidth: 0 }}
+        <Typography
+          sx={{
+            fontSize: 14,
+            fontWeight: 700,
+            whiteSpace: 'nowrap',
+            fontVariantNumeric: 'tabular-nums',
+            color: remaining < 0 ? 'error.main' : 'text.primary',
+          }}
         >
-          <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />
-          <CategoryIconBadge
-            iconKey={category.icon_key}
-            colorGradient={category.color_gradient}
-            size="compact"
-          />
-          <Box minWidth={0}>
-            <Typography fontWeight={600} noWrap title={category.name}>
-              {category.name}
-            </Typography>
-            {isExcluded && (
-              <Typography variant="caption" color="text.secondary">
-                {t('budgetYear.excludedFromTotals')}
-              </Typography>
-            )}
-          </Box>
-        </Stack>
+          {formatNumberAsCurrency.invoke(remaining)}
+        </Typography>
+      </RowFigure>
+    </CategoryRowCard>
+  );
+};
 
-        <Stack gap={0.75} sx={{ flex: 1, minWidth: 0 }}>
-          <ProgressBar
-            planned={category.planned_ytd}
-            actual={category.actual_ytd}
-            height={10}
-            label={t('budgetYear.barLabel', {
-              spent: formatNumberAsCurrency.invoke(category.actual_ytd),
-              planned: formatNumberAsCurrency.invoke(category.planned_ytd),
-            })}
-          />
+/** List row of a category without a yearly margin: spent against planned, month by month. */
+const SpendCategoryRow = (props: CategoryProps) => {
+  const { t } = useTranslation();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const { category, lastMonthToDate } = props;
+  const isExcluded = Number(category.exclude_from_budgets) === 1;
+
+  return (
+    <Box sx={{ opacity: isExcluded ? 0.6 : 1 }}>
+      <CategoryRowCard
+        {...props}
+        gridSx={{
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr) auto auto auto',
+            md: 'minmax(180px, 1.1fr) 150px minmax(160px, 1.4fr) 96px auto auto',
+          },
+          gridTemplateAreas: {
+            xs: '"name pill fav exp" "amount amount amount amount" "strip strip strip strip"',
+            md: '"name amount strip pill fav exp"',
+          },
+        }}
+      >
+        <RowName
+          category={category}
+          note={isExcluded ? t('budgetYear.excludedFromTotals') : undefined}
+        />
+        <RowFigure area="amount" label={t('budgetYear.row.spentOfPlanned')}>
+          <Typography
+            sx={{
+              fontSize: 13,
+              whiteSpace: 'nowrap',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            <b>{formatNumberAsCurrency.invoke(category.actual_ytd)}</b>
+            <Box component="span" color="text.secondary">
+              {' / '}
+              {formatNumberAsCurrency.invoke(category.planned_ytd)}
+            </Box>
+          </Typography>
+        </RowFigure>
+        <Box sx={{ gridArea: 'strip', minWidth: 0 }}>
+          <Typography sx={{ fontSize: 11, color: 'text.secondary', mb: 0.75 }}>
+            {t('budgetYear.row.byMonth')}
+          </Typography>
           <MonthStrip
             months={category.months}
             lastMonthToDate={lastMonthToDate}
           />
-        </Stack>
-
-        <Stack
-          direction={{ xs: 'row', md: 'column' }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'baseline', md: 'flex-end' }}
-          flexWrap="wrap"
-          columnGap={1}
-          sx={{ width: { md: 210 }, flexShrink: 0 }}
-        >
-          <Typography variant="body2">
-            <strong>
-              {formatNumberAsCurrency.invoke(category.actual_ytd)}
-            </strong>
-            {' / '}
-            {formatNumberAsCurrency.invoke(category.planned_ytd)}
-          </Typography>
-          <Typography
-            variant="caption"
-            fontWeight={600}
-            sx={{ color: statusColor(theme, status) }}
-          >
-            {statusText(category.planned_ytd, category.actual_ytd)}
-          </Typography>
-          {category.unbudgeted_actual_ytd > 0 && (
-            <Typography variant="caption" color="text.secondary">
-              {t('budgetYear.unbudgetedShort', {
-                amount: formatNumberAsCurrency.invoke(
-                  category.unbudgeted_actual_ytd,
-                ),
-              })}
-            </Typography>
-          )}
-        </Stack>
-      </Stack>
+        </Box>
+        <Box sx={{ gridArea: 'pill', textAlign: 'right' }}>
+          <SpendPill
+            planned={category.planned_ytd}
+            actual={category.actual_ytd}
+          />
+        </Box>
+      </CategoryRowCard>
     </Box>
   );
 };
@@ -807,9 +1040,9 @@ const Legend = () => {
     },
   ];
   return (
-    <Stack direction="row" flexWrap="wrap" columnGap={2} rowGap={0.5}>
+    <Stack gap={0.5} sx={{ py: 0.5 }}>
       {items.map((item) => (
-        <Stack key={item.status} direction="row" alignItems="center" gap={0.5}>
+        <Stack key={item.status} direction="row" alignItems="center" gap={1}>
           <Box
             sx={{
               width: 10,
@@ -818,28 +1051,47 @@ const Legend = () => {
               backgroundColor: statusColor(theme, item.status),
             }}
           />
-          <Typography variant="caption" color="text.secondary">
-            {item.label}
-          </Typography>
+          <Typography variant="caption">{item.label}</Typography>
         </Stack>
       ))}
-      <Stack direction="row" alignItems="center" gap={0.5}>
+      <Stack direction="row" alignItems="center" gap={1}>
         <Box
           sx={{
             width: 10,
             height: 10,
             borderRadius: 0.5,
             border: '1px dashed',
-            borderColor: 'divider',
+            borderColor: 'text.secondary',
           }}
         />
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption">
           {t('budgetYear.legendNoBudget')}
         </Typography>
       </Stack>
     </Stack>
   );
 };
+
+const SectionTitle = ({
+  children,
+  action,
+}: {
+  children: ReactNode;
+  action?: ReactNode;
+}) => (
+  <Stack
+    direction="row"
+    alignItems="center"
+    justifyContent="space-between"
+    gap={1}
+    sx={{ minHeight: 36, px: 0.25 }}
+  >
+    <Typography component="h2" sx={sectionTitleSx}>
+      {children}
+    </Typography>
+    {action}
+  </Stack>
+);
 
 const BudgetYearSummary = () => {
   const theme = useTheme();
@@ -862,6 +1114,7 @@ const BudgetYearSummary = () => {
     : undefined;
   const [isMarginsDialogOpen, setMarginsDialogOpen] = useState(false);
   const [isRoutesDialogOpen, setRoutesDialogOpen] = useState(false);
+  const [isAboutOpen, setAboutOpen] = useState(false);
   const [view, setView] = useState<'cards' | 'table'>('cards');
 
   const planById = useMemo(
@@ -887,6 +1140,17 @@ const BudgetYearSummary = () => {
         ),
       ]),
     [summary, overview],
+  );
+
+  const yearBudgets = useMemo(
+    () =>
+      new Map(
+        (summary?.categories ?? []).map((category) => [
+          category.category_id.toString(),
+          category.planned_year,
+        ]),
+      ),
+    [summary],
   );
 
   const { favorites, plannedOthers, others } = useMemo(() => {
@@ -976,42 +1240,116 @@ const BudgetYearSummary = () => {
         ...others,
       ]
     : others;
-  const categoriesToWatch = (overview?.categories ?? []).filter(
+  const plans = overview?.categories ?? [];
+  const onPaceCount = plans.filter((plan) => plan.pace === 'green').length;
+  const attentionCount = plans.filter(
     (plan) => plan.pace === 'amber' || plan.pace === 'red',
-  );
+  ).length;
+  const withoutMarginCount = (summary?.categories ?? []).filter(
+    (category) =>
+      !planById.has(category.category_id.toString()) &&
+      Number(category.exclude_from_budgets) !== 1,
+  ).length;
+  const hasLeftBudget = Boolean(overview && overview.left_budget.months.length);
+  const showLeftBudget = hasLeftBudget && !query;
+  const showPlanned = !showTable && plannedOthers.length > 0;
+  const showFavoritesHint =
+    !showTable && hasCategories && favoriteIds.length === 0 && !query;
 
-  const categoryProps = (category: BudgetYearSummaryCategory) => {
-    const props = {
-      category,
-      lastMonthToDate,
-      isFavorite: favoriteIds.includes(category.category_id.toString()),
-      onToggleFavorite: () => toggleFavorite(category.category_id),
-      plan: planById.get(category.category_id.toString()),
-      categoryNames,
-      currentMonth: overview?.current_month ?? 0,
-    };
-    return props;
+  const scrollToLeftBudget = () => {
+    setQuery('');
+    requestAnimationFrame(() =>
+      document
+        .getElementById(LEFT_BUDGET_ANCHOR)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
   };
 
+  const categoryProps = (category: BudgetYearSummaryCategory) => ({
+    category,
+    lastMonthToDate,
+    isFavorite: favoriteIds.includes(category.category_id.toString()),
+    onToggleFavorite: () => toggleFavorite(category.category_id),
+    plan: planById.get(category.category_id.toString()),
+    categoryNames,
+    currentMonth: overview?.current_month ?? 0,
+  });
+
+  const favoritesHint = (
+    <Typography sx={{ fontSize: 12, color: 'text.secondary', px: 0.25 }}>
+      {t('budgetYear.favoritesHint')}
+    </Typography>
+  );
+
   return (
-    <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, m: { xs: 1, sm: 1.5 } }}>
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        justifyContent="space-between"
-        alignItems={{ xs: 'flex-start', sm: 'center' }}
-        gap={1.5}
-        mb={1}
-      >
-        <PageHeader
-          compact
-          title={t('budgetYear.title')}
-          subtitle={t('budgetYear.strapLine')}
-        />
-        <Stack direction="row" alignItems="center" flexWrap="wrap" gap={0.5}>
+    <Paper
+      elevation={0}
+      sx={{ p: { xs: 1.5, sm: 2.5 }, m: { xs: 1, sm: 1.5 } }}
+    >
+      <Stack gap={2.5}>
+        <Stack direction="row" flexWrap="wrap" alignItems="center" gap={1.5}>
+          <Typography
+            component="h1"
+            variant="h6"
+            fontWeight="bold"
+            sx={{ flex: '1 1 200px' }}
+          >
+            {t('budgetYear.title')}
+          </Typography>
+          <Stack
+            direction="row"
+            alignItems="center"
+            sx={{
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: 1,
+              p: 0.25,
+            }}
+          >
+            <IconButton
+              size="small"
+              aria-label={t('budgetYear.previousYear')}
+              onClick={() => setYear((current) => current - 1)}
+            >
+              <ChevronLeft />
+            </IconButton>
+            <Typography
+              sx={{
+                minWidth: 52,
+                textAlign: 'center',
+                fontWeight: 600,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {year}
+            </Typography>
+            <IconButton
+              size="small"
+              aria-label={t('budgetYear.nextYear')}
+              onClick={() => setYear((current) => current + 1)}
+            >
+              <ChevronRight />
+            </IconButton>
+          </Stack>
+          {overview && overview.categories.length > 0 && (
+            <ToggleButtonGroup
+              size="small"
+              exclusive
+              value={view}
+              onChange={(_, value) => value && setView(value)}
+              aria-label={t('budgetYear.plan.table.viewLabel')}
+            >
+              <ToggleButton value="cards">
+                {t('budgetYear.plan.table.cardsView')}
+              </ToggleButton>
+              <ToggleButton value="table">
+                {t('budgetYear.plan.table.tableView')}
+              </ToggleButton>
+            </ToggleButtonGroup>
+          )}
           {overview && (
             <>
               <Button
-                size="small"
                 variant="outlined"
                 startIcon={<Tune />}
                 onClick={() => setMarginsDialogOpen(true)}
@@ -1019,158 +1357,187 @@ const BudgetYearSummary = () => {
                 {t('budgetYear.margins.open')}
               </Button>
               <Button
-                size="small"
                 variant="outlined"
                 startIcon={<CallSplit />}
                 onClick={() => setRoutesDialogOpen(true)}
-                sx={{ mr: 1 }}
               >
                 {t('budgetYear.routes.open')}
               </Button>
             </>
           )}
-          <IconButton
-            size="small"
-            aria-label={t('budgetYear.previousYear')}
-            onClick={() => setYear((current) => current - 1)}
-          >
-            <ChevronLeft />
-          </IconButton>
-          <Typography
-            variant="h6"
-            fontWeight="bold"
-            sx={{ minWidth: 56, textAlign: 'center' }}
-          >
-            {year}
-          </Typography>
-          <IconButton
-            size="small"
-            aria-label={t('budgetYear.nextYear')}
-            onClick={() => setYear((current) => current + 1)}
-          >
-            <ChevronRight />
-          </IconButton>
-        </Stack>
-      </Stack>
-      <Typography
-        variant="body2"
-        color="text.secondary"
-        mb={2}
-        sx={{ maxWidth: 760 }}
-      >
-        {overview
-          ? t('budgetYear.plan.pageDescription')
-          : t('budgetYear.description')}
-      </Typography>
-
-      {summaryRequest.isError && (
-        <Alert
-          severity="error"
-          action={
-            <Button color="inherit" onClick={() => summaryRequest.refetch()}>
-              {t('budgetMatrix.retry')}
-            </Button>
-          }
-        >
-          {t('budgetYear.loadFailed')}
-        </Alert>
-      )}
-
-      {!summary && summaryRequest.isLoading && (
-        <Stack gap={1}>
-          <Skeleton variant="rounded" height={72} />
-          <Skeleton variant="rounded" height={56} />
-          <Skeleton variant="rounded" height={56} />
-        </Stack>
-      )}
-
-      {summary && totals && (
-        <>
-          {lastMonthToDate === 0 && (
-            <Alert severity="info" sx={{ mb: 2 }}>
-              {t('budgetYear.nothingToDate')}
-            </Alert>
-          )}
-          {overview && overview.categories.length === 0 && (
-            <Alert
-              severity="info"
-              sx={{ mb: 2 }}
-              action={
-                <Button
-                  color="inherit"
-                  onClick={() => setMarginsDialogOpen(true)}
-                >
-                  {t('budgetYear.margins.open')}
-                </Button>
-              }
+          <Tooltip title={t('budgetYear.about')}>
+            <IconButton
+              aria-label={t('budgetYear.about')}
+              onClick={() => setAboutOpen(true)}
+              sx={{ color: 'text.secondary' }}
             >
-              {t('budgetYear.plan.noPlannedCategories')}
-            </Alert>
-          )}
-          {categoriesToWatch.length > 0 && (
-            <Alert severity="warning" sx={{ mb: 2 }}>
-              <strong>
-                {t('budgetYear.plan.attentionTitle', {
-                  count: categoriesToWatch.length,
-                })}
-              </strong>{' '}
-              {categoriesToWatch.map((plan) => plan.name).join(', ')}
-            </Alert>
-          )}
-          {!overview && (
-            <Stack direction="row" flexWrap="wrap" gap={1.5} mb={2}>
-              <Stat
-                label={t('budgetYear.plannedToDate')}
-                value={formatNumberAsCurrency.invoke(totals.planned_ytd)}
-                hint={t('budgetYear.plannedToDateHint')}
-              />
-              <Stat
-                label={t('budgetYear.spentToDate')}
-                value={formatNumberAsCurrency.invoke(totals.actual_ytd)}
-              />
-              <Stat
-                label={
-                  difference < 0
-                    ? t('budgetYear.overPlanTotal')
-                    : t('budgetYear.underPlanTotal')
+              <InfoOutlined />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+
+        {summaryRequest.isError && (
+          <Alert
+            severity="error"
+            action={
+              <Button color="inherit" onClick={() => summaryRequest.refetch()}>
+                {t('budgetMatrix.retry')}
+              </Button>
+            }
+          >
+            {t('budgetYear.loadFailed')}
+          </Alert>
+        )}
+
+        {!summary && summaryRequest.isLoading && (
+          <Stack gap={1.5}>
+            <Skeleton variant="rounded" height={140} />
+            <Skeleton variant="rounded" height={72} />
+            <Skeleton variant="rounded" height={72} />
+          </Stack>
+        )}
+
+        {summary && totals && (
+          <>
+            {lastMonthToDate === 0 && (
+              <Alert severity="info">{t('budgetYear.nothingToDate')}</Alert>
+            )}
+            {overview && overview.categories.length === 0 && (
+              <Alert
+                severity="info"
+                action={
+                  <Button
+                    color="inherit"
+                    onClick={() => setMarginsDialogOpen(true)}
+                  >
+                    {t('budgetYear.margins.open')}
+                  </Button>
                 }
-                value={formatNumberAsCurrency.invoke(Math.abs(difference))}
-                color={statusColor(theme, totalsStatus)}
-              />
-              {lastMonthToDate < 12 && (
-                <Stat
-                  label={t('budgetYear.plannedRestOfYear')}
-                  value={formatNumberAsCurrency.invoke(plannedRestOfYear)}
-                  hint={t('budgetYear.plannedRestOfYearHint')}
-                />
-              )}
-              {totals.unbudgeted_actual_ytd > 0 && (
-                <Stat
-                  label={t('budgetYear.unbudgetedSpend')}
-                  value={formatNumberAsCurrency.invoke(
-                    totals.unbudgeted_actual_ytd,
-                  )}
-                  hint={t('budgetYear.unbudgetedSpendHint')}
-                />
-              )}
-            </Stack>
-          )}
+              >
+                {t('budgetYear.plan.noPlannedCategories')}
+              </Alert>
+            )}
 
-          {hasCategories && (
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              justifyContent="space-between"
-              alignItems={{ xs: 'stretch', sm: 'center' }}
-              gap={1.5}
-              mb={1.5}
-            >
+            {overview ? (
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: {
+                    xs: 'minmax(0, 1fr)',
+                    sm: 'repeat(2, minmax(0, 1fr))',
+                    lg: '1.3fr 1fr 1fr 1fr',
+                  },
+                  gap: 1.5,
+                }}
+              >
+                <BoardCard
+                  label={t('budgetYear.board.leftBudget')}
+                  value={formatNumberAsCurrency.invoke(
+                    overview.left_budget.total,
+                  )}
+                  valueColor={
+                    overview.left_budget.total < 0 ? 'error.main' : undefined
+                  }
+                  caption={t('budgetYear.board.leftBudgetCaption')}
+                  color={
+                    overview.left_budget.total < 0
+                      ? theme.palette.error.main
+                      : theme.palette.success.main
+                  }
+                  icon={<TrendingDown sx={{ fontSize: 20 }} />}
+                  action={
+                    hasLeftBudget
+                      ? t('budgetYear.board.monthByMonth')
+                      : undefined
+                  }
+                  onClick={hasLeftBudget ? scrollToLeftBudget : undefined}
+                />
+                <BoardCard
+                  label={t('budgetYear.board.onPace')}
+                  value={String(onPaceCount)}
+                  caption={t('budgetYear.board.onPaceCaption')}
+                  color={theme.palette.success.main}
+                />
+                <BoardCard
+                  label={t('budgetYear.board.attention')}
+                  value={String(attentionCount)}
+                  caption={t('budgetYear.board.attentionCaption')}
+                  color={
+                    attentionCount > 0
+                      ? theme.palette.error.main
+                      : theme.palette.text.secondary
+                  }
+                />
+                <BoardCard
+                  label={t('budgetYear.board.withoutMargin')}
+                  value={String(withoutMarginCount)}
+                  caption={t('budgetYear.board.withoutMarginCaption')}
+                  color={theme.palette.text.secondary}
+                />
+              </Box>
+            ) : (
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                  gap: 1.5,
+                }}
+              >
+                <BoardCard
+                  label={t('budgetYear.plannedToDate')}
+                  value={formatNumberAsCurrency.invoke(totals.planned_ytd)}
+                  caption={t('budgetYear.board.sinceJanuary')}
+                  hint={t('budgetYear.plannedToDateHint')}
+                  color={theme.palette.info.main}
+                />
+                <BoardCard
+                  label={t('budgetYear.spentToDate')}
+                  value={formatNumberAsCurrency.invoke(totals.actual_ytd)}
+                  caption={t('budgetYear.board.sinceJanuary')}
+                  color={statusColor(theme, totalsStatus)}
+                />
+                <BoardCard
+                  label={
+                    difference < 0
+                      ? t('budgetYear.overPlanTotal')
+                      : t('budgetYear.underPlanTotal')
+                  }
+                  value={formatNumberAsCurrency.invoke(Math.abs(difference))}
+                  valueColor={statusColor(theme, totalsStatus)}
+                  caption={t('budgetYear.board.sinceJanuary')}
+                  color={statusColor(theme, totalsStatus)}
+                />
+                {lastMonthToDate < 12 && (
+                  <BoardCard
+                    label={t('budgetYear.plannedRestOfYear')}
+                    value={formatNumberAsCurrency.invoke(plannedRestOfYear)}
+                    caption={t('budgetYear.board.untilDecember')}
+                    hint={t('budgetYear.plannedRestOfYearHint')}
+                    color={theme.palette.text.secondary}
+                  />
+                )}
+                {totals.unbudgeted_actual_ytd > 0 && (
+                  <BoardCard
+                    label={t('budgetYear.unbudgetedSpend')}
+                    value={formatNumberAsCurrency.invoke(
+                      totals.unbudgeted_actual_ytd,
+                    )}
+                    caption={t('budgetYear.board.sinceJanuary')}
+                    hint={t('budgetYear.unbudgetedSpendHint')}
+                    color={theme.palette.warning.main}
+                  />
+                )}
+              </Box>
+            )}
+
+            {hasCategories && (
               <TextField
                 size="small"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t('budgetYear.searchCategories')}
                 aria-label={t('budgetYear.searchCategories')}
-                sx={{ width: { xs: '100%', sm: 280 } }}
+                sx={{ width: { xs: '100%', sm: 360 } }}
                 slotProps={{
                   input: {
                     startAdornment: (
@@ -1181,131 +1548,140 @@ const BudgetYearSummary = () => {
                   },
                 }}
               />
-              {!overview && <Legend />}
-              {overview && overview.categories.length > 0 && (
-                <ToggleButtonGroup
-                  size="small"
-                  exclusive
-                  value={view}
-                  onChange={(_, value) => value && setView(value)}
-                  aria-label={t('budgetYear.plan.table.viewLabel')}
-                >
-                  <ToggleButton value="cards">
-                    {t('budgetYear.plan.table.cardsView')}
-                  </ToggleButton>
-                  <ToggleButton value="table">
-                    {t('budgetYear.plan.table.tableView')}
-                  </ToggleButton>
-                </ToggleButtonGroup>
-              )}
-            </Stack>
-          )}
+            )}
 
-          {!hasCategories && (
-            <Typography color="text.secondary">
-              {t('budgetYear.noData', { year: summary.year })}
-            </Typography>
-          )}
-          {hasCategories && !hasMatches && (
-            <Typography color="text.secondary">
-              {t('budgetYear.noMatches')}
-            </Typography>
-          )}
+            {!hasCategories && (
+              <Typography color="text.secondary">
+                {t('budgetYear.noData', { year: summary.year })}
+              </Typography>
+            )}
+            {hasCategories && !hasMatches && (
+              <Typography color="text.secondary">
+                {t('budgetYear.noMatches')}
+              </Typography>
+            )}
 
-          {showTable && tablePlans.length > 0 && (
-            <Box mb={3}>
+            {showTable && tablePlans.length > 0 && (
               <YearTable
                 plans={tablePlans}
                 currentMonth={overview?.current_month ?? 0}
                 categoryNames={categoryNames}
               />
-            </Box>
-          )}
-
-          {!showTable && favorites.length > 0 && (
-            <Box
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: {
-                  xs: '1fr',
-                  md: 'repeat(2, minmax(0, 1fr))',
-                },
-                gap: 1.5,
-                mb: 2,
-              }}
-            >
-              {favorites.map((category) => (
-                <FavoriteCategoryCard
-                  key={category.category_id.toString()}
-                  {...categoryProps(category)}
-                />
-              ))}
-            </Box>
-          )}
-          {!showTable &&
-            hasCategories &&
-            favoriteIds.length === 0 &&
-            !query && (
-              <Typography variant="body2" color="text.secondary" mb={1}>
-                {t('budgetYear.favoritesHint')}
-              </Typography>
             )}
 
-          {!showTable && plannedOthers.length > 0 && (
-            <Box mb={2}>
-              {favorites.length > 0 && (
-                <Typography variant="subtitle1" fontWeight={700}>
-                  {t('budgetYear.plan.otherPlannedTitle')}
-                </Typography>
-              )}
-              {plannedOthers.map((category) => (
-                <CategoryRow
-                  key={category.category_id.toString()}
-                  {...categoryProps(category)}
-                />
-              ))}
-            </Box>
-          )}
+            {!showTable && favorites.length > 0 && (
+              <Stack gap={1}>
+                <SectionTitle>{t('budgetYear.favoritesTitle')}</SectionTitle>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                      xs: 'minmax(0, 1fr)',
+                      md: 'repeat(2, minmax(0, 1fr))',
+                    },
+                    gap: 1.5,
+                    alignItems: 'start',
+                  }}
+                >
+                  {favorites.map((category) => (
+                    <FavoriteCategoryCard
+                      key={category.category_id.toString()}
+                      {...categoryProps(category)}
+                    />
+                  ))}
+                </Box>
+              </Stack>
+            )}
 
-          {overview && overview.left_budget.months.length > 0 && !query && (
-            <Box mb={2}>
-              <LeftBudgetSection
-                total={overview.left_budget.total}
-                months={overview.left_budget.months}
-                categoryNames={categoryNames}
-                year={year}
-              />
-            </Box>
-          )}
+            {(showPlanned || showLeftBudget) && (
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: {
+                    xs: 'minmax(0, 1fr)',
+                    lg:
+                      showPlanned && showLeftBudget
+                        ? 'repeat(2, minmax(0, 1fr))'
+                        : 'minmax(0, 1fr)',
+                  },
+                  gap: 1.5,
+                  alignItems: 'start',
+                }}
+              >
+                {showPlanned && (
+                  <Stack gap={1}>
+                    <SectionTitle>
+                      {t('budgetYear.plan.otherPlannedTitle')}
+                    </SectionTitle>
+                    {plannedOthers.map((category) => {
+                      const props = categoryProps(category);
+                      return props.plan ? (
+                        <PlannedCategoryRow
+                          key={category.category_id.toString()}
+                          {...props}
+                          plan={props.plan}
+                        />
+                      ) : null;
+                    })}
+                    {showFavoritesHint && favoritesHint}
+                  </Stack>
+                )}
+                {showLeftBudget && overview && (
+                  <Stack
+                    gap={1}
+                    id={LEFT_BUDGET_ANCHOR}
+                    sx={{ scrollMarginTop: 80 }}
+                  >
+                    <SectionTitle>
+                      {t('budgetYear.leftBudget.title')}
+                    </SectionTitle>
+                    <LeftBudgetSection
+                      total={overview.left_budget.total}
+                      months={overview.left_budget.months}
+                      categoryNames={categoryNames}
+                    />
+                  </Stack>
+                )}
+              </Box>
+            )}
 
-          {listedOthers.length > 0 && (
-            <Box>
-              {overview && (
-                <Stack gap={0.5} mb={0.5}>
-                  <Typography variant="subtitle1" fontWeight={700}>
-                    {t('budgetYear.plan.unplannedTitle')}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('budgetYear.plan.unplannedDescription')}
-                  </Typography>
-                  <Legend />
-                </Stack>
-              )}
-              {listedOthers.map((category) => (
-                <CategoryRow
-                  key={category.category_id.toString()}
-                  {...categoryProps(category)}
-                />
-              ))}
-            </Box>
-          )}
-        </>
-      )}
+            {listedOthers.length > 0 && (
+              <Stack gap={1}>
+                <SectionTitle
+                  action={
+                    <Tooltip title={<Legend />} placement="left">
+                      <IconButton
+                        size="small"
+                        aria-label={t('budgetYear.legendLabel')}
+                        sx={{ color: 'text.secondary' }}
+                      >
+                        <InfoOutlined fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  }
+                >
+                  {overview
+                    ? t('budgetYear.plan.unplannedTitle')
+                    : t('budgetYear.categoriesTitle')}
+                </SectionTitle>
+                {showFavoritesHint && !showPlanned && favoritesHint}
+                {listedOthers.map((category) => (
+                  <SpendCategoryRow
+                    key={category.category_id.toString()}
+                    {...categoryProps(category)}
+                  />
+                ))}
+              </Stack>
+            )}
+          </>
+        )}
+      </Stack>
       {overview && (
         <AnnualMarginsDialog
           year={year}
           open={isMarginsDialogOpen}
           onClose={() => setMarginsDialogOpen(false)}
+          yearBudgets={yearBudgets}
         />
       )}
       {overview && (
@@ -1315,6 +1691,26 @@ const BudgetYearSummary = () => {
           onClose={() => setRoutesDialogOpen(false)}
         />
       )}
+      <Dialog
+        open={isAboutOpen}
+        onClose={() => setAboutOpen(false)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle>{t('budgetYear.title')}</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary">
+            {overview
+              ? t('budgetYear.plan.pageDescription')
+              : t('budgetYear.description')}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setAboutOpen(false)}>
+            {t('common.close')}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Paper>
   );
 };

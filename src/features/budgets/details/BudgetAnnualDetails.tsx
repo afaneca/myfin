@@ -45,7 +45,7 @@ import {
   TooltipLines,
   tooltipText,
   useRemainingText,
-  YearProgressBar,
+  YearMeter,
 } from '../year/AnnualPlanBlocks.tsx';
 
 type CategoryAmount = { category_id: bigint; amount: number };
@@ -544,14 +544,21 @@ export const AnnualRowDetails = ({ annual }: { annual: BudgetRowAnnual }) => {
                 </Typography>
               )}
             </Box>
-            <PaceChip pace={plan.pace} />
+            <PaceChip plan={plan} />
           </Stack>
-          <YearProgressBar plan={plan} remaining={remaining.remaining} />
-          <MonthResults
-            plan={plan}
-            currentMonth={annual.currentMonth}
-            categoryNames={annual.categoryNames}
-          />
+          <YearMeter plan={plan} remaining={remaining.remaining} />
+          <Box>
+            <Typography
+              sx={{ fontSize: 11, color: 'text.secondary', mb: 0.75 }}
+            >
+              {t('budgetYear.plan.months.title')}
+            </Typography>
+            <MonthResults
+              plan={plan}
+              currentMonth={annual.currentMonth}
+              categoryNames={annual.categoryNames}
+            />
+          </Box>
         </Stack>
       )}
 
@@ -900,14 +907,10 @@ export const BudgetAnnualStrip = ({
         title={t('budgetDetails.annual.leftTile', { period })}
         onClose={() => setDialog(null)}
       >
-        <Typography sx={{ fontSize: 14, color: 'text.secondary', mb: 2 }}>
-          {t('budgetYear.leftBudget.description')}
-        </Typography>
         <LeftBudgetSection
           total={overview.left_budget.total}
           months={overview.left_budget.months}
           categoryNames={categoryNames}
-          year={year}
         />
       </InfoDialog>
 
