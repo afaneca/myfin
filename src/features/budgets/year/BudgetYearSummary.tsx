@@ -30,6 +30,7 @@ import {
 import type { Theme } from '@mui/material/styles';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import PageHeader from '../../../components/PageHeader.tsx';
 import localStore from '../../../data/localStore.ts';
 import { useUserData } from '../../../providers/UserProvider.tsx';
@@ -852,7 +853,13 @@ const BudgetYearSummary = () => {
   const theme = useTheme();
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const [year, setYear] = useState(getCurrentYear());
+  const [searchParams] = useSearchParams();
+  const [year, setYear] = useState(() => {
+    const requested = Number(searchParams.get('year'));
+    return Number.isInteger(requested) && requested > 1900
+      ? requested
+      : getCurrentYear();
+  });
   const [query, setQuery] = useState('');
   const { favoriteIds, toggleFavorite } = useFavoriteCategories();
   const summaryRequest = useGetBudgetYearSummary(year);

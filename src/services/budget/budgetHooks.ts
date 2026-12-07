@@ -250,7 +250,7 @@ export function useGetBudgetMatrix(budgetIds: bigint[]) {
   });
 }
 
-export function useGetBudgetYearSummary(year: number) {
+export function useGetBudgetYearSummary(year: number, enabled = true) {
   async function getBudgetYearSummary({ signal }: { signal: AbortSignal }) {
     const data = await BudgetServices.getBudgetYearSummary(year, signal);
     return data.data;
@@ -260,6 +260,7 @@ export function useGetBudgetYearSummary(year: number) {
     queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY, year],
     queryFn: getBudgetYearSummary,
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

@@ -501,7 +501,53 @@
     "catRemainderCreditOverClosed": "Recebeu <strong>mais</strong> <strong>{{amount}}</strong> do que o esperado \uD83D\uDC4D",
     "catRemainderDebitUnderClosed": "Gastou <strong>menos</strong> <strong>{{amount}}</strong> do que o orçamentado para esta categoria \uD83D\uDC4D",
     "catRemainderDebitEqualClosed": "Gastou <strong>EXATAMENTE</strong> o que orçamentou para esta categoria!",
-    "catRemainderDebitOverClosed": "Gastou <strong>mais</strong> <strong>{{amount}}</strong> do que o orçamentado para esta categoria \uD83D\uDC4E"
+    "catRemainderDebitOverClosed": "Gastou <strong>mais</strong> <strong>{{amount}}</strong> do que o orçamentado para esta categoria \uD83D\uDC4E",
+    "annual": {
+      "alert": {
+        "exceeded": "Ano ultrapassado",
+        "noSlack": "Sem folga no ano",
+        "fast": "A gastar depressa"
+      },
+      "alertHint": {
+        "exceeded": "O gasto do ano já passou os orçamentos do ano mais a margem.",
+        "noSlack": "Se os orçamentos dos meses que faltam forem gastos, o ano fica acima dos orçamentos mais a margem.",
+        "fast": "O gasto do ano vai à frente do previsto para hoje."
+      },
+      "spentInYear": "Gasto no ano",
+      "expectedToday": "Previsto para hoje",
+      "envelope": "Orçamentos do ano + margem",
+      "availableUntilDecember": "Disponível até dezembro",
+      "sentTo": "↗ {{amount}} para {{category}}",
+      "receivedFrom": "↙ {{amount}} de {{category}}",
+      "leftBudget": "{{amount}} saíram do orçamento",
+      "overspentLeftBudget": "{{amount}} gastos a mais, descontados ao que saiu do orçamento",
+      "noLeftoverMoves": "Em {{month}} não houve sobras enviadas nem recebidas.",
+      "leftoversClosedTitle": "Sobras de {{month}}",
+      "leftoversOpenTitle": "Quando o mês fechar, as sobras:",
+      "ruleTo": "{{percent}}% vão para {{category}}",
+      "restStays": "o resto fica na categoria",
+      "restStaysAll": "ficam na categoria, para os meses seguintes",
+      "restLeaves": "o resto sai do orçamento",
+      "restLeavesAll": "saem do orçamento",
+      "sectionTitle": "Ano de {{year}}",
+      "openYear": "Ver o ano",
+      "ytdLine": "Gasto no ano: {{spent}} de {{planned}} orçamentados (até {{month}})",
+      "stripTitle": "Plano anual de {{year}}",
+      "stripOpenHint": "{{month}} ainda está aberto: os valores são dos meses já fechados.",
+      "leftTile": "Saiu do orçamento em {{period}}",
+      "leftTileCaption": "Sobras de categorias sem margem anual",
+      "routedTile": "Foi para categorias com plano em {{period}}",
+      "routedTileCaption_one": "{{count}} envio de sobras",
+      "routedTileCaption_other": "{{count}} envios de sobras",
+      "watchTile": "Categorias a precisar de atenção",
+      "watchCount_one": "{{count}} categoria",
+      "watchCount_other": "{{count}} categorias",
+      "watchNone": "Todas dentro do plano",
+      "leftNone": "Em {{month}} nada saiu do orçamento.",
+      "routedDescription": "Sobras que as categorias enviaram para categorias com margem anual, segundo o destino das sobras configurado.",
+      "routedNone": "Em {{period}} não houve sobras enviadas.",
+      "watchDescription": "Categorias com margem anual que já passaram o ano, que ficam sem folga se os orçamentos que faltam forem gastos, ou que estão a gastar mais depressa do que o previsto."
+    }
   },
   "budgetMatrix": {
     "title": "Matriz de orçamento",
@@ -643,7 +689,6 @@
         "budgets": "Só orçamentos: {{amount}}",
         "total": "Fim da barra: orçamentos + margem = {{amount}}"
       },
-      "monthlyScreenLine": "{{year}}: {{amount}} disponíveis até dezembro",
       "flow": {
         "receivedFrom": "Recebido de:",
         "sentTo": "Enviado para:",

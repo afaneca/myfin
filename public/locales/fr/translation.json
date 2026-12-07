@@ -497,7 +497,53 @@
     "catRemainderCreditOverClosed": "Vous avez reçu <strong>{{amount}}</strong> <strong>au-delà</strong> du montant prévu 👍",
     "catRemainderDebitUnderClosed": "Vous avez <strong>dépensé moins</strong> que prévu dans cette catégorie de <strong>{{amount}}</strong> 👍",
     "catRemainderDebitEqualClosed": "Vous avez dépensé <strong>EXACTEMENT</strong> ce que vous aviez budgété pour cette catégorie !",
-    "catRemainderDebitOverClosed": "Vous avez <strong>dépassé</strong> le budget de cette catégorie de <strong>{{amount}}</strong> 👎"
+    "catRemainderDebitOverClosed": "Vous avez <strong>dépassé</strong> le budget de cette catégorie de <strong>{{amount}}</strong> 👎",
+    "annual": {
+      "alert": {
+        "exceeded": "Année dépassée",
+        "noSlack": "Plus de marge cette année",
+        "fast": "Dépenses rapides"
+      },
+      "alertHint": {
+        "exceeded": "Les dépenses de l'année dépassent déjà les budgets de l'année plus la marge.",
+        "noSlack": "Si les budgets des mois restants sont dépensés, l'année finira au-dessus des budgets plus la marge.",
+        "fast": "Les dépenses de l'année sont en avance sur ce qui était prévu à ce jour."
+      },
+      "spentInYear": "Dépensé cette année",
+      "expectedToday": "Prévu à ce jour",
+      "envelope": "Budgets de l'année + marge",
+      "availableUntilDecember": "Disponible jusqu'en décembre",
+      "sentTo": "↗ {{amount}} vers {{category}}",
+      "receivedFrom": "↙ {{amount}} de {{category}}",
+      "leftBudget": "{{amount}} sont sortis du budget",
+      "overspentLeftBudget": "{{amount}} de dépassement, déduits de ce qui est sorti du budget",
+      "noLeftoverMoves": "Aucun reliquat envoyé ou reçu en {{month}}.",
+      "leftoversClosedTitle": "Reliquats de {{month}}",
+      "leftoversOpenTitle": "À la clôture du mois, les reliquats :",
+      "ruleTo": "{{percent}}% vont vers {{category}}",
+      "restStays": "le reste reste dans la catégorie",
+      "restStaysAll": "restent dans la catégorie pour les mois suivants",
+      "restLeaves": "le reste sort du budget",
+      "restLeavesAll": "sortent du budget",
+      "sectionTitle": "Année {{year}}",
+      "openYear": "Voir l'année",
+      "ytdLine": "Dépensé cette année : {{spent}} sur {{planned}} budgétés (jusqu'à {{month}})",
+      "stripTitle": "Plan annuel {{year}}",
+      "stripOpenHint": "{{month}} est encore ouvert : les valeurs portent sur les mois clôturés.",
+      "leftTile": "Sorti du budget en {{period}}",
+      "leftTileCaption": "Reliquats des catégories sans marge annuelle",
+      "routedTile": "Envoyé aux catégories planifiées en {{period}}",
+      "routedTileCaption_one": "{{count}} envoi de reliquats",
+      "routedTileCaption_other": "{{count}} envois de reliquats",
+      "watchTile": "Catégories à surveiller",
+      "watchCount_one": "{{count}} catégorie",
+      "watchCount_other": "{{count}} catégories",
+      "watchNone": "Toutes dans le plan",
+      "leftNone": "Rien n'est sorti du budget en {{month}}.",
+      "routedDescription": "Reliquats que les catégories ont envoyés aux catégories avec marge annuelle, selon les destinations configurées.",
+      "routedNone": "Aucun reliquat envoyé en {{period}}.",
+      "watchDescription": "Catégories avec marge annuelle qui ont déjà dépassé l'année, n'auront plus de marge si les budgets restants sont dépensés, ou dépensent plus vite que prévu."
+    }
   },
   "budgetMatrix": {
     "title": "Matrice budgétaire",
@@ -639,7 +685,6 @@
         "budgets": "Budgets seuls : {{amount}}",
         "total": "Fin de la barre : budgets + marge = {{amount}}"
       },
-      "monthlyScreenLine": "{{year}} : {{amount}} disponibles jusqu'en décembre",
       "flow": {
         "receivedFrom": "Reçu de :",
         "sentTo": "Envoyé vers :",

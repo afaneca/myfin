@@ -501,7 +501,53 @@
     "catRemainderCreditOverClosed": "You've received <strong>{{amount}}</strong> <strong>over</strong> the expected amount so far \uD83D\uDC4D",
     "catRemainderDebitUnderClosed": "You've <strong>underspent</strong> in this category by <strong>{{amount}}</strong> \uD83D\uDC4D",
     "catRemainderDebitEqualClosed": "You've spent <strong>EXACTLY</strong> what you've budgeted for in this category!",
-    "catRemainderDebitOverClosed": "You've <strong>overspent</strong> in this category by <strong>{{amount}}</strong> \uD83D\uDC4E"
+    "catRemainderDebitOverClosed": "You've <strong>overspent</strong> in this category by <strong>{{amount}}</strong> \uD83D\uDC4E",
+    "annual": {
+      "alert": {
+        "exceeded": "Year exceeded",
+        "noSlack": "No room left this year",
+        "fast": "Spending fast"
+      },
+      "alertHint": {
+        "exceeded": "Spending this year is already above the year's budgets plus the margin.",
+        "noSlack": "If the budgets of the remaining months are spent, the year ends above the budgets plus the margin.",
+        "fast": "Spending this year is ahead of what was expected by today."
+      },
+      "spentInYear": "Spent this year",
+      "expectedToday": "Expected by today",
+      "envelope": "Year budgets + margin",
+      "availableUntilDecember": "Available until December",
+      "sentTo": "↗ {{amount}} to {{category}}",
+      "receivedFrom": "↙ {{amount}} from {{category}}",
+      "leftBudget": "{{amount}} left the budget",
+      "overspentLeftBudget": "{{amount}} overspent, taken from what left the budget",
+      "noLeftoverMoves": "No leftovers were sent or received in {{month}}.",
+      "leftoversClosedTitle": "Leftovers of {{month}}",
+      "leftoversOpenTitle": "When the month closes, the leftovers:",
+      "ruleTo": "{{percent}}% go to {{category}}",
+      "restStays": "the rest stays in the category",
+      "restStaysAll": "stay in the category for the next months",
+      "restLeaves": "the rest leaves the budget",
+      "restLeavesAll": "leave the budget",
+      "sectionTitle": "Year {{year}}",
+      "openYear": "Open the year",
+      "ytdLine": "Spent this year: {{spent}} of {{planned}} budgeted (until {{month}})",
+      "stripTitle": "{{year}} annual plan",
+      "stripOpenHint": "{{month}} is still open: values cover the closed months.",
+      "leftTile": "Left the budget in {{period}}",
+      "leftTileCaption": "Leftovers of categories without a yearly margin",
+      "routedTile": "Went to planned categories in {{period}}",
+      "routedTileCaption_one": "{{count}} leftover transfer",
+      "routedTileCaption_other": "{{count}} leftover transfers",
+      "watchTile": "Categories needing attention",
+      "watchCount_one": "{{count}} category",
+      "watchCount_other": "{{count}} categories",
+      "watchNone": "All on plan",
+      "leftNone": "Nothing left the budget in {{month}}.",
+      "routedDescription": "Leftovers that categories sent to categories with a yearly margin, following the configured leftover destinations.",
+      "routedNone": "No leftovers were sent in {{period}}.",
+      "watchDescription": "Categories with a yearly margin that already exceeded the year, will have no room left if the remaining budgets are spent, or are spending faster than expected."
+    }
   },
   "budgetMatrix": {
     "title": "Budget matrix",
@@ -643,7 +689,6 @@
         "budgets": "Budgets only: {{amount}}",
         "total": "End of bar: budgets + margin = {{amount}}"
       },
-      "monthlyScreenLine": "{{year}}: {{amount}} available until December",
       "flow": {
         "receivedFrom": "Received from:",
         "sentTo": "Sent to:",

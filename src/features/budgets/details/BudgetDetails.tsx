@@ -1,16 +1,17 @@
 import {
   ArrowBackIos,
-  CalendarMonthOutlined,
-  MoreHoriz,
-  CircleOutlined,
   ArrowForwardIos,
+  CalendarMonthOutlined,
+  CircleOutlined,
   CloudUpload,
   FileCopy,
   Lock,
   LockOpen,
+  MoreHoriz,
   TableView,
 } from '@mui/icons-material';
 import {
+  alpha,
   Box,
   Dialog,
   DialogActions,
@@ -20,11 +21,10 @@ import {
   IconButton,
   List,
   ListItem,
-  Tooltip,
+  ListItemIcon,
   Menu,
   MenuItem,
-  ListItemIcon,
-  alpha,
+  Tooltip,
   useTheme,
 } from '@mui/material';
 import Button from '@mui/material/Button';
@@ -62,7 +62,6 @@ import { useUserData } from '../../../providers/UserProvider.tsx';
 import {
   useCreateBudgetStep0,
   useCreateBudgetStep1,
-  useGetAnnualPlanOverview,
   useGetBudget,
   useGetBudgetListSummary,
   useGetBudgetToClone,
@@ -70,15 +69,17 @@ import {
   useUpdateBudgetStatus,
 } from '../../../services/budget/budgetHooks.ts';
 import {
-  BudgetCategory,
-  type AnnualPlanPace,
   type BudgetBreakdownItem,
+  BudgetCategory,
 } from '../../../services/budget/budgetServices.ts';
 import { TransactionType } from '../../../services/trx/trxServices.ts';
 import { getMonthsFullName } from '../../../utils/dateUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import { addLeadingZero } from '../../../utils/textUtils.ts';
-import { getRemainingForYear } from '../year/AnnualPlanBlocks.tsx';
+import {
+  BudgetAnnualStrip,
+  useBudgetAnnualData,
+} from './BudgetAnnualDetails.tsx';
 import BudgetCategoryRow from './BudgetCategoryRow.tsx';
 import BudgetDescription from './BudgetDescription.tsx';
 import BudgetListSummaryDialog from './BudgetListSummaryDialog.tsx';
@@ -128,26 +129,6 @@ const BudgetDetailsScreen = () => {
     year: dayjs().year(),
   });
   const { userSessionData } = useUserData();
-  const annualPlanRequest = useGetAnnualPlanOverview(
-    monthYear.year,
-    Boolean(userSessionData?.annual_planning_enabled),
-  );
-  // Left to spend until December for each category with annual planning.
-  const annualPlanByCategory = useMemo(() => {
-    const overview = annualPlanRequest.data;
-    const result = new Map<
-      string,
-      { remaining: number; pace: AnnualPlanPace }
-    >();
-    if (!overview?.enabled) return result;
-    for (const plan of overview.categories) {
-      result.set(plan.category_id.toString(), {
-        remaining: getRemainingForYear(plan, overview.current_month),
-        pace: plan.pace,
-      });
-    }
-    return result;
-  }, [annualPlanRequest.data]);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
@@ -167,6 +148,26 @@ const BudgetDetailsScreen = () => {
     );
   }, []);
   const [categories, setCategories] = useState<BudgetCategory[]>([]);
+  // Category names only change when another budget loads, not while amounts are edited.
+  const categoryNamesKey = categories
+    .map((category) => `${category.category_id}:${category.name}`)
+    .join('|');
+  const categoryNames = useMemo(
+    () =>
+      new Map(
+        categories.map((category) => [
+          category.category_id.toString(),
+          category.name,
+        ]),
+      ),
+    [categoryNamesKey],
+  );
+  const annualPlan = useBudgetAnnualData({
+    enabled: Boolean(userSessionData?.annual_planning_enabled),
+    year: monthYear.year,
+    month: monthYear.month,
+    categoryNames,
+  });
   const [initialBalance, setInitialBalance] = useState(0);
   const [actionableCategory, setActionableCategory] = useState<{
     category: BudgetCategory;
@@ -975,6 +976,13 @@ const BudgetDetailsScreen = () => {
           <BudgetDescription ref={descriptionRef} compact readOnly={!isOpen} />
         }
       />
+      {annualPlan.overview && !isNew && (
+        <BudgetAnnualStrip
+          overview={annualPlan.overview}
+          month={monthYear.month}
+          categoryNames={categoryNames}
+        />
+      )}
       <Grid container spacing={2.5} sx={{ mt: 3.5 }}>
         <Grid size={{ xs: 12, lg: 6 }}>
           <Stack
@@ -1057,14 +1065,9 @@ const BudgetDetailsScreen = () => {
                     category={category}
                     isOpen={isOpen}
                     isDebit={true}
-                    annualRemaining={
-                      annualPlanByCategory.get(category.category_id.toString())
-                        ?.remaining
-                    }
-                    annualPace={
-                      annualPlanByCategory.get(category.category_id.toString())
-                        ?.pace
-                    }
+                    annual={annualPlan.rows.get(
+                      category.category_id.toString(),
+                    )}
                     breakdownRevision={breakdownRevision}
                     onBreakdownValidityChange={setBreakdownValidity}
                     month={monthYear.month}

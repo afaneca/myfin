@@ -321,7 +321,7 @@ const useMonthCells = (
 };
 
 /** Twelve cells: what each closed month left over or overspent, what is left this month, and the budgets still to come. */
-const MonthResults = ({
+export const MonthResults = ({
   plan,
   currentMonth,
   categoryNames,
@@ -592,7 +592,7 @@ type BarMarker = {
 };
 
 /** Spending so far against the year: markers for what was expected by today and for the budgets alone; the bar ends at budgets plus margin. */
-const YearProgressBar = ({
+export const YearProgressBar = ({
   plan,
   remaining,
 }: {
@@ -784,7 +784,7 @@ const MoneyFlow = ({
   );
 };
 
-const useRemainingText = () => {
+export const useRemainingText = () => {
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
   return (plan: AnnualPlanCategory, currentMonth: number) => {
