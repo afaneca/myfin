@@ -76,10 +76,7 @@ import { TransactionType } from '../../../services/trx/trxServices.ts';
 import { getMonthsFullName } from '../../../utils/dateUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import { addLeadingZero } from '../../../utils/textUtils.ts';
-import {
-  BudgetAnnualStrip,
-  useBudgetAnnualData,
-} from './BudgetAnnualDetails.tsx';
+import { useBudgetAnnualData } from './BudgetAnnualDetails.tsx';
 import BudgetCategoryRow from './BudgetCategoryRow.tsx';
 import BudgetDescription from './BudgetDescription.tsx';
 import BudgetListSummaryDialog from './BudgetListSummaryDialog.tsx';
@@ -976,13 +973,6 @@ const BudgetDetailsScreen = () => {
           <BudgetDescription ref={descriptionRef} compact readOnly={!isOpen} />
         }
       />
-      {annualPlan.overview && !isNew && (
-        <BudgetAnnualStrip
-          overview={annualPlan.overview}
-          month={monthYear.month}
-          categoryNames={categoryNames}
-        />
-      )}
       <Grid container spacing={2.5} sx={{ mt: 3.5 }}>
         <Grid size={{ xs: 12, lg: 6 }}>
           <Stack

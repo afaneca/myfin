@@ -533,7 +533,8 @@
       "openYear": "Ver o ano",
       "ytdLine": "Gasto no ano: {{spent}} de {{planned}} orçamentados (até {{month}})",
       "stripTitle": "Plano anual de {{year}}",
-      "stripOpenHint": "{{month}} ainda está aberto: os valores são dos meses já fechados.",
+      "stripClosedHint_one": "Conta {{count}} mês fechado",
+      "stripClosedHint_other": "Conta {{count}} meses fechados",
       "leftTile": "Saiu do orçamento em {{period}}",
       "leftTileCaption": "Sobras de categorias sem margem anual",
       "routedTile": "Foi para categorias com plano em {{period}}",
@@ -543,7 +544,6 @@
       "watchCount_one": "{{count}} categoria",
       "watchCount_other": "{{count}} categorias",
       "watchNone": "Todas dentro do plano",
-      "leftNone": "Em {{month}} nada saiu do orçamento.",
       "routedDescription": "Sobras que as categorias enviaram para categorias com margem anual, segundo o destino das sobras configurado.",
       "routedNone": "Em {{period}} não houve sobras enviadas.",
       "watchDescription": "Categorias com margem anual que já passaram o ano, que ficam sem folga se os orçamentos que faltam forem gastos, ou que estão a gastar mais depressa do que o previsto."

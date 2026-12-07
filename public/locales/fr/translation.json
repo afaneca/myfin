@@ -529,7 +529,8 @@
       "openYear": "Voir l'année",
       "ytdLine": "Dépensé cette année : {{spent}} sur {{planned}} budgétés (jusqu'à {{month}})",
       "stripTitle": "Plan annuel {{year}}",
-      "stripOpenHint": "{{month}} est encore ouvert : les valeurs portent sur les mois clôturés.",
+      "stripClosedHint_one": "Compte {{count}} mois clôturé",
+      "stripClosedHint_other": "Compte {{count}} mois clôturés",
       "leftTile": "Sorti du budget en {{period}}",
       "leftTileCaption": "Reliquats des catégories sans marge annuelle",
       "routedTile": "Envoyé aux catégories planifiées en {{period}}",
@@ -539,7 +540,6 @@
       "watchCount_one": "{{count}} catégorie",
       "watchCount_other": "{{count}} catégories",
       "watchNone": "Toutes dans le plan",
-      "leftNone": "Rien n'est sorti du budget en {{month}}.",
       "routedDescription": "Reliquats que les catégories ont envoyés aux catégories avec marge annuelle, selon les destinations configurées.",
       "routedNone": "Aucun reliquat envoyé en {{period}}.",
       "watchDescription": "Catégories avec marge annuelle qui ont déjà dépassé l'année, n'auront plus de marge si les budgets restants sont dépensés, ou dépensent plus vite que prévu."

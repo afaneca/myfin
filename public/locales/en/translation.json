@@ -533,7 +533,8 @@
       "openYear": "Open the year",
       "ytdLine": "Spent this year: {{spent}} of {{planned}} budgeted (until {{month}})",
       "stripTitle": "{{year}} annual plan",
-      "stripOpenHint": "{{month}} is still open: values cover the closed months.",
+      "stripClosedHint_one": "Counts {{count}} closed month",
+      "stripClosedHint_other": "Counts {{count}} closed months",
       "leftTile": "Left the budget in {{period}}",
       "leftTileCaption": "Leftovers of categories without a yearly margin",
       "routedTile": "Went to planned categories in {{period}}",
@@ -543,7 +544,6 @@
       "watchCount_one": "{{count}} category",
       "watchCount_other": "{{count}} categories",
       "watchNone": "All on plan",
-      "leftNone": "Nothing left the budget in {{month}}.",
       "routedDescription": "Leftovers that categories sent to categories with a yearly margin, following the configured leftover destinations.",
       "routedNone": "No leftovers were sent in {{period}}.",
       "watchDescription": "Categories with a yearly margin that already exceeded the year, will have no room left if the remaining budgets are spent, or are spending faster than expected."

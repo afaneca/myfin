@@ -1,5 +1,6 @@
 import {
   CalendarMonthOutlined,
+  ChevronLeft,
   ChevronRight,
   Close,
 } from '@mui/icons-material';
@@ -22,6 +23,7 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ROUTE_BUDGET_YEAR_SUMMARY } from '../../../providers/RoutesProvider.tsx';
+import { useUserData } from '../../../providers/UserProvider.tsx';
 import {
   useGetAnnualPlanConfig,
   useGetAnnualPlanOverview,
@@ -31,7 +33,7 @@ import type {
   AnnualPlanCategory,
   AnnualPlanOverviewResponse,
 } from '../../../services/budget/budgetServices.ts';
-import { getMonthsFullName } from '../../../utils/dateUtils.ts';
+import { getCurrentYear, getMonthsFullName } from '../../../utils/dateUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import {
   getRemainingForYear,
@@ -632,15 +634,17 @@ const AmountRow = ({
   </Stack>
 );
 
-/** Year strip under the summary cards of the monthly budget screen. */
+/** Yearly plan summary for the budgets list: three tiles that open the details. */
 export const BudgetAnnualStrip = ({
   overview,
-  month,
   categoryNames,
+  onPreviousYear,
+  onNextYear,
 }: {
   overview: EnabledOverview;
-  month: number;
   categoryNames: Map<string, string>;
+  onPreviousYear: () => void;
+  onNextYear: () => void;
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -651,16 +655,8 @@ export const BudgetAnnualStrip = ({
     null,
   );
   const year = overview.year;
-  const monthName = getMonthsFullName(month);
-  const monthClosed = month <= overview.closed_months;
-
-  const leftMonth = overview.left_budget.months.find(
-    (item) => item.month === month,
-  );
-  const leftAmount = monthClosed
-    ? (leftMonth?.amount ?? 0)
-    : overview.left_budget.total;
-  const transfers = getTransfers(overview, monthClosed ? month : undefined);
+  const leftAmount = overview.left_budget.total;
+  const transfers = getTransfers(overview);
   const routedAmount = sumAmounts(
     transfers.map((item) => ({
       category_id: item.destination,
@@ -681,12 +677,12 @@ export const BudgetAnnualStrip = ({
       return rank[a.alert] - rank[b.alert];
     });
 
-  const period = monthClosed ? monthName : String(year);
+  const period = String(year);
 
   return (
     <Box
       sx={{
-        mt: 1.5,
+        mb: 2,
         p: 2,
         borderRadius: 2,
         border: '1px solid',
@@ -722,21 +718,41 @@ export const BudgetAnnualStrip = ({
             <Typography sx={{ fontSize: 14, fontWeight: 650 }}>
               {t('budgetDetails.annual.stripTitle', { year })}
             </Typography>
-            {!monthClosed && (
+            {overview.closed_months < 12 && (
               <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
-                {t('budgetDetails.annual.stripOpenHint', { month: monthName })}
+                {t('budgetDetails.annual.stripClosedHint', {
+                  count: overview.closed_months,
+                })}
               </Typography>
             )}
           </Box>
         </Stack>
-        <Button
-          size="small"
-          endIcon={<ChevronRight sx={{ fontSize: 16 }} />}
-          onClick={() => navigate(`${ROUTE_BUDGET_YEAR_SUMMARY}?year=${year}`)}
-          sx={{ textTransform: 'none', fontSize: 12 }}
-        >
-          {t('budgetDetails.annual.openYear')}
-        </Button>
+        <Stack direction="row" alignItems="center" gap={0.5}>
+          <IconButton
+            size="small"
+            aria-label={t('budgetYear.previousYear')}
+            onClick={onPreviousYear}
+          >
+            <ChevronLeft fontSize="small" />
+          </IconButton>
+          <IconButton
+            size="small"
+            aria-label={t('budgetYear.nextYear')}
+            onClick={onNextYear}
+          >
+            <ChevronRight fontSize="small" />
+          </IconButton>
+          <Button
+            size="small"
+            endIcon={<ChevronRight sx={{ fontSize: 16 }} />}
+            onClick={() =>
+              navigate(`${ROUTE_BUDGET_YEAR_SUMMARY}?year=${year}`)
+            }
+            sx={{ textTransform: 'none', fontSize: 12 }}
+          >
+            {t('budgetDetails.annual.openYear')}
+          </Button>
+        </Stack>
       </Stack>
       <Box
         sx={{
@@ -795,31 +811,6 @@ export const BudgetAnnualStrip = ({
         <Typography sx={{ fontSize: 14, color: 'text.secondary', mb: 2 }}>
           {t('budgetYear.leftBudget.description')}
         </Typography>
-        {monthClosed && (
-          <Box sx={{ mb: 3 }}>
-            {(leftMonth?.categories ?? []).length === 0 ? (
-              <Typography sx={{ fontSize: 14 }}>
-                {t('budgetDetails.annual.leftNone', { month: monthName })}
-              </Typography>
-            ) : (
-              <>
-                {leftMonth?.categories.map((item) => (
-                  <AmountRow
-                    key={item.category_id.toString()}
-                    label={name(item.category_id)}
-                    amount={formatNumberAsCurrency.invoke(item.amount)}
-                    danger={item.amount < 0}
-                  />
-                ))}
-                <AmountRow
-                  label={t('budgetYear.tooltip.total')}
-                  amount={formatNumberAsCurrency.invoke(leftMonth?.amount ?? 0)}
-                  strong
-                />
-              </>
-            )}
-          </Box>
-        )}
         <LeftBudgetSection
           total={overview.left_budget.total}
           months={overview.left_budget.months}
@@ -936,6 +927,39 @@ const AnnualAlertLabel = ({ alert }: { alert: AnnualAlert }) => {
       size="small"
       label={t(`budgetDetails.annual.alert.${alert}`)}
       sx={{ fontWeight: 600, color, bgcolor: alpha(color, 0.12) }}
+    />
+  );
+};
+
+/** Loads the yearly plan for the budgets list; renders nothing when annual planning is off. */
+export const BudgetListAnnualStrip = () => {
+  const { userSessionData } = useUserData();
+  const enabled = Boolean(userSessionData?.annual_planning_enabled);
+  const [year, setYear] = useState(getCurrentYear());
+  const overviewRequest = useGetAnnualPlanOverview(year, enabled);
+  const summaryRequest = useGetBudgetYearSummary(year, enabled);
+  const overview =
+    overviewRequest.data?.enabled && overviewRequest.data.year === year
+      ? overviewRequest.data
+      : undefined;
+  const summary = summaryRequest.data;
+  const categoryNames = useMemo(
+    () =>
+      new Map(
+        [...(summary?.categories ?? []), ...(overview?.categories ?? [])].map(
+          (category) =>
+            [category.category_id.toString(), category.name] as const,
+        ),
+      ),
+    [summary, overview],
+  );
+  if (!enabled || !overview) return null;
+  return (
+    <BudgetAnnualStrip
+      overview={overview}
+      categoryNames={categoryNames}
+      onPreviousYear={() => setYear((current) => current - 1)}
+      onNextYear={() => setYear((current) => current + 1)}
     />
   );
 };

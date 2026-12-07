@@ -45,6 +45,7 @@ import {
   useRemoveBudget,
 } from '../../../services/budget/budgetHooks.ts';
 import { Budget } from '../../../services/budget/budgetServices.ts';
+import { BudgetListAnnualStrip } from '../details/BudgetAnnualDetails.tsx';
 import {
   getCurrentMonth,
   getCurrentYear,
@@ -354,6 +355,7 @@ const BudgetList = () => {
           subtitle={t('budgets.strapLine')}
         />
       </Box>
+      <BudgetListAnnualStrip />
       <Grid container spacing={2}>
         <Grid
           container
