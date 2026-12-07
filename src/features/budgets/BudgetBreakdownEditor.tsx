@@ -96,18 +96,39 @@ const BreakdownItemRow = memo(function BreakdownItemRow({
   const format = useFormatNumberAsCurrency();
   return (
     <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1,
-        minHeight: inline ? 34 : 44,
-        px: inline ? 1 : 0,
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        '&:hover .item-actions, &:focus-within .item-actions': {
-          opacity: 1,
+      sx={[
+        {
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          '&:hover .item-actions, &:focus-within .item-actions': {
+            opacity: 1,
+          },
         },
-      }}
+        inline
+          ? {
+              minHeight: 34,
+              px: 1,
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+            }
+          : (theme) => ({
+              minHeight: 48,
+              pl: 1.5,
+              pr: 0.5,
+              borderRadius: 2,
+              border: '1px solid transparent',
+              bgcolor: alpha(theme.palette.text.primary, 0.04),
+              transition: 'background-color 150ms, border-color 150ms',
+              '&:hover': {
+                bgcolor: alpha(theme.palette.text.primary, 0.07),
+              },
+              '&:focus-within': {
+                borderColor: alpha(theme.palette.primary.main, 0.6),
+                bgcolor: alpha(theme.palette.primary.main, 0.06),
+              },
+            }),
+      ]}
     >
       {readOnly ? (
         <>
@@ -135,6 +156,7 @@ const BreakdownItemRow = memo(function BreakdownItemRow({
               flex: 1,
               minWidth: 0,
               fontSize: inline ? 13 : 14,
+              fontWeight: inline ? undefined : 500,
               color:
                 touched && !item.label.trim() ? 'error.main' : 'text.primary',
             }}
@@ -147,7 +169,7 @@ const BreakdownItemRow = memo(function BreakdownItemRow({
               <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={{ mr: 0.5 }}
+                sx={{ mr: 0.5, lineHeight: 1, fontWeight: 400 }}
               >
                 {currencySymbol}
               </Typography>
@@ -158,8 +180,9 @@ const BreakdownItemRow = memo(function BreakdownItemRow({
               style: { textAlign: 'right' },
             }}
             sx={{
-              width: { xs: inline ? 64 : 76, sm: 96 },
+              width: { xs: inline ? 64 : 80, sm: inline ? 96 : 88 },
               fontSize: inline ? 13 : 14,
+              fontWeight: inline ? undefined : 600,
               fontVariantNumeric: 'tabular-nums',
               color: invalidAmount ? 'error.main' : 'text.primary',
             }}
@@ -451,7 +474,29 @@ function BreakdownEditorContent({
           {error}
         </Alert>
       )}
-      <Stack spacing={inline ? 0 : 0.5}>
+      {!inline && draft.length > 0 && (
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          sx={{ px: 1.5, pb: 0.75, pr: readOnly ? 1.5 : 6 }}
+        >
+          <Typography
+            variant="overline"
+            color="text.secondary"
+            sx={{ lineHeight: 1.5, letterSpacing: 0.6 }}
+          >
+            {t('budgetBreakdown.item')}
+          </Typography>
+          <Typography
+            variant="overline"
+            color="text.secondary"
+            sx={{ lineHeight: 1.5, letterSpacing: 0.6 }}
+          >
+            {t('budgetBreakdown.amount')}
+          </Typography>
+        </Stack>
+      )}
+      <Stack spacing={inline ? 0 : 0.75}>
         {draft.map((item, index) => (
           <BreakdownItemRow
             key={item.key}
@@ -516,7 +561,21 @@ function BreakdownEditorContent({
           size="small"
           startIcon={<Add sx={{ fontSize: 16 }} />}
           disabled={busy}
-          sx={{ mt: 1, px: 0.5, textTransform: 'none' }}
+          fullWidth
+          sx={{
+            mt: draft.length ? 1 : 0,
+            py: 1,
+            borderRadius: 2,
+            border: '1px dashed',
+            borderColor: 'divider',
+            color: 'text.secondary',
+            textTransform: 'none',
+            '&:hover': {
+              borderColor: 'primary.main',
+              color: 'primary.main',
+              bgcolor: alpha(theme.palette.primary.main, 0.06),
+            },
+          }}
           onClick={() =>
             change([
               ...draft,
@@ -541,36 +600,62 @@ function BreakdownEditorContent({
           {t('budgetBreakdown.invalid')}
         </Typography>
       )}
-      <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="center"
-        sx={{
-          mt: inline ? 0 : 2,
-          pt: 1.5,
-          px: inline ? 0.5 : 0,
-          borderTop: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <Typography variant="body2" color="text.secondary">
-          {t('budgetBreakdown.total')}
-        </Typography>
-        <Typography
-          aria-live="polite"
-          sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+      {inline ? (
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="center"
+          sx={{
+            pt: 1.5,
+            px: 0.5,
+            borderTop: '1px solid',
+            borderColor: 'divider',
+          }}
         >
-          {format.invoke(calculated)}
-        </Typography>
-      </Stack>
-      {!inline && (
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ display: 'block', mt: 0.75 }}
+          <Typography variant="body2" color="text.secondary">
+            {t('budgetBreakdown.total')}
+          </Typography>
+          <Typography
+            aria-live="polite"
+            sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+          >
+            {format.invoke(calculated)}
+          </Typography>
+        </Stack>
+      ) : (
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="center"
+          sx={{
+            mt: 2.5,
+            px: 2,
+            py: 1.5,
+            borderRadius: 2,
+            bgcolor: alpha(theme.palette.primary.main, 0.1),
+            border: '1px solid',
+            borderColor: alpha(theme.palette.primary.main, 0.25),
+          }}
         >
-          {t('budgetBreakdown.help')}
-        </Typography>
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {t('budgetBreakdown.total')}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {t('budgetBreakdown.items', { count: draft.length })}
+            </Typography>
+          </Box>
+          <Typography
+            aria-live="polite"
+            sx={{
+              fontSize: 22,
+              fontWeight: 700,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {format.invoke(calculated)}
+          </Typography>
+        </Stack>
       )}
     </Box>
   );
@@ -605,12 +690,23 @@ function BreakdownEditorContent({
         slotProps={{ paper: { sx: { borderRadius: mobile ? 0 : 3 } } }}
       >
         <DialogTitle id={titleId} sx={{ px: 3, pt: 3, pb: 2 }}>
-          <Typography
+          <Stack
             component="span"
-            sx={{ display: 'block', fontSize: 20, fontWeight: 600 }}
+            direction="row"
+            alignItems="center"
+            spacing={0.75}
           >
-            {t('budgetBreakdown.title')}
-          </Typography>
+            <Typography component="span" sx={{ fontSize: 20, fontWeight: 600 }}>
+              {t('budgetBreakdown.title')}
+            </Typography>
+            <Tooltip title={t('budgetBreakdown.help')} placement="bottom-start">
+              <InfoOutlined
+                tabIndex={0}
+                aria-label={t('budgetBreakdown.help')}
+                sx={{ fontSize: 18, color: 'text.secondary', cursor: 'help' }}
+              />
+            </Tooltip>
+          </Stack>
           <Typography component="span" variant="body2" color="text.secondary">
             {title}
           </Typography>
