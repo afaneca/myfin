@@ -9,9 +9,10 @@ import {
   Typography,
   useTheme,
 } from '@mui/material';
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import localStore from '../../../data/localStore.ts';
 import { ROUTE_BUDGET_YEAR_SUMMARY } from '../../../providers/RoutesProvider.tsx';
 import { useUserData } from '../../../providers/UserProvider.tsx';
 import {
@@ -601,6 +602,9 @@ export const BudgetListAnnualStrip = () => {
   const { userSessionData } = useUserData();
   const enabled = Boolean(userSessionData?.annual_planning_enabled);
   const year = getCurrentYear();
+  const [collapsed, setCollapsed] = useState(() =>
+    localStore.getYearCardCollapsed(),
+  );
   const overviewRequest = useGetAnnualPlanOverview(year, enabled);
   const summaryRequest = useGetBudgetYearSummary(year, enabled);
   const overview =
@@ -615,6 +619,11 @@ export const BudgetListAnnualStrip = () => {
         summary={summary}
         overview={overview}
         compact
+        collapsed={collapsed}
+        onToggleCollapsed={() => {
+          localStore.setYearCardCollapsed(!collapsed);
+          setCollapsed(!collapsed);
+        }}
         action={
           <Button
             variant="contained"

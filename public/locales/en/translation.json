@@ -782,7 +782,9 @@
         "peakMonth": "Highest month, {{month}}",
         "restOfYear": "Planned until December",
         "unbudgeted": "Spent without a budget"
-      }
+      },
+      "collapse": "Collapse",
+      "expand": "Expand"
     }
   },
   "investments": {

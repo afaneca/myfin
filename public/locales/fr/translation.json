@@ -778,7 +778,9 @@
         "peakMonth": "Mois le plus élevé, {{month}}",
         "restOfYear": "Prévu jusqu’en décembre",
         "unbudgeted": "Dépensé hors budget"
-      }
+      },
+      "collapse": "Réduire",
+      "expand": "Développer"
     }
   },
   "investments": {

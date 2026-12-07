@@ -1,8 +1,15 @@
-import { ChevronRight, InfoOutlined } from '@mui/icons-material';
+import {
+  ChevronRight,
+  ExpandLess,
+  ExpandMore,
+  InfoOutlined,
+} from '@mui/icons-material';
 import {
   alpha,
   Box,
   ButtonBase,
+  Collapse,
+  IconButton,
   Stack,
   Tooltip,
   Typography,
@@ -311,14 +318,20 @@ const YearPulse = ({
   onLeftBudgetClick,
   action,
   compact = false,
+  collapsed = false,
+  onToggleCollapsed,
 }: {
   summary: BudgetYearSummaryResponse;
   overview?: EnabledOverview;
   onLeftBudgetClick?: () => void;
-  /** Optional button on the right of the card's top line, such as a link to the year page. */
+  /** Optional button such as a link to the year page: under the chart, or on the top line when collapsed. */
   action?: ReactNode;
   /** Shorter version for places where the card is not the main content, such as the budgets list. */
   compact?: boolean;
+  /** Shows only the top line. */
+  collapsed?: boolean;
+  /** When given, the card shows a button to collapse and expand it. */
+  onToggleCollapsed?: () => void;
 }) => {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -436,144 +449,204 @@ const YearPulse = ({
     }
   }
 
+  const headline = (
+    <Trans
+      i18nKey="budgetYear.pulse.headline"
+      values={{
+        spent: formatNumberAsCurrency.invoke(totals.actual_ytd),
+        planned: formatNumberAsCurrency.invoke(totals.planned_ytd),
+      }}
+      components={{ b: <b /> }}
+    />
+  );
+  const headlineSx = {
+    color: 'text.secondary',
+    '& b': {
+      color: 'text.primary',
+      fontWeight: 700,
+      letterSpacing: '-0.02em',
+      fontVariantNumeric: 'tabular-nums',
+      whiteSpace: 'nowrap',
+    },
+  } as const;
+  const verdictPill = (
+    <Box
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 0.75,
+        px: 1.25,
+        py: 0.5,
+        borderRadius: 999,
+        fontSize: 13,
+        fontWeight: 600,
+        whiteSpace: 'nowrap',
+        color,
+        bgcolor: alpha(color, 0.12),
+      }}
+    >
+      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: color }} />
+      {verdict}
+    </Box>
+  );
+  const period = (
+    <Typography
+      sx={{
+        fontSize: 12,
+        fontWeight: 600,
+        color: 'text.secondary',
+        textTransform: 'uppercase',
+        letterSpacing: '0.08em',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {lastMonth > 0
+        ? t('budgetYear.pulse.period', {
+            year: summary.year,
+            from: monthName(1),
+            to: monthName(lastMonth),
+          })
+        : String(summary.year)}
+    </Typography>
+  );
+  const toggle = onToggleCollapsed && (
+    <Tooltip
+      title={
+        collapsed
+          ? t('budgetYear.pulse.expand')
+          : t('budgetYear.pulse.collapse')
+      }
+    >
+      <IconButton
+        size="small"
+        onClick={onToggleCollapsed}
+        aria-expanded={!collapsed}
+        aria-label={
+          collapsed
+            ? t('budgetYear.pulse.expand')
+            : t('budgetYear.pulse.collapse')
+        }
+        sx={{ color: 'text.secondary', mr: -0.5 }}
+      >
+        {collapsed ? <ExpandMore /> : <ExpandLess />}
+      </IconButton>
+    </Tooltip>
+  );
+
   return (
     <Box
       sx={{
         ...yearBoardSx(theme),
         p: compact ? { xs: 2, md: 2.5 } : { xs: 2, md: 3 },
+        py: collapsed ? { xs: 1.25, md: 1.25 } : undefined,
       }}
     >
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        gap={2}
-        sx={{ minHeight: 32 }}
-      >
-        <Typography
-          sx={{
-            fontSize: 12,
-            fontWeight: 600,
-            color: 'text.secondary',
-            textTransform: 'uppercase',
-            letterSpacing: '0.08em',
-          }}
-        >
-          {lastMonth > 0
-            ? t('budgetYear.pulse.period', {
-                year: summary.year,
-                from: monthName(1),
-                to: monthName(lastMonth),
-              })
-            : String(summary.year)}
-        </Typography>
-        {action}
+      <Stack direction="row" alignItems="center" gap={2} sx={{ minHeight: 32 }}>
+        {period}
+        {collapsed && (
+          <Stack
+            direction="row"
+            alignItems="center"
+            gap={1.5}
+            sx={{ minWidth: 0, flex: 1, display: { xs: 'none', sm: 'flex' } }}
+          >
+            <Typography noWrap sx={{ ...headlineSx, fontSize: 15 }}>
+              {headline}
+            </Typography>
+            <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+              {verdictPill}
+            </Box>
+          </Stack>
+        )}
+        <Box sx={{ flex: collapsed ? undefined : 1 }} />
+        {collapsed && action}
+        {toggle}
       </Stack>
 
-      <Box
-        sx={{
-          mt: compact ? 1 : 2,
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'minmax(0, 1fr)',
-            md: 'minmax(0, 5fr) minmax(0, 7fr)',
-          },
-          columnGap: 5,
-          rowGap: compact ? 2 : 3,
-          alignItems: 'end',
-        }}
-      >
-        <Box minWidth={0} sx={{ pb: { md: compact ? 2.5 : 3 } }}>
-          <Typography
-            component="p"
-            sx={{
-              fontSize: compact ? { xs: 18, sm: 21 } : { xs: 20, sm: 24 },
-              lineHeight: 1.4,
-              color: 'text.secondary',
-              textWrap: 'balance',
-              '& b': {
-                color: 'text.primary',
-                fontWeight: 700,
-                letterSpacing: '-0.02em',
-                fontVariantNumeric: 'tabular-nums',
-                whiteSpace: 'nowrap',
-              },
-            }}
-          >
-            <Trans
-              i18nKey="budgetYear.pulse.headline"
-              values={{
-                spent: formatNumberAsCurrency.invoke(totals.actual_ytd),
-                planned: formatNumberAsCurrency.invoke(totals.planned_ytd),
+      <Collapse in={!collapsed} unmountOnExit>
+        <Box
+          sx={{
+            mt: compact ? 1 : 2,
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'minmax(0, 1fr)',
+              md: 'minmax(0, 5fr) minmax(0, 7fr)',
+            },
+            columnGap: 5,
+            rowGap: compact ? 2 : 3,
+            alignItems: 'end',
+          }}
+        >
+          <Box minWidth={0} sx={{ pb: { md: compact ? 2.5 : 3 } }}>
+            <Typography
+              component="p"
+              sx={{
+                ...headlineSx,
+                fontSize: compact ? { xs: 18, sm: 21 } : { xs: 20, sm: 24 },
+                lineHeight: 1.4,
+                textWrap: 'balance',
               }}
-              components={{ b: <b /> }}
-            />
-            <Tooltip title={t('budgetYear.plannedToDateHint')}>
-              <InfoOutlined
-                tabIndex={0}
-                aria-label={t('budgetYear.plannedToDateHint')}
-                sx={{
-                  fontSize: 16,
-                  ml: 0.75,
-                  verticalAlign: 'middle',
-                  color: 'text.disabled',
-                }}
-              />
-            </Tooltip>
-          </Typography>
-          <Box
+            >
+              {headline}
+              <Tooltip title={t('budgetYear.plannedToDateHint')}>
+                <InfoOutlined
+                  tabIndex={0}
+                  aria-label={t('budgetYear.plannedToDateHint')}
+                  sx={{
+                    fontSize: 16,
+                    ml: 0.75,
+                    verticalAlign: 'middle',
+                    color: 'text.disabled',
+                  }}
+                />
+              </Tooltip>
+            </Typography>
+            <Box sx={{ mt: compact ? 1 : 1.5 }}>{verdictPill}</Box>
+          </Box>
+          <YearChart
+            months={months}
+            lastMonth={lastMonth}
+            color={color}
+            height={compact ? COMPACT_CHART_HEIGHT : CHART_HEIGHT}
+          />
+        </Box>
+
+        {(stats.length > 0 || action) && (
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            alignItems={{ xs: 'stretch', sm: 'center' }}
+            gap={2}
             sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 0.75,
-              mt: compact ? 1 : 1.5,
-              px: 1.25,
-              py: 0.5,
-              borderRadius: 999,
-              fontSize: 13,
-              fontWeight: 600,
-              color,
-              bgcolor: alpha(color, 0.12),
+              mt: compact ? 2 : 3,
+              pt: compact ? 1.5 : 2,
+              borderTop: '1px solid',
+              borderColor: 'divider',
             }}
           >
             <Box
-              sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: color }}
-            />
-            {verdict}
-          </Box>
-        </Box>
-        <YearChart
-          months={months}
-          lastMonth={lastMonth}
-          color={color}
-          height={compact ? COMPACT_CHART_HEIGHT : CHART_HEIGHT}
-        />
-      </Box>
-
-      {stats.length > 0 && (
-        <Box
-          sx={{
-            mt: compact ? 2 : 3,
-            pt: compact ? 1.5 : 2,
-            borderTop: '1px solid',
-            borderColor: 'divider',
-            display: 'grid',
-            gridTemplateColumns: {
-              xs: 'repeat(2, minmax(0, 1fr))',
-              sm: `repeat(${stats.length}, minmax(0, 1fr))`,
-            },
-            rowGap: 2,
-            columnGap: 2,
-            '& > * + *': {
-              borderLeft: { sm: '1px solid' },
-              borderColor: { sm: 'divider' },
-              pl: { sm: 2 },
-            },
-          }}
-        >
-          {stats}
-        </Box>
-      )}
+              sx={{
+                flex: 1,
+                minWidth: 0,
+                display: 'grid',
+                gridTemplateColumns: {
+                  xs: 'repeat(2, minmax(0, 1fr))',
+                  sm: `repeat(${stats.length}, max-content)`,
+                },
+                rowGap: 2,
+                columnGap: { xs: 2, sm: 3 },
+                '& > * + *': {
+                  borderLeft: { sm: '1px solid' },
+                  borderColor: { sm: 'divider' },
+                  pl: { sm: 3 },
+                },
+              }}
+            >
+              {stats}
+            </Box>
+            {action}
+          </Stack>
+        )}
+      </Collapse>
     </Box>
   );
 };
