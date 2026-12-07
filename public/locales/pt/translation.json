@@ -670,10 +670,10 @@
     "routes": {
       "open": "Destino das sobras",
       "title": "Destino das sobras em {{year}}",
-      "description": "Escolha para onde vai o que sobra em cada mês fechado: para outra categoria com margem anual ou para Poupança. O que não for distribuído fica na própria categoria.",
+      "description": "Escolha para onde vai o que sobra em cada mês fechado: para outra categoria ou para Poupança. O que não for distribuído fica na própria categoria. Não é preciso definir margem anual: uma categoria sem margem que envie ou receba sobras passa a ser acompanhada no ano com margem 0.",
       "rules": "Uma sobra serve primeiro para cobrir o que a categoria gastou a mais em meses anteriores; só o resto é distribuído. Os meses com gasto acima do orçamento não tiram nada a quem recebeu, e o dinheiro recebido de outra categoria não volta a ser enviado.",
       "inherited": "Estes destinos vêm de {{fromYear}}. Ao guardar passam a ser os destinos de {{year}}.",
-      "noPlans": "Ainda não há categorias com margem anual. Defina-as primeiro em Margens anuais.",
+      "joinsWithZeroMargin": "Sem margem anual: passa a ser acompanhada no ano com margem 0.",
       "keepsAll": "Fica tudo na categoria",
       "keeps": "Fica na categoria: {{percent}}%",
       "destination": "Destino",

@@ -1,4 +1,4 @@
-import { Add, DeleteOutline } from '@mui/icons-material';
+import { Add, DeleteOutline, Search } from '@mui/icons-material';
 import {
   Alert,
   Box,
@@ -24,6 +24,7 @@ import {
 } from '../../../services/budget/budgetHooks.ts';
 import { useGetCategories } from '../../../services/category/CategoryHooks.tsx';
 import CategoryIconBadge from '../../../services/category/CategoryIconBadge.tsx';
+import { CategoryStatus } from '../../../services/category/categoryServices.ts';
 
 type Props = {
   year: number;
@@ -38,6 +39,12 @@ type DraftRoute = { key: number; destination: string; percent: string };
 
 const PERCENT_PATTERN = /^\d{1,3}$/;
 
+const normalizeText = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+
 let nextKey = 0;
 const newKey = () => {
   nextKey += 1;
@@ -51,7 +58,13 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
   const saveRequest = useSaveAnnualPlanConfig();
   const [draft, setDraft] = useState<Record<string, DraftRoute[]>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
   const config = configRequest.data;
+  const plannedIds = useMemo(
+    () =>
+      new Set((config?.plans ?? []).map((plan) => plan.category_id.toString())),
+    [config],
+  );
 
   useEffect(() => {
     if (!open || !config) return;
@@ -74,18 +87,54 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
     setSaveError(null);
   }, [open, config]);
 
-  const plannedCategories = useMemo(() => {
-    const byId = new Map(
-      (categoriesRequest.data ?? []).map((category) => [
-        category.category_id.toString(),
-        category,
-      ]),
+  // Any active category counts; one without a yearly margin joins the year with a margin of 0 when it gets a route.
+  const eligibleCategories = useMemo(() => {
+    const configuredSources = new Set(
+      (config?.routes ?? []).map((route) =>
+        route.source_category_id.toString(),
+      ),
     );
-    return (config?.plans ?? [])
-      .map((plan) => byId.get(plan.category_id.toString()))
-      .filter((category) => category !== undefined)
-      .sort((left, right) => left.name.localeCompare(right.name));
-  }, [categoriesRequest.data, config]);
+    const rank = (categoryId: string) => {
+      if (configuredSources.has(categoryId)) return 0;
+      return plannedIds.has(categoryId) ? 1 : 2;
+    };
+    return (categoriesRequest.data ?? [])
+      .filter(
+        (category) =>
+          category.status === CategoryStatus.Active &&
+          Number(category.exclude_from_budgets) !== 1,
+      )
+      .sort(
+        (left, right) =>
+          rank(left.category_id.toString()) -
+            rank(right.category_id.toString()) ||
+          left.name.localeCompare(right.name),
+      );
+  }, [categoriesRequest.data, config, plannedIds]);
+
+  const visibleCategories = useMemo(() => {
+    const normalizedQuery = normalizeText(query.trim());
+    return eligibleCategories.filter(
+      (category) =>
+        !normalizedQuery ||
+        normalizeText(category.name).includes(normalizedQuery),
+    );
+  }, [eligibleCategories, query]);
+
+  /** Categories that a route needs in the year: sources with routes and every destination category. */
+  const neededIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const [sourceId, routes] of Object.entries(draft)) {
+      if (routes.length === 0) continue;
+      ids.add(sourceId);
+      for (const route of routes) {
+        if (route.destination && route.destination !== SAVINGS) {
+          ids.add(route.destination);
+        }
+      }
+    }
+    return ids;
+  }, [draft]);
 
   const sourceErrors = (sourceId: string) => {
     const routes = draft[sourceId] ?? [];
@@ -121,7 +170,7 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
       0,
     );
 
-  const hasErrors = plannedCategories.some(
+  const hasErrors = eligibleCategories.some(
     (category) => sourceErrors(category.category_id.toString()).length > 0,
   );
 
@@ -137,11 +186,17 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
 
   const onSave = () => {
     if (!config || hasErrors) return;
-    const plannedIds = new Set(
-      config.plans.map((plan) => plan.category_id.toString()),
+    const eligibleIds = new Set(
+      eligibleCategories.map((category) => category.category_id.toString()),
     );
+    const plans = [
+      ...config.plans,
+      ...[...neededIds]
+        .filter((id) => !plannedIds.has(id))
+        .map((id) => ({ category_id: BigInt(id), margin: 0 })),
+    ];
     const routes = Object.entries(draft)
-      .filter(([sourceId]) => plannedIds.has(sourceId))
+      .filter(([sourceId]) => eligibleIds.has(sourceId))
       .flatMap(([sourceId, sourceRoutes]) =>
         sourceRoutes.map((route) => ({
           source_category_id: BigInt(sourceId),
@@ -152,7 +207,7 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
       );
     setSaveError(null);
     saveRequest.mutate(
-      { year, version: config.version, plans: config.plans, routes },
+      { year, version: config.version, plans, routes },
       {
         onSuccess: onClose,
         onError: (error) => {
@@ -198,16 +253,33 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
             <CircularProgress size={28} />
           </Box>
         )}
-        {!isLoading && plannedCategories.length === 0 && (
-          <Alert severity="info">{t('budgetYear.routes.noPlans')}</Alert>
-        )}
+        <TextField
+          size="small"
+          fullWidth
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t('budgetYear.searchCategories')}
+          aria-label={t('budgetYear.searchCategories')}
+          sx={{ mb: 1 }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search fontSize="small" />
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
         {!isLoading &&
-          plannedCategories.map((category) => {
+          visibleCategories.map((category) => {
             const sourceId = category.category_id.toString();
             const routes = draft[sourceId] ?? [];
             const errors = sourceErrors(sourceId);
             const keeps = Math.max(0, 100 - totalPercent(sourceId));
-            const destinations = plannedCategories.filter(
+            const joinsWithZeroMargin =
+              neededIds.has(sourceId) && !plannedIds.has(sourceId);
+            const destinations = eligibleCategories.filter(
               (other) => other.category_id.toString() !== sourceId,
             );
             return (
@@ -225,9 +297,14 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
                     colorGradient={category.color_gradient}
                     size="compact"
                   />
-                  <Typography fontWeight={600} sx={{ flex: 1, minWidth: 0 }}>
-                    {category.name}
-                  </Typography>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography fontWeight={600}>{category.name}</Typography>
+                    {joinsWithZeroMargin && (
+                      <Typography variant="caption" color="text.secondary">
+                        {t('budgetYear.routes.joinsWithZeroMargin')}
+                      </Typography>
+                    )}
+                  </Box>
                   <Typography variant="body2" color="text.secondary">
                     {routes.length === 0
                       ? t('budgetYear.routes.keepsAll')

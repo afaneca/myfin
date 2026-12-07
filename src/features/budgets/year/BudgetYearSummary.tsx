@@ -939,7 +939,6 @@ const BudgetYearSummary = () => {
                 variant="outlined"
                 startIcon={<CallSplit />}
                 onClick={() => setRoutesDialogOpen(true)}
-                disabled={overview.categories.length < 1}
                 sx={{ mr: 1 }}
               >
                 {t('budgetYear.routes.open')}

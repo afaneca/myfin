@@ -670,10 +670,10 @@
     "routes": {
       "open": "Where leftovers go",
       "title": "Where leftovers go in {{year}}",
-      "description": "Choose where the money left over in each closed month goes: to another category with a yearly margin, or to Savings. Whatever isn't sent stays in the category.",
+      "description": "Choose where the money left over in each closed month goes: to another category or to Savings. Whatever isn't sent stays in the category. No yearly margin is needed: a category without one that sends or receives leftovers is followed over the year with a margin of 0.",
       "rules": "Leftovers first cover what the category overspent in earlier months; only the rest is sent. Months that go over budget take nothing back from the categories that received money, and money received from another category is never sent on.",
       "inherited": "These destinations come from {{fromYear}}. Saving makes them the destinations for {{year}}.",
-      "noPlans": "No category has a yearly margin yet. Set them first in Yearly margins.",
+      "joinsWithZeroMargin": "No yearly margin: it will be followed over the year with a margin of 0.",
       "keepsAll": "All of it stays in the category",
       "keeps": "Stays in the category: {{percent}}%",
       "destination": "Destination",
