@@ -25,7 +25,7 @@ import UserStatList from './UserStatList.tsx';
 import Utilities from './Utilities.tsx';
 import ChangePasswordForm from './ChangePasswordForm.tsx';
 import { useUserData } from '../../providers/UserProvider.tsx';
-import AnnualPlanningToggle from './AnnualPlanningToggle.tsx';
+import ExperimentalFeatures from './ExperimentalFeatures.tsx';
 import ChangeCurrencyForm from './ChangeCurrencyForm.tsx';
 import {
   MY_FIN_THEME_LABEL_KEYS,
@@ -178,37 +178,6 @@ const Profile = () => {
               <ChangeCurrencyForm />
             </AccordionDetails>
           </Accordion>
-          {/* Annual planning */}
-          <Accordion
-            sx={{
-              width: '100%',
-              maxWidth: '700px',
-              backgroundColor:
-                theme.palette.mode === 'dark'
-                  ? 'background.paper'
-                  : 'background.default',
-            }}
-          >
-            <AccordionSummary
-              expandIcon={<ExpandMoreIcon />}
-              aria-controls="annual-planning-content"
-              id="annual-planning-header"
-            >
-              <Grid container size={12}>
-                <Grid spacing={1} size={6}>
-                  <Typography>{t('profile.annualPlanning')}</Typography>
-                </Grid>
-                <Grid>
-                  <Typography sx={{ color: 'text.secondary' }}>
-                    {t('profile.annualPlanningStrapline')}
-                  </Typography>
-                </Grid>
-              </Grid>
-            </AccordionSummary>
-            <AccordionDetails>
-              <AnnualPlanningToggle />
-            </AccordionDetails>
-          </Accordion>
           {/* Change theme */}
           <Accordion
             sx={{
@@ -293,6 +262,37 @@ const Profile = () => {
             </AccordionSummary>
             <AccordionDetails>
               <ChangePasswordForm />
+            </AccordionDetails>
+          </Accordion>
+          {/* Experimental features */}
+          <Accordion
+            sx={{
+              width: '100%',
+              maxWidth: '700px',
+              backgroundColor:
+                theme.palette.mode === 'dark'
+                  ? 'background.paper'
+                  : 'background.default',
+            }}
+          >
+            <AccordionSummary
+              expandIcon={<ExpandMoreIcon />}
+              aria-controls="experimental-content"
+              id="experimental-header"
+            >
+              <Grid container size={12}>
+                <Grid spacing={1} size={6}>
+                  <Typography>{t('profile.experimentalFeatures')}</Typography>
+                </Grid>
+                <Grid>
+                  <Typography sx={{ color: 'text.secondary' }}>
+                    {t('profile.experimentalFeaturesStrapline')}
+                  </Typography>
+                </Grid>
+              </Grid>
+            </AccordionSummary>
+            <AccordionDetails>
+              <ExperimentalFeatures />
             </AccordionDetails>
           </Accordion>
           {/* Utilities */}
