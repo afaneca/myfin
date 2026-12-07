@@ -11,6 +11,7 @@ import {
   Visibility,
 } from '@mui/icons-material';
 import {
+  alpha,
   Box,
   Button,
   Chip,
@@ -30,6 +31,7 @@ import {
   Skeleton,
   Stack,
   TextField,
+  type Theme,
   Tooltip,
   Typography,
 } from '@mui/material';
@@ -339,6 +341,20 @@ function BudgetMatrixError(props: {
   );
 }
 
+// Row wrappers use display: contents, but still match :hover and
+// :focus-within, so the whole category row lights up while any of its cells
+// is hovered or being edited.
+const matrixRowSx = {
+  display: 'contents',
+  '&:hover .matrix-row-cell, &:focus-within .matrix-row-cell': {
+    backgroundImage: (theme: Theme) =>
+      `linear-gradient(${alpha(theme.palette.primary.main, 0.1)}, ${alpha(theme.palette.primary.main, 0.1)})`,
+  },
+  '&:focus-within .matrix-row-label': {
+    boxShadow: (theme: Theme) => `inset 3px 0 0 ${theme.palette.primary.main}`,
+  },
+} as const;
+
 const categoryLabelSx = {
   display: 'flex',
   alignItems: 'center',
@@ -367,7 +383,7 @@ const MatrixCategoryLabel = memo(function MatrixCategoryLabel(props: {
   );
 
   return (
-    <Box sx={categoryLabelSx}>
+    <Box className="matrix-row-cell matrix-row-label" sx={categoryLabelSx}>
       <Stack direction="row" alignItems="center" gap={0.5} minWidth={0}>
         <Box sx={{ opacity: muted ? 0.48 : 1 }}>
           <CategoryIconBadge
@@ -1346,7 +1362,7 @@ function BudgetMatrix() {
           return (
             <Box
               key={`${isExpense ? 'expense' : 'income'}-${categoryId}`}
-              sx={{ display: 'contents' }}
+              sx={matrixRowSx}
             >
               <MatrixCategoryLabel
                 category={category}

@@ -216,6 +216,21 @@ function BudgetMatrixCell({
           value={draft ?? String(planned)}
           disabled={!budget.isOpen}
           readOnly={items.length > 0}
+          className="matrix-row-cell"
+          onMouseDown={(event) => {
+            // Select the whole value on the first click so typing replaces
+            // it, instead of the browser placing the caret where clicked.
+            const input = event.target;
+            if (
+              !(input instanceof HTMLInputElement) ||
+              items.length > 0 ||
+              document.activeElement === input
+            )
+              return;
+            event.preventDefault();
+            input.focus();
+            input.select();
+          }}
           onClick={() => {
             if (items.length) actions.openBreakdown(key);
           }}
@@ -301,6 +316,7 @@ function BudgetMatrixCell({
         <Button
           size="small"
           color="inherit"
+          className="matrix-row-cell"
           onClick={() => actions.openTransactions(budget, category, isExpense)}
           sx={actualSx}
         >
@@ -316,6 +332,7 @@ function BudgetMatrixCell({
         alignItems="center"
         justifyContent="flex-end"
         minHeight={32}
+        className="matrix-row-cell"
         sx={balanceSx}
       >
         {formatCurrency.invoke(balance)}
