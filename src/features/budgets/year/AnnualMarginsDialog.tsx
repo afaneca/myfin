@@ -117,11 +117,10 @@ const AnnualMarginsDialog = ({ year, open, onClose }: Props) => {
     const plannedIds = new Set(
       plans.map((plan) => plan.category_id.toString()),
     );
-    // Surplus routes are edited elsewhere; keep the ones whose categories still have annual planning.
-    const routes = config.routes.filter(
-      (route) =>
-        plannedIds.has(route.source_category_id.toString()) &&
-        plannedIds.has(route.destination_category_id.toString()),
+    // Surplus routes are edited elsewhere. Any budget category can send its leftovers, so keep
+    // every route whose destination still has annual planning.
+    const routes = config.routes.filter((route) =>
+      plannedIds.has(route.destination_category_id.toString()),
     );
     setSaveError(null);
     saveRequest.mutate(
