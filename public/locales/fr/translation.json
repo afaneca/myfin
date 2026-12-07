@@ -752,9 +752,6 @@
     "legendLabel": "Signification des couleurs",
     "spentThisYear": "Dépensé cette année",
     "ofPlannedSoFar": "sur {{planned}} prévus à ce jour",
-    "board": {
-      "monthByMonth": "Mois par mois ↓"
-    },
     "chip": {
       "under": "En dessous",
       "onPlan": "Conforme",
@@ -766,21 +763,22 @@
       "byMonth": "Par mois"
     },
     "pulse": {
-      "period": "{{year}} · janvier à {{month}}",
+      "period": "{{year}} · {{from}} – {{to}}",
       "headline": "Vous avez dépensé <b>{{spent}}</b> sur les <b>{{planned}}</b> prévus",
       "chartLabel": "Fin {{month}} : {{spent}} dépensés sur {{planned}} prévus",
       "legendSpent": "Dépensé",
       "legendPlanned": "Prévu",
-      "onPace_one": "{{count}} dans le rythme",
-      "onPace_other": "{{count}} dans le rythme",
-      "attention_one": "{{count}} demande de l’attention",
-      "attention_other": "{{count}} demandent de l’attention",
-      "withoutMargin_one": "{{count}} sans marge annuelle",
-      "withoutMargin_other": "{{count}} sans marge annuelle",
-      "leftBudget": "Sorti du budget : <b>{{amount}}</b>",
-      "restOfYear": "Prévu jusqu’en décembre : <b>{{amount}}</b>",
-      "unbudgeted": "Dépensé hors budget : <b>{{amount}}</b>",
-      "open": "Voir l’année"
+      "open": "Voir l’année",
+      "stat": {
+        "average": "Moyenne par mois",
+        "onPace": "Dans le rythme",
+        "attention_one": "Demande de l’attention",
+        "attention_other": "Demandent de l’attention",
+        "leftBudget": "Sorti du budget",
+        "peakMonth": "Mois le plus élevé, {{month}}",
+        "restOfYear": "Prévu jusqu’en décembre",
+        "unbudgeted": "Dépensé hors budget"
+      }
     }
   },
   "investments": {

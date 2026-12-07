@@ -756,9 +756,6 @@
     "legendLabel": "O que significam as cores",
     "spentThisYear": "Gasto este ano",
     "ofPlannedSoFar": "de {{planned}} planeados até agora",
-    "board": {
-      "monthByMonth": "Mês a mês ↓"
-    },
     "chip": {
       "under": "Abaixo",
       "onPlan": "No plano",
@@ -770,21 +767,22 @@
       "byMonth": "Por mês"
     },
     "pulse": {
-      "period": "{{year}} · janeiro a {{month}}",
+      "period": "{{year}} · {{from}} – {{to}}",
       "headline": "Gastou <b>{{spent}}</b> dos <b>{{planned}}</b> planeados",
       "chartLabel": "Até ao fim de {{month}}: {{spent}} gastos de {{planned}} planeados",
       "legendSpent": "Gasto",
       "legendPlanned": "Planeado",
-      "onPace_one": "{{count}} no ritmo",
-      "onPace_other": "{{count}} no ritmo",
-      "attention_one": "{{count}} precisa de atenção",
-      "attention_other": "{{count}} precisam de atenção",
-      "withoutMargin_one": "{{count}} sem margem anual",
-      "withoutMargin_other": "{{count}} sem margem anual",
-      "leftBudget": "Saiu do orçamento: <b>{{amount}}</b>",
-      "restOfYear": "Planeado até dezembro: <b>{{amount}}</b>",
-      "unbudgeted": "Gasto sem orçamento: <b>{{amount}}</b>",
-      "open": "Ver o ano"
+      "open": "Ver o ano",
+      "stat": {
+        "average": "Média por mês",
+        "onPace": "No ritmo",
+        "attention_one": "Precisa de atenção",
+        "attention_other": "Precisam de atenção",
+        "leftBudget": "Saiu do orçamento",
+        "peakMonth": "Mês mais alto, {{month}}",
+        "restOfYear": "Planeado até dezembro",
+        "unbudgeted": "Gasto sem orçamento"
+      }
     }
   },
   "investments": {

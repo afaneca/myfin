@@ -614,10 +614,12 @@ export const BudgetListAnnualStrip = () => {
       <YearPulse
         summary={summary}
         overview={overview}
+        compact
         action={
           <Button
             variant="contained"
             size="small"
+            disableElevation
             endIcon={<ChevronRight />}
             onClick={() =>
               navigate(`${ROUTE_BUDGET_YEAR_SUMMARY}?year=${year}`)

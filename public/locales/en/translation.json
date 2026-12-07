@@ -756,9 +756,6 @@
     "legendLabel": "What the colors mean",
     "spentThisYear": "Spent this year",
     "ofPlannedSoFar": "of {{planned}} planned so far",
-    "board": {
-      "monthByMonth": "Month by month ↓"
-    },
     "chip": {
       "under": "Under",
       "onPlan": "On plan",
@@ -770,21 +767,22 @@
       "byMonth": "By month"
     },
     "pulse": {
-      "period": "{{year}} · January to {{month}}",
+      "period": "{{year}} · {{from}} – {{to}}",
       "headline": "You spent <b>{{spent}}</b> of the <b>{{planned}}</b> you planned",
       "chartLabel": "By the end of {{month}}: {{spent}} spent of {{planned}} planned",
       "legendSpent": "Spent",
       "legendPlanned": "Planned",
-      "onPace_one": "{{count}} on pace",
-      "onPace_other": "{{count}} on pace",
-      "attention_one": "{{count}} needs attention",
-      "attention_other": "{{count}} need attention",
-      "withoutMargin_one": "{{count}} without a yearly margin",
-      "withoutMargin_other": "{{count}} without a yearly margin",
-      "leftBudget": "Left the budget: <b>{{amount}}</b>",
-      "restOfYear": "Planned until December: <b>{{amount}}</b>",
-      "unbudgeted": "Spent without a budget: <b>{{amount}}</b>",
-      "open": "See the year"
+      "open": "See the year",
+      "stat": {
+        "average": "Average per month",
+        "onPace": "On pace",
+        "attention_one": "Needs attention",
+        "attention_other": "Need attention",
+        "leftBudget": "Left the budget",
+        "peakMonth": "Highest month, {{month}}",
+        "restOfYear": "Planned until December",
+        "unbudgeted": "Spent without a budget"
+      }
     }
   },
   "investments": {

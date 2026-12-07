@@ -1,4 +1,4 @@
-import { InfoOutlined } from '@mui/icons-material';
+import { ChevronRight, InfoOutlined } from '@mui/icons-material';
 import {
   alpha,
   Box,
@@ -30,26 +30,34 @@ const ON_PLAN_TOLERANCE = 0.02;
 const roundCents = (value: number) => Math.round(value * 100) / 100;
 
 const CHART_WIDTH = 1200;
-const CHART_HEIGHT = 120;
+const CHART_HEIGHT = 112;
+const COMPACT_CHART_HEIGHT = 64;
+/** Room above the highest point, so the line and the dot never touch the top edge. */
+const CHART_HEADROOM = 1.12;
 
-/** Planned and spent per month, added up from January, for the categories that count for the budget. */
-const getCumulativeMonths = (summary: BudgetYearSummaryResponse) => {
-  const planned = Array<number>(12).fill(0);
-  const spent = Array<number>(12).fill(0);
+type MonthTotals = { planned: number; spent: number };
+
+/** Planned and spent in each month, for the categories that count for the budget. */
+const getMonthTotals = (summary: BudgetYearSummaryResponse): MonthTotals[] => {
+  const months = Array.from({ length: 12 }, () => ({ planned: 0, spent: 0 }));
   for (const category of summary.categories) {
     if (Number(category.exclude_from_budgets) === 1) continue;
     for (const month of category.months) {
       if (!month.has_budget || month.month < 1 || month.month > 12) continue;
-      planned[month.month - 1] += month.planned;
-      spent[month.month - 1] += month.actual;
+      months[month.month - 1].planned += month.planned;
+      months[month.month - 1].spent += month.actual;
     }
   }
-  let plannedSum = 0;
-  let spentSum = 0;
-  return planned.map((value, index) => {
-    plannedSum += value;
-    spentSum += spent[index];
-    return { planned: plannedSum, spent: spentSum };
+  return months;
+};
+
+const accumulate = (months: MonthTotals[]) => {
+  let planned = 0;
+  let spent = 0;
+  return months.map((month) => {
+    planned += month.planned;
+    spent += month.spent;
+    return { planned, spent };
   });
 };
 
@@ -66,38 +74,45 @@ const toneColor = (theme: Theme, planned: number, actual: number) => {
     : theme.palette.warning.main;
 };
 
-/** Plan for the whole year as a dashed line, spending so far as a filled area. */
+/** Plan for the whole year as a dashed line, spending so far as a line over a soft area. */
 const YearChart = ({
-  summary,
+  months,
+  lastMonth,
   color,
+  height,
 }: {
-  summary: BudgetYearSummaryResponse;
+  months: MonthTotals[];
+  lastMonth: number;
   color: string;
+  height: number;
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const months = getCumulativeMonths(summary);
-  const lastMonth = summary.last_month_to_date;
-  const max = Math.max(
-    ...months.map((month) => Math.max(month.planned, month.spent)),
-    0.01,
-  );
-  const x = (index: number) => ((index + 1) / 12) * CHART_WIDTH;
-  const y = (value: number) =>
-    CHART_HEIGHT - (value / max) * (CHART_HEIGHT - 8);
-  const plannedLine = [
-    `M 0 ${CHART_HEIGHT}`,
-    ...months.map((month, index) => `L ${x(index)} ${y(month.planned)}`),
-  ].join(' ');
-  const spentPoints = months
-    .slice(0, lastMonth)
-    .map((month, index) => `L ${x(index)} ${y(month.spent)}`);
-  const spentLine = [`M 0 ${CHART_HEIGHT}`, ...spentPoints].join(' ');
-  const spentArea =
-    lastMonth > 0 ? `${spentLine} L ${x(lastMonth - 1)} ${CHART_HEIGHT} Z` : '';
-  const current = lastMonth > 0 ? months[lastMonth - 1] : undefined;
   const fillId = `year-pulse-fill-${useId()}`;
+  const running = accumulate(months);
+  const max =
+    Math.max(
+      ...running.map((month) => Math.max(month.planned, month.spent)),
+      0.01,
+    ) * CHART_HEADROOM;
+  // Each month sits in the middle of its column, right above its initial.
+  const x = (index: number) => ((index + 0.5) / 12) * CHART_WIDTH;
+  const y = (value: number) => height - (value / max) * height;
+  const path = (values: number[]) =>
+    values
+      .map((value, index) => `${index ? 'L' : 'M'} ${x(index)} ${y(value)}`)
+      .join(' ');
+  const plannedLine = path(running.map((month) => month.planned));
+  const spentLine = path(
+    running.slice(0, lastMonth).map((month) => month.spent),
+  );
+  const spentArea =
+    lastMonth > 1
+      ? `${spentLine} L ${x(lastMonth - 1)} ${height} L ${x(0)} ${height} Z`
+      : '';
+  const current = lastMonth > 0 ? running[lastMonth - 1] : undefined;
+  const plannedStroke = alpha(theme.palette.text.primary, 0.4);
 
   return (
     <Box
@@ -113,35 +128,65 @@ const YearChart = ({
       }
       sx={{ minWidth: 0 }}
     >
-      <Box sx={{ position: 'relative', height: CHART_HEIGHT }}>
+      <Stack
+        direction="row"
+        gap={2}
+        justifyContent="flex-end"
+        aria-hidden="true"
+        sx={{ mb: 1, fontSize: 11, color: 'text.secondary' }}
+      >
+        <Stack direction="row" alignItems="center" gap={0.75}>
+          <Box sx={{ width: 12, height: 3, borderRadius: 2, bgcolor: color }} />
+          {t('budgetYear.pulse.legendSpent')}
+        </Stack>
+        <Stack direction="row" alignItems="center" gap={0.75}>
+          <Box
+            sx={{
+              width: 12,
+              borderTop: '2px dashed',
+              borderColor: plannedStroke,
+            }}
+          />
+          {t('budgetYear.pulse.legendPlanned')}
+        </Stack>
+      </Stack>
+      <Box
+        sx={{
+          position: 'relative',
+          height: height,
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+        }}
+      >
         <Box
           component="svg"
-          viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
+          viewBox={`0 0 ${CHART_WIDTH} ${height}`}
           preserveAspectRatio="none"
           sx={{ display: 'block', width: '100%', height: '100%' }}
         >
           <defs>
             <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity={0.35} />
-              <stop offset="100%" stopColor={color} stopOpacity={0.02} />
+              <stop offset="0%" stopColor={color} stopOpacity={0.28} />
+              <stop offset="100%" stopColor={color} stopOpacity={0} />
             </linearGradient>
           </defs>
           {spentArea && <path d={spentArea} fill={`url(#${fillId})`} />}
           <path
             d={plannedLine}
             fill="none"
-            stroke={alpha(theme.palette.text.primary, 0.45)}
+            stroke={plannedStroke}
             strokeWidth={1.5}
-            strokeDasharray="5 5"
+            strokeDasharray="4 5"
             vectorEffect="non-scaling-stroke"
           />
-          {lastMonth > 0 && (
+          {lastMonth > 1 && (
             <path
               d={spentLine}
               fill="none"
               stroke={color}
               strokeWidth={2.5}
               strokeLinejoin="round"
+              strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
             />
           )}
@@ -150,15 +195,15 @@ const YearChart = ({
           <Box
             sx={{
               position: 'absolute',
-              left: `${(lastMonth / 12) * 100}%`,
+              left: `${((lastMonth - 0.5) / 12) * 100}%`,
               top: y(current.spent),
-              width: 10,
-              height: 10,
-              ml: '-5px',
-              mt: '-5px',
+              width: 9,
+              height: 9,
+              ml: '-4.5px',
+              mt: '-4.5px',
               borderRadius: '50%',
               bgcolor: color,
-              boxShadow: `0 0 0 4px ${alpha(color, 0.2)}`,
+              boxShadow: `0 0 0 4px ${alpha(color, 0.18)}`,
             }}
           />
         )}
@@ -176,92 +221,119 @@ const YearChart = ({
             key={getMonthsShortName(index + 1)}
             sx={{
               fontSize: 10,
-              textAlign: 'right',
+              textAlign: 'center',
               color:
                 index + 1 === lastMonth ? 'text.primary' : 'text.secondary',
               fontWeight: index + 1 === lastMonth ? 700 : 400,
             }}
           >
-            {getMonthsShortName(index + 1).charAt(0)}
+            {getMonthsShortName(index + 1)
+              .charAt(0)
+              .toUpperCase()}
           </Typography>
         ))}
       </Box>
-      <Stack
-        direction="row"
-        gap={2}
-        justifyContent="flex-end"
-        mt={0.75}
-        sx={{ fontSize: 11, color: 'text.secondary' }}
-      >
-        <Stack direction="row" alignItems="center" gap={0.75}>
-          <Box sx={{ width: 14, height: 3, borderRadius: 2, bgcolor: color }} />
-          {t('budgetYear.pulse.legendSpent')}
-        </Stack>
-        <Stack direction="row" alignItems="center" gap={0.75}>
-          <Box
-            sx={{
-              width: 14,
-              borderTop: '2px dashed',
-              borderColor: alpha(theme.palette.text.primary, 0.45),
-            }}
-          />
-          {t('budgetYear.pulse.legendPlanned')}
-        </Stack>
-      </Stack>
     </Box>
   );
 };
 
-const Fact = ({ color, children }: { color?: string; children: ReactNode }) => (
-  <Stack
-    direction="row"
-    alignItems="center"
-    gap={0.75}
-    sx={{
-      fontSize: 13,
-      color: 'text.secondary',
-      '& b': { color: 'text.primary', fontWeight: 600 },
-    }}
-  >
-    {color && (
-      <Box
-        sx={{
-          width: 8,
-          height: 8,
-          borderRadius: '50%',
-          bgcolor: color,
-          flexShrink: 0,
-        }}
-      />
-    )}
-    <span>{children}</span>
-  </Stack>
-);
+/** One figure in the row under the chart: the value first, what it is underneath. */
+const Stat = ({
+  label,
+  value,
+  color,
+  onClick,
+}: {
+  label: string;
+  value: ReactNode;
+  color?: string;
+  onClick?: () => void;
+}) => {
+  const content = (
+    <>
+      <Stack direction="row" alignItems="center" gap={0.25}>
+        <Typography
+          sx={{
+            fontSize: 17,
+            fontWeight: 700,
+            lineHeight: 1.3,
+            letterSpacing: '-0.01em',
+            fontVariantNumeric: 'tabular-nums',
+            color: color ?? 'text.primary',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {value}
+        </Typography>
+        {onClick && (
+          <ChevronRight
+            className="stat-chevron"
+            sx={{
+              fontSize: 18,
+              color: 'text.secondary',
+              transition: 'transform 150ms',
+            }}
+          />
+        )}
+      </Stack>
+      <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 0.25 }}>
+        {label}
+      </Typography>
+    </>
+  );
+  if (!onClick) return <Box sx={{ minWidth: 0 }}>{content}</Box>;
+  return (
+    <ButtonBase
+      onClick={onClick}
+      sx={{
+        minWidth: 0,
+        display: 'block',
+        textAlign: 'left',
+        borderRadius: 1,
+        '&:hover .stat-chevron, &.Mui-focusVisible .stat-chevron': {
+          transform: 'translateX(3px)',
+          color: 'text.primary',
+        },
+      }}
+    >
+      {content}
+    </ButtonBase>
+  );
+};
 
 /**
  * The year in one card: a plain sentence with what was spent against what was planned, a chart of
- * both added up month by month, and a line of facts underneath.
+ * both added up month by month, and a few figures underneath.
  */
 const YearPulse = ({
   summary,
   overview,
   onLeftBudgetClick,
   action,
+  compact = false,
 }: {
   summary: BudgetYearSummaryResponse;
   overview?: EnabledOverview;
   onLeftBudgetClick?: () => void;
-  /** Optional button shown next to the heading, such as a link to the year page. */
+  /** Optional button on the right of the card's top line, such as a link to the year page. */
   action?: ReactNode;
+  /** Shorter version for places where the card is not the main content, such as the budgets list. */
+  compact?: boolean;
 }) => {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
   const { totals } = summary;
   const lastMonth = summary.last_month_to_date;
+  const months = getMonthTotals(summary);
   const difference = roundCents(totals.actual_ytd - totals.planned_ytd);
   const color = toneColor(theme, totals.planned_ytd, totals.actual_ytd);
   const restOfYear = roundCents(totals.planned_year - totals.planned_ytd);
+  // Month names stay lowercase mid-sentence everywhere but in English.
+  const monthName = (month: number) => {
+    const name = getMonthsShortName(month).replace('.', '');
+    return i18n.language.startsWith('en') ? name : name.toLocaleLowerCase();
+  };
 
   let verdict = t('budgetYear.status.onPlan');
   if (totals.planned_ytd <= 0 && totals.actual_ytd <= 0) {
@@ -281,63 +353,144 @@ const YearPulse = ({
     });
   }
 
+  const pastMonths = months.slice(0, lastMonth);
+  const peakIndex = pastMonths.reduce(
+    (best, month, index) =>
+      month.spent > pastMonths[best].spent ? index : best,
+    0,
+  );
   const plans = overview?.categories ?? [];
-  const onPace = plans.filter((plan) => plan.pace === 'green').length;
   const attention = plans.filter(
     (plan) => plan.pace === 'amber' || plan.pace === 'red',
   ).length;
-  const plannedIds = new Set(plans.map((plan) => plan.category_id.toString()));
-  const withoutMargin = summary.categories.filter(
-    (category) =>
-      !plannedIds.has(category.category_id.toString()) &&
-      Number(category.exclude_from_budgets) !== 1,
-  ).length;
   const leftBudget = overview?.left_budget.total ?? 0;
 
+  const stats: ReactNode[] = [];
+  if (lastMonth > 0) {
+    stats.push(
+      <Stat
+        key="average"
+        label={t('budgetYear.pulse.stat.average')}
+        value={formatNumberAsCurrency.invoke(
+          roundCents(totals.actual_ytd / lastMonth),
+        )}
+      />,
+    );
+  }
+  if (overview && plans.length > 0) {
+    stats.push(
+      <Stat
+        key="onPace"
+        label={t('budgetYear.pulse.stat.onPace')}
+        value={`${plans.length - attention} / ${plans.length}`}
+      />,
+      <Stat
+        key="attention"
+        label={t('budgetYear.pulse.stat.attention', { count: attention })}
+        value={attention}
+        color={attention > 0 ? theme.palette.error.main : undefined}
+      />,
+    );
+  }
+  if (overview && overview.left_budget.months.length > 0) {
+    stats.push(
+      <Stat
+        key="leftBudget"
+        label={t('budgetYear.pulse.stat.leftBudget')}
+        value={formatNumberAsCurrency.invoke(leftBudget)}
+        color={leftBudget < 0 ? theme.palette.error.main : undefined}
+        onClick={onLeftBudgetClick}
+      />,
+    );
+  }
+  if (!overview) {
+    if (lastMonth > 1 && pastMonths[peakIndex].spent > 0) {
+      stats.push(
+        <Stat
+          key="peak"
+          label={t('budgetYear.pulse.stat.peakMonth', {
+            month: getMonthsFullName(peakIndex + 1),
+          })}
+          value={formatNumberAsCurrency.invoke(pastMonths[peakIndex].spent)}
+        />,
+      );
+    }
+    if (lastMonth < 12) {
+      stats.push(
+        <Stat
+          key="rest"
+          label={t('budgetYear.pulse.stat.restOfYear')}
+          value={formatNumberAsCurrency.invoke(restOfYear)}
+        />,
+      );
+    }
+    if (totals.unbudgeted_actual_ytd > 0) {
+      stats.push(
+        <Stat
+          key="unbudgeted"
+          label={t('budgetYear.pulse.stat.unbudgeted')}
+          value={formatNumberAsCurrency.invoke(totals.unbudgeted_actual_ytd)}
+          color={theme.palette.warning.main}
+        />,
+      );
+    }
+  }
+
   return (
-    <Box sx={{ ...yearBoardSx(theme), p: { xs: 2, md: 3 } }}>
+    <Box
+      sx={{
+        ...yearBoardSx(theme),
+        p: compact ? { xs: 2, md: 2.5 } : { xs: 2, md: 3 },
+      }}
+    >
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        gap={2}
+        sx={{ minHeight: 32 }}
+      >
+        <Typography
+          sx={{
+            fontSize: 12,
+            fontWeight: 600,
+            color: 'text.secondary',
+            textTransform: 'uppercase',
+            letterSpacing: '0.08em',
+          }}
+        >
+          {lastMonth > 0
+            ? t('budgetYear.pulse.period', {
+                year: summary.year,
+                from: monthName(1),
+                to: monthName(lastMonth),
+              })
+            : String(summary.year)}
+        </Typography>
+        {action}
+      </Stack>
+
       <Box
         sx={{
+          mt: compact ? 1 : 2,
           display: 'grid',
           gridTemplateColumns: {
             xs: 'minmax(0, 1fr)',
-            md: 'minmax(0, 1fr) minmax(0, 1.15fr)',
+            md: 'minmax(0, 5fr) minmax(0, 7fr)',
           },
-          columnGap: 4,
-          rowGap: 2.5,
-          alignItems: 'center',
+          columnGap: 5,
+          rowGap: compact ? 2 : 3,
+          alignItems: 'end',
         }}
       >
-        <Box minWidth={0}>
-          <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
-            gap={1}
-          >
-            <Typography
-              sx={{
-                fontSize: 12,
-                color: 'text.secondary',
-                letterSpacing: '0.02em',
-              }}
-            >
-              {lastMonth > 0
-                ? t('budgetYear.pulse.period', {
-                    year: summary.year,
-                    month: getMonthsFullName(lastMonth),
-                  })
-                : String(summary.year)}
-            </Typography>
-            {action}
-          </Stack>
+        <Box minWidth={0} sx={{ pb: { md: compact ? 2.5 : 3 } }}>
           <Typography
             component="p"
             sx={{
-              mt: 1,
-              fontSize: { xs: 20, sm: 24 },
-              lineHeight: 1.35,
+              fontSize: compact ? { xs: 18, sm: 21 } : { xs: 20, sm: 24 },
+              lineHeight: 1.4,
               color: 'text.secondary',
+              textWrap: 'balance',
               '& b': {
                 color: 'text.primary',
                 fontWeight: 700,
@@ -363,114 +516,64 @@ const YearPulse = ({
                   fontSize: 16,
                   ml: 0.75,
                   verticalAlign: 'middle',
-                  color: 'text.secondary',
+                  color: 'text.disabled',
                 }}
               />
             </Tooltip>
           </Typography>
-          <Typography sx={{ mt: 1, fontSize: 14, fontWeight: 600, color }}>
+          <Box
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.75,
+              mt: compact ? 1 : 1.5,
+              px: 1.25,
+              py: 0.5,
+              borderRadius: 999,
+              fontSize: 13,
+              fontWeight: 600,
+              color,
+              bgcolor: alpha(color, 0.12),
+            }}
+          >
+            <Box
+              sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: color }}
+            />
             {verdict}
-          </Typography>
+          </Box>
         </Box>
-        <YearChart summary={summary} color={color} />
+        <YearChart
+          months={months}
+          lastMonth={lastMonth}
+          color={color}
+          height={compact ? COMPACT_CHART_HEIGHT : CHART_HEIGHT}
+        />
       </Box>
 
-      <Stack
-        direction="row"
-        flexWrap="wrap"
-        columnGap={3}
-        rowGap={1}
-        sx={{
-          mt: 2.5,
-          pt: 2,
-          borderTop: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        {overview ? (
-          <>
-            <Fact color={theme.palette.success.main}>
-              {t('budgetYear.pulse.onPace', { count: onPace })}
-            </Fact>
-            <Fact
-              color={
-                attention > 0
-                  ? theme.palette.error.main
-                  : theme.palette.text.disabled
-              }
-            >
-              {t('budgetYear.pulse.attention', { count: attention })}
-            </Fact>
-            <Fact color={theme.palette.text.disabled}>
-              {t('budgetYear.pulse.withoutMargin', { count: withoutMargin })}
-            </Fact>
-            {overview.left_budget.months.length > 0 && (
-              <ButtonBase
-                onClick={onLeftBudgetClick}
-                disabled={!onLeftBudgetClick}
-                sx={{
-                  ml: { md: 'auto' },
-                  borderRadius: 1,
-                  fontSize: 13,
-                  color: 'text.secondary',
-                  '& b': {
-                    color: leftBudget < 0 ? 'error.main' : 'success.main',
-                    fontWeight: 700,
-                    fontVariantNumeric: 'tabular-nums',
-                  },
-                  '&:hover .pulse-link, &.Mui-focusVisible .pulse-link': {
-                    textDecoration: 'underline',
-                  },
-                }}
-              >
-                <span>
-                  <Trans
-                    i18nKey="budgetYear.pulse.leftBudget"
-                    values={{
-                      amount: formatNumberAsCurrency.invoke(leftBudget),
-                    }}
-                    components={{ b: <b /> }}
-                  />
-                  {onLeftBudgetClick && (
-                    <Box
-                      component="span"
-                      className="pulse-link"
-                      sx={{ ml: 1, color: 'primary.main' }}
-                    >
-                      {t('budgetYear.board.monthByMonth')}
-                    </Box>
-                  )}
-                </span>
-              </ButtonBase>
-            )}
-          </>
-        ) : (
-          <>
-            {lastMonth < 12 && (
-              <Fact>
-                <Trans
-                  i18nKey="budgetYear.pulse.restOfYear"
-                  values={{ amount: formatNumberAsCurrency.invoke(restOfYear) }}
-                  components={{ b: <b /> }}
-                />
-              </Fact>
-            )}
-            {totals.unbudgeted_actual_ytd > 0 && (
-              <Fact color={theme.palette.warning.main}>
-                <Trans
-                  i18nKey="budgetYear.pulse.unbudgeted"
-                  values={{
-                    amount: formatNumberAsCurrency.invoke(
-                      totals.unbudgeted_actual_ytd,
-                    ),
-                  }}
-                  components={{ b: <b /> }}
-                />
-              </Fact>
-            )}
-          </>
-        )}
-      </Stack>
+      {stats.length > 0 && (
+        <Box
+          sx={{
+            mt: compact ? 2 : 3,
+            pt: compact ? 1.5 : 2,
+            borderTop: '1px solid',
+            borderColor: 'divider',
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'repeat(2, minmax(0, 1fr))',
+              sm: `repeat(${stats.length}, minmax(0, 1fr))`,
+            },
+            rowGap: 2,
+            columnGap: 2,
+            '& > * + *': {
+              borderLeft: { sm: '1px solid' },
+              borderColor: { sm: 'divider' },
+              pl: { sm: 2 },
+            },
+          }}
+        >
+          {stats}
+        </Box>
+      )}
     </Box>
   );
 };

@@ -121,21 +121,13 @@ const normalizeText = (value: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
-/** Share of the year-to-date plan already spent; spending without a plan sorts first. */
-const spentRatio = (category: BudgetYearSummaryCategory) => {
-  if (category.planned_ytd > 0) {
-    return category.actual_ytd / category.planned_ytd;
-  }
-  return category.actual_ytd > 0 ? Number.POSITIVE_INFINITY : 0;
-};
-
 const sortCategories = (categories: BudgetYearSummaryCategory[]) =>
   [...categories].sort((left, right) => {
     const excludedOrder =
       Number(left.exclude_from_budgets) - Number(right.exclude_from_budgets);
     if (excludedOrder !== 0) return excludedOrder;
-    const ratioOrder = spentRatio(right) - spentRatio(left);
-    if (ratioOrder !== 0 && !Number.isNaN(ratioOrder)) return ratioOrder;
+    const spentOrder = right.actual_ytd - left.actual_ytd;
+    if (spentOrder !== 0) return spentOrder;
     return left.name.localeCompare(right.name);
   });
 
