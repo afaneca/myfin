@@ -322,7 +322,7 @@ const AnnualMarginsDialog = ({ year, open, onClose, yearBudgets }: Props) => {
                       {marginShares.map(({ category, value }) => (
                         <Tooltip
                           key={category.category_id.toString()}
-                          title={`${category.name} · ${formatNumberAsCurrency.invoke(value)}`}
+                          title={`${category.name}: ${formatNumberAsCurrency.invoke(value)}`}
                         >
                           <Box
                             sx={{

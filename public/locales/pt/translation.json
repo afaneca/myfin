@@ -610,7 +610,7 @@
     "loadFailed": "Não foi possível carregar o resumo do ano.",
     "margins": {
       "open": "Margens anuais",
-      "title": "Margens anuais · {{year}}",
+      "title": "Margens anuais de {{year}}",
       "description": "Escolha as categorias a acompanhar ao longo do ano e dê a cada uma uma margem: dinheiro extra para o ano, além dos orçamentos mensais. Os orçamentos mensais não mudam: o que sobra (ou falta) em cada mês soma-se ao disponível do ano. Com margem 0, esse valor é só o resultado dos meses.",
       "inherited": "Copiadas de {{fromYear}}. Ficam para {{year}} quando guardar.",
       "conflict": "As margens foram alteradas noutro lado. Foi carregada a versão mais recente; reveja e guarde de novo.",
@@ -687,7 +687,7 @@
         "description": "O que cada mês deixou. Mês atual: o que falta gastar. Meses seguintes: o orçamento.",
         "category": "Categoria",
         "remaining": "Disponível",
-        "legend": "↗ enviado para outros destinos · ↙ recebido de outras categorias · ≈ mês sem orçamento, conta o último"
+        "legend": "↗ enviado para outros destinos. ↙ recebido de outras categorias. ≈ mês sem orçamento, conta o último."
       },
       "untilDecember": "Até dezembro",
       "yearEnd": "No fim do ano",
@@ -698,7 +698,7 @@
     },
     "routes": {
       "open": "Destino das sobras",
-      "title": "Destino das sobras · {{year}}",
+      "title": "Destino das sobras em {{year}}",
       "inherited": "Copiados de {{fromYear}}. Ficam para {{year}} quando guardar.",
       "joinsWithZeroMargin": "Recebe sobras, por isso passa a ter margem anual de 0",
       "destination": "Destino",
@@ -768,7 +768,7 @@
       "byMonth": "Por mês"
     },
     "pulse": {
-      "period": "{{year}} · {{from}} – {{to}}",
+      "period": "{{from}} a {{to}} de {{year}}",
       "headline": "Gastou <b>{{spent}}</b> dos <b>{{planned}}</b> planeados",
       "chartLabel": "Até ao fim de {{month}}: {{spent}} gastos de {{planned}} planeados",
       "legendSpent": "Gasto",

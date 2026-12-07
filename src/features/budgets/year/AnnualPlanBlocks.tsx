@@ -738,7 +738,7 @@ const MoneyFlow = ({
         (item) =>
           `${name(item.category_id)} ${formatNumberAsCurrency.invoke(item.amount)}`,
       )
-      .join(' · ');
+      .join(', ');
   const received = list(plan.received_from);
   const sent = list(plan.routed_to);
   if (!received && !sent) return null;

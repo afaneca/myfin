@@ -610,7 +610,7 @@
     "loadFailed": "The year summary could not be loaded.",
     "margins": {
       "open": "Yearly margins",
-      "title": "Yearly margins · {{year}}",
+      "title": "Yearly margins for {{year}}",
       "description": "Pick the categories you want to follow over the whole year and give each one a margin: extra money for the year on top of the monthly plans. Monthly budgets don't change: what each month leaves over (or overspends) adds to what is available for the year. With a margin of 0, that amount is just the result of the months.",
       "inherited": "Copied from {{fromYear}}. They become the {{year}} margins when you save.",
       "conflict": "These margins were changed somewhere else. The latest version was loaded; check it and save again.",
@@ -687,7 +687,7 @@
         "description": "What each month left. Current month: what is still to spend. Later months: their budget.",
         "category": "Category",
         "remaining": "Available",
-        "legend": "↗ sent to other destinations · ↙ received from other categories · ≈ month without a budget, the latest one is used"
+        "legend": "↗ sent to other destinations. ↙ received from other categories. ≈ month without a budget, the latest one is used."
       },
       "untilDecember": "Until December",
       "yearEnd": "Year end",
@@ -698,7 +698,7 @@
     },
     "routes": {
       "open": "Where leftovers go",
-      "title": "Leftover destinations · {{year}}",
+      "title": "Leftover destinations in {{year}}",
       "inherited": "Copied from {{fromYear}}. They become the {{year}} destinations when you save.",
       "joinsWithZeroMargin": "Receives leftovers, so it gets a yearly margin of 0",
       "destination": "Destination",
@@ -768,7 +768,7 @@
       "byMonth": "By month"
     },
     "pulse": {
-      "period": "{{year}} · {{from}} – {{to}}",
+      "period": "{{from}} to {{to}} {{year}}",
       "headline": "You spent <b>{{spent}}</b> of the <b>{{planned}}</b> you planned",
       "chartLabel": "By the end of {{month}}: {{spent}} spent of {{planned}} planned",
       "legendSpent": "Spent",

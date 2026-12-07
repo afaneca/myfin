@@ -606,7 +606,7 @@
     "loadFailed": "Le résumé de l'année n'a pas pu être chargé.",
     "margins": {
       "open": "Marges annuelles",
-      "title": "Marges annuelles · {{year}}",
+      "title": "Marges annuelles {{year}}",
       "description": "Choisissez les catégories à suivre sur toute l'année et donnez à chacune une marge : de l'argent en plus pour l'année, au-delà des budgets mensuels. Les budgets mensuels ne changent pas : ce que chaque mois laisse (ou dépasse) s'ajoute au disponible de l'année. Avec une marge de 0, ce montant est seulement le résultat des mois.",
       "inherited": "Copiées de {{fromYear}}. Elles deviennent les marges de {{year}} à l’enregistrement.",
       "conflict": "Ces marges ont été modifiées ailleurs. La dernière version a été chargée ; vérifiez-la et enregistrez à nouveau.",
@@ -683,7 +683,7 @@
         "description": "Ce que chaque mois a laissé. Mois en cours : ce qui reste à dépenser. Mois suivants : leur budget.",
         "category": "Catégorie",
         "remaining": "Disponible",
-        "legend": "↗ envoyé vers d'autres destinations · ↙ reçu d'autres catégories · ≈ mois sans budget, le dernier est utilisé"
+        "legend": "↗ envoyé vers d'autres destinations. ↙ reçu d'autres catégories. ≈ mois sans budget, le dernier est utilisé."
       },
       "untilDecember": "Jusqu'en décembre",
       "yearEnd": "Fin d'année",
@@ -694,7 +694,7 @@
     },
     "routes": {
       "open": "Destination des excédents",
-      "title": "Destination des restes · {{year}}",
+      "title": "Destination des restes en {{year}}",
       "inherited": "Copiées de {{fromYear}}. Elles deviennent les destinations de {{year}} à l’enregistrement.",
       "joinsWithZeroMargin": "Reçoit des restes, elle obtient donc une marge annuelle de 0",
       "destination": "Destination",
@@ -764,7 +764,7 @@
       "byMonth": "Par mois"
     },
     "pulse": {
-      "period": "{{year}} · {{from}} – {{to}}",
+      "period": "{{from}} à {{to}} {{year}}",
       "headline": "Vous avez dépensé <b>{{spent}}</b> sur les <b>{{planned}}</b> prévus",
       "chartLabel": "Fin {{month}} : {{spent}} dépensés sur {{planned}} prévus",
       "legendSpent": "Dépensé",
