@@ -5,7 +5,6 @@ import {
   AccordionSummary,
   alpha,
   Box,
-  darken,
   Stack,
   Tooltip,
   Typography,
@@ -29,26 +28,26 @@ import {
 } from '../../../utils/dateUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 
-/** Category card, same recipe as the category rows of the budget details page. */
+/** Category card: a light tonal lift over the page panel, with a hairline border. */
 export const yearCardSx = (theme: Theme) => ({
   border: '1px solid',
   borderColor: alpha(theme.palette.text.primary, 0.08),
   borderRadius: 2,
-  background:
+  bgcolor:
     theme.palette.mode === 'dark'
-      ? `linear-gradient(110deg, ${darken(theme.palette.background.default, 0.3)}, ${darken(theme.palette.background.default, 0.4)})`
+      ? alpha(theme.palette.text.primary, 0.04)
       : theme.palette.background.paper,
   minWidth: 0,
 });
 
-/** Summary card, same recipe as the summary board of the budget details page. */
+/** Summary card: same lift as the category cards, with the theme divider as border. */
 export const yearBoardSx = (theme: Theme) => ({
   border: '1px solid',
   borderColor: 'divider',
   borderRadius: 2,
   bgcolor:
     theme.palette.mode === 'dark'
-      ? darken(theme.palette.background.default, 0.42)
+      ? alpha(theme.palette.text.primary, 0.04)
       : 'background.paper',
   minWidth: 0,
 });
@@ -467,6 +466,7 @@ const MonthTileStrip = ({
   focusIndex: number;
   padding?: number;
 }) => {
+  const theme = useTheme();
   const ref = useRef<HTMLDivElement>(null);
   const scale = Math.max(...tiles.map((tile) => Math.abs(tile.amount ?? 0)), 0);
 
@@ -494,8 +494,9 @@ const MonthTileStrip = ({
         gap: 0.75,
         overflowX: 'auto',
         px: padding,
-        pb: 0.5,
+        pb: 0.75,
         scrollbarWidth: 'thin',
+        scrollbarColor: `${alpha(theme.palette.text.primary, 0.2)} transparent`,
       }}
     >
       {tiles.map((tile) => (
@@ -1149,7 +1150,8 @@ const YearTableRow = ({
           pr: 2,
           position: 'sticky',
           left: 0,
-          backgroundColor: stickyBackground,
+          backgroundColor: 'background.paper',
+          backgroundImage: `linear-gradient(${stickyBackground}, ${stickyBackground})`,
           zIndex: 1,
         }}
       >
@@ -1261,7 +1263,8 @@ export const YearTable = ({
                   pr: 2,
                   position: 'sticky',
                   left: 0,
-                  backgroundColor: board.bgcolor,
+                  backgroundColor: 'background.paper',
+                  backgroundImage: `linear-gradient(${board.bgcolor}, ${board.bgcolor})`,
                   zIndex: 1,
                 }}
               >
