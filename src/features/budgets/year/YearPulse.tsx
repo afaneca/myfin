@@ -37,8 +37,11 @@ const ON_PLAN_TOLERANCE = 0.02;
 const roundCents = (value: number) => Math.round(value * 100) / 100;
 
 const CHART_WIDTH = 1200;
-const CHART_HEIGHT = 112;
-const COMPACT_CHART_HEIGHT = 64;
+/** Height of the drawing in its own units; on screen it stretches to the space it gets. */
+const VIEW_HEIGHT = 100;
+/** Smallest height of the plot area, in pixels; it grows to fill the card's row. */
+const CHART_MIN_HEIGHT = 112;
+const COMPACT_CHART_MIN_HEIGHT = 88;
 /** Room above the highest point, so the line and the dot never touch the top edge. */
 const CHART_HEADROOM = 1.12;
 
@@ -81,17 +84,45 @@ const toneColor = (theme: Theme, planned: number, actual: number) => {
     : theme.palette.warning.main;
 };
 
+const ChartLegend = ({ color }: { color: string }) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  return (
+    <Stack
+      direction="row"
+      gap={2}
+      aria-hidden="true"
+      sx={{ fontSize: 11, color: 'text.secondary', whiteSpace: 'nowrap' }}
+    >
+      <Stack direction="row" alignItems="center" gap={0.75}>
+        <Box sx={{ width: 12, height: 3, borderRadius: 2, bgcolor: color }} />
+        {t('budgetYear.pulse.legendSpent')}
+      </Stack>
+      <Stack direction="row" alignItems="center" gap={0.75}>
+        <Box
+          sx={{
+            width: 12,
+            borderTop: '2px dashed',
+            borderColor: alpha(theme.palette.text.primary, 0.4),
+          }}
+        />
+        {t('budgetYear.pulse.legendPlanned')}
+      </Stack>
+    </Stack>
+  );
+};
+
 /** Plan for the whole year as a dashed line, spending so far as a line over a soft area. */
 const YearChart = ({
   months,
   lastMonth,
   color,
-  height,
+  minHeight,
 }: {
   months: MonthTotals[];
   lastMonth: number;
   color: string;
-  height: number;
+  minHeight: number;
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -107,7 +138,7 @@ const YearChart = ({
   // legend and the rest of the card instead of leaving half a column empty on each side.
   const share = (index: number) => index / 11;
   const x = (index: number) => share(index) * CHART_WIDTH;
-  const y = (value: number) => height - (value / max) * height;
+  const y = (value: number) => VIEW_HEIGHT - (value / max) * VIEW_HEIGHT;
   const path = (values: number[]) =>
     values
       .map((value, index) => `${index ? 'L' : 'M'} ${x(index)} ${y(value)}`)
@@ -118,7 +149,7 @@ const YearChart = ({
   );
   const spentArea =
     lastMonth > 1
-      ? `${spentLine} L ${x(lastMonth - 1)} ${height} L ${x(0)} ${height} Z`
+      ? `${spentLine} L ${x(lastMonth - 1)} ${VIEW_HEIGHT} L ${x(0)} ${VIEW_HEIGHT} Z`
       : '';
   const current = lastMonth > 0 ? running[lastMonth - 1] : undefined;
   const plannedStroke = alpha(theme.palette.text.primary, 0.4);
@@ -135,41 +166,25 @@ const YearChart = ({
             })
           : undefined
       }
-      sx={{ minWidth: 0 }}
+      sx={{
+        minWidth: 0,
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
     >
-      <Stack
-        direction="row"
-        gap={2}
-        justifyContent="flex-end"
-        aria-hidden="true"
-        sx={{ mb: 1, fontSize: 11, color: 'text.secondary' }}
-      >
-        <Stack direction="row" alignItems="center" gap={0.75}>
-          <Box sx={{ width: 12, height: 3, borderRadius: 2, bgcolor: color }} />
-          {t('budgetYear.pulse.legendSpent')}
-        </Stack>
-        <Stack direction="row" alignItems="center" gap={0.75}>
-          <Box
-            sx={{
-              width: 12,
-              borderTop: '2px dashed',
-              borderColor: plannedStroke,
-            }}
-          />
-          {t('budgetYear.pulse.legendPlanned')}
-        </Stack>
-      </Stack>
       <Box
         sx={{
           position: 'relative',
-          height: height,
+          flex: 1,
+          minHeight,
           borderBottom: '1px solid',
           borderColor: 'divider',
         }}
       >
         <Box
           component="svg"
-          viewBox={`0 0 ${CHART_WIDTH} ${height}`}
+          viewBox={`0 0 ${CHART_WIDTH} ${VIEW_HEIGHT}`}
           preserveAspectRatio="none"
           sx={{ display: 'block', width: '100%', height: '100%' }}
         >
@@ -205,7 +220,7 @@ const YearChart = ({
             sx={{
               position: 'absolute',
               left: `${share(lastMonth - 1) * 100}%`,
-              top: y(current.spent),
+              top: `${(y(current.spent) / VIEW_HEIGHT) * 100}%`,
               width: 9,
               height: 9,
               ml: '-4.5px',
@@ -566,6 +581,11 @@ const YearPulse = ({
           </Stack>
         )}
         <Box sx={{ flex: collapsed ? undefined : 1 }} />
+        {!collapsed && lastMonth > 0 && (
+          <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+            <ChartLegend color={color} />
+          </Box>
+        )}
         {collapsed && action}
         {toggle}
       </Stack>
@@ -581,10 +601,18 @@ const YearPulse = ({
             },
             columnGap: 5,
             rowGap: compact ? 2 : 3,
-            alignItems: 'end',
+            alignItems: 'stretch',
           }}
         >
-          <Box minWidth={0} sx={{ pb: { md: compact ? 2.5 : 3 } }}>
+          <Box
+            minWidth={0}
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-end',
+              pb: { md: compact ? 2.5 : 3 },
+            }}
+          >
             <Typography
               component="p"
               sx={{
@@ -614,7 +642,7 @@ const YearPulse = ({
             months={months}
             lastMonth={lastMonth}
             color={color}
-            height={compact ? COMPACT_CHART_HEIGHT : CHART_HEIGHT}
+            minHeight={compact ? COMPACT_CHART_MIN_HEIGHT : CHART_MIN_HEIGHT}
           />
         </Box>
 
