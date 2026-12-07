@@ -636,6 +636,10 @@ export const BudgetListAnnualStrip = () => {
               flexShrink: 0,
               pl: 1.75,
               pr: 1.25,
+              py: 0.75,
+              // Capitals have no descenders, so the default line height leaves more room above
+              // the text than below; a line height of 1 centres the letters themselves.
+              lineHeight: 1,
               '& .MuiButton-endIcon': { ml: 0.25, mr: -0.5 },
             }}
           >
