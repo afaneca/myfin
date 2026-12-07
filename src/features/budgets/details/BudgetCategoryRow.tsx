@@ -350,7 +350,7 @@ const BudgetCategoryRow = memo(function BudgetCategoryRow({
         borderRadius: 2,
         background:
           theme.palette.mode === 'dark'
-            ? 'linear-gradient(110deg, #14202d, #111b27)'
+            ? alpha(theme.palette.text.primary, 0.04)
             : theme.palette.background.paper,
         transition: 'border-color 180ms',
         overflow: 'hidden',

@@ -654,7 +654,6 @@ const BudgetDetailsScreen = () => {
         pb: 'calc(var(--budget-footer-height, 96px) + 24px)',
         mx: { xs: 0, sm: 2 },
         mt: { xs: 0, sm: 2 },
-        borderRadius: 2,
         minHeight: 'calc(100vh - 100px)',
       }}
     >
