@@ -1269,6 +1269,27 @@ const BudgetYearSummary = () => {
               overview={overview}
               compact
               onLeftBudgetClick={hasLeftBudget ? scrollToLeftBudget : undefined}
+              action={
+                hasCategories ? (
+                  <TextField
+                    size="small"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder={t('budgetYear.searchCategories')}
+                    aria-label={t('budgetYear.searchCategories')}
+                    sx={{ width: { xs: '100%', sm: 280 }, flexShrink: 0 }}
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <Search fontSize="small" />
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                  />
+                ) : undefined
+              }
             />
 
             {!hasCategories && (
@@ -1308,25 +1329,6 @@ const BudgetYearSummary = () => {
               </Stack>
             )}
 
-            {hasCategories && (
-              <TextField
-                size="small"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t('budgetYear.searchCategories')}
-                aria-label={t('budgetYear.searchCategories')}
-                sx={{ width: { xs: '100%', sm: 360 } }}
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <Search fontSize="small" />
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
-            )}
             {hasCategories && query && !hasMatches && (
               <Typography color="text.secondary">
                 {t('budgetYear.noMatches')}
