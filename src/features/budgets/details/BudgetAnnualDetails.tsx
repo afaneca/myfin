@@ -632,7 +632,12 @@ export const BudgetListAnnualStrip = () => {
             onClick={() =>
               navigate(`${ROUTE_BUDGET_YEAR_SUMMARY}?year=${year}`)
             }
-            sx={{ flexShrink: 0 }}
+            sx={{
+              flexShrink: 0,
+              pl: 1.75,
+              pr: 1.25,
+              '& .MuiButton-endIcon': { ml: 0.25, mr: -0.5 },
+            }}
           >
             {t('budgetYear.pulse.open')}
           </Button>
