@@ -663,23 +663,15 @@
         "legend": "↗ envoyé vers d'autres destinations · ↙ reçu d'autres catégories · ≈ mois sans budget, le dernier est utilisé"
       }
     },
-    "setAside": {
-      "title": "Mis de côté",
-      "description": "Excédents envoyés hors du budget cette année, par destination. Pour savoir combien il y a à allouer à chacune.",
-      "accumulated": "Cumulé en {{year}}"
-    },
     "routes": {
       "open": "Destination des excédents",
       "title": "Destination des excédents en {{year}}",
-      "description": "Choisissez où va ce qui reste de chaque mois clôturé : vers une autre catégorie ou vers l'Épargne. Ce qui n'est pas envoyé reste dans la catégorie. Aucune marge annuelle n'est nécessaire : une catégorie sans marge qui envoie ou reçoit des excédents est suivie sur l'année avec une marge de 0.",
-      "rules": "Un excédent couvre d'abord ce que la catégorie a dépensé en trop les mois précédents ; seul le reste est envoyé. Les mois en dépassement ne reprennent rien aux catégories qui ont reçu de l'argent, et l'argent reçu d'une autre catégorie n'est jamais renvoyé.",
+      "description": "Choisissez où va ce qui reste de chaque mois clôturé, et dans quelle proportion. Toute catégorie du budget peut envoyer. Une catégorie qui reçoit est suivie sur l'année (avec une marge de 0 si elle n'en a pas).",
+      "rules": "Dans une catégorie avec une marge annuelle, l'excédent couvre d'abord ce qu'elle a dépensé en trop les mois précédents, et ce qui n'est pas envoyé y reste. Dans une catégorie sans marge, ce qui n'est pas envoyé sort du budget, comme d'habitude. L'argent reçu n'est jamais renvoyé.",
       "inherited": "Ces destinations viennent de {{fromYear}}. En enregistrant, elles deviennent celles de {{year}}.",
-      "joinsWithZeroMargin": "Sans marge annuelle : elle sera suivie sur l'année avec une marge de 0.",
-      "keepsAll": "Tout reste dans la catégorie",
+      "joinsWithZeroMargin": "Reçoit des excédents : elle sera suivie sur l'année avec une marge de 0.",
       "keeps": "Reste dans la catégorie : {{percent}} %",
       "destination": "Destination",
-      "savings": "Hors budget (sans catégorie)",
-      "setAsideGroup": "Exclues des budgets (l'argent est mis de côté)",
       "percentFor": "Part de l'excédent de {{category}}",
       "add": "Ajouter une destination",
       "remove": "Retirer la destination",
@@ -688,7 +680,13 @@
         "destination": "Choisissez une destination pour chaque ligne.",
         "duplicate": "La même destination apparaît plus d'une fois.",
         "total": "La somme des pourcentages ne peut pas dépasser 100 %."
-      }
+      },
+      "leaves": "Sort du budget : {{percent}} %"
+    },
+    "leftBudget": {
+      "title": "Sorti du budget en {{year}}",
+      "description": "Ce que les catégories sans marge annuelle n'ont pas dépensé ni envoyé ailleurs, moins ce qu'elles ont dépensé en trop. C'est de l'argent libéré hors du budget, par exemple pour investir ou épargner.",
+      "notClosed": "{{month}} : mois pas encore clôturé ou sans budget"
     }
   },
   "investments": {

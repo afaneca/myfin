@@ -199,22 +199,20 @@ export type AnnualPlanCategory = Pick<
   expected_to_date: number;
   received: number;
   routed_out: number;
-  routed_to_savings: number;
   pace: AnnualPlanPace;
   received_from: Array<{ category_id: bigint; amount: number }>;
-  routed_to: Array<{ category_id: bigint | null; amount: number }>;
+  routed_to: Array<{ category_id: bigint; amount: number }>;
   months: AnnualPlanMonth[];
 };
 
-/** Money that left the budget: to a category excluded from budgets, or without a category (null). */
-export type AnnualPlanSetAside = {
-  category_id: bigint | null;
-  name: string | null;
-  color_gradient: string | null;
-  icon_key: string | null;
+/**
+ * Money that left the budget in a closed month: what categories without annual planning did not
+ * spend (minus what they overspent) and did not send to other categories.
+ */
+export type AnnualPlanLeftBudgetMonth = {
+  month: number;
   amount: number;
-  from: Array<{ category_id: bigint; amount: number }>;
-  months: Array<{ month: number; amount: number }>;
+  categories: Array<{ category_id: bigint; amount: number }>;
 };
 
 export type AnnualPlanOverviewResponse =
@@ -227,18 +225,17 @@ export type AnnualPlanOverviewResponse =
       year_fraction: number;
       inherited: boolean;
       categories: AnnualPlanCategory[];
-      set_aside: AnnualPlanSetAside[];
+      left_budget: { total: number; months: AnnualPlanLeftBudgetMonth[] };
       totals: {
         free_now: number;
         categories_to_watch: number;
         routed: number;
-        set_aside_to_savings: number;
       };
     };
 
 export type AnnualPlanRoute = {
   source_category_id: bigint;
-  destination_category_id: bigint | null;
+  destination_category_id: bigint;
   percent: number;
 };
 
@@ -402,10 +399,7 @@ const saveAnnualPlanConfig = (request: SaveAnnualPlanConfigRequest) => {
     })),
     routes: request.routes.map((route) => ({
       source_category_id: route.source_category_id.toString(),
-      destination_category_id:
-        route.destination_category_id === null
-          ? null
-          : route.destination_category_id.toString(),
+      destination_category_id: route.destination_category_id.toString(),
       percent: route.percent,
     })),
   });

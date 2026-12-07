@@ -1,4 +1,4 @@
-import { ExpandMore, Savings } from '@mui/icons-material';
+import { ExpandMore } from '@mui/icons-material';
 import {
   Accordion,
   AccordionDetails,
@@ -17,11 +17,10 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useUserData } from '../../../providers/UserProvider.tsx';
 import type {
   AnnualPlanCategory,
+  AnnualPlanLeftBudgetMonth,
   AnnualPlanMonth,
   AnnualPlanPace,
-  AnnualPlanSetAside,
 } from '../../../services/budget/budgetServices.ts';
-import CategoryIconBadge from '../../../services/category/CategoryIconBadge.tsx';
 import {
   getMonthsFullName,
   getMonthsShortName,
@@ -626,12 +625,10 @@ const MoneyFlow = ({
 }) => {
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const name = (categoryId: bigint | null) =>
-    categoryId === null
-      ? t('budgetYear.routes.savings')
-      : (categoryNames.get(categoryId.toString()) ??
-        t('budgetYear.plan.flow.unknownCategory'));
-  const list = (items: Array<{ category_id: bigint | null; amount: number }>) =>
+  const name = (categoryId: bigint) =>
+    categoryNames.get(categoryId.toString()) ??
+    t('budgetYear.plan.flow.unknownCategory');
+  const list = (items: Array<{ category_id: bigint; amount: number }>) =>
     items
       .filter((item) => item.amount > 0)
       .map(
@@ -1023,13 +1020,15 @@ export const YearTable = ({
   );
 };
 
-/** Money sent out of the budget this year, per destination, so it can be allocated there. */
-export const SetAsideCards = ({
-  entries,
+/** Money that left the budget in each closed month, with the categories it came from. */
+export const LeftBudgetSection = ({
+  total,
+  months,
   categoryNames,
   year,
 }: {
-  entries: AnnualPlanSetAside[];
+  total: number;
+  months: AnnualPlanLeftBudgetMonth[];
   categoryNames: Map<string, string>;
   year: number;
 }) => {
@@ -1037,113 +1036,104 @@ export const SetAsideCards = ({
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
   const formatWhole = useFormatWholeCurrency();
+  const byMonth = new Map(months.map((month) => [month.month, month]));
+  const name = (categoryId: bigint) =>
+    categoryNames.get(categoryId.toString()) ??
+    t('budgetYear.plan.flow.unknownCategory');
 
   return (
-    <Box>
-      <Typography variant="subtitle1" fontWeight={700}>
-        {t('budgetYear.setAside.title')}
-      </Typography>
-      <Typography variant="body2" color="text.secondary" mb={1}>
-        {t('budgetYear.setAside.description')}
-      </Typography>
+    <Box
+      sx={{
+        p: 2,
+        border: '1px solid',
+        borderColor: 'divider',
+        borderRadius: 1,
+      }}
+    >
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        justifyContent="space-between"
+        alignItems={{ xs: 'flex-start', sm: 'baseline' }}
+        gap={1}
+      >
+        <Box>
+          <Typography variant="subtitle1" fontWeight={700}>
+            {t('budgetYear.leftBudget.title', { year })}
+          </Typography>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ maxWidth: 640 }}
+          >
+            {t('budgetYear.leftBudget.description')}
+          </Typography>
+        </Box>
+        <Typography
+          variant="h5"
+          fontWeight={700}
+          sx={{ color: total < 0 ? 'error.main' : 'text.primary' }}
+        >
+          {formatNumberAsCurrency.invoke(total)}
+        </Typography>
+      </Stack>
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
-          gap: 1.5,
+          gridTemplateColumns: {
+            xs: 'repeat(4, minmax(0, 1fr))',
+            sm: 'repeat(6, minmax(0, 1fr))',
+            lg: 'repeat(12, minmax(0, 1fr))',
+          },
+          gap: 0.5,
+          mt: 1.5,
         }}
       >
-        {entries.map((entry) => {
-          const title = entry.name ?? t('budgetYear.routes.savings');
-          const from = entry.from
-            .filter((item) => item.amount > 0)
-            .map(
-              (item) =>
-                `${categoryNames.get(item.category_id.toString()) ?? t('budgetYear.plan.flow.unknownCategory')} ${formatNumberAsCurrency.invoke(item.amount)}`,
-            )
-            .join(' · ');
+        {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => {
+          const entry = byMonth.get(month);
+          const amount = entry?.amount ?? 0;
+          const tooltip = entry
+            ? [
+                `${getMonthsFullName(month)}: ${formatNumberAsCurrency.invoke(amount)}`,
+                ...entry.categories.map(
+                  (item) =>
+                    `${name(item.category_id)} ${formatNumberAsCurrency.invoke(item.amount)}`,
+                ),
+              ].join(' · ')
+            : t('budgetYear.leftBudget.notClosed', {
+                month: getMonthsFullName(month),
+              });
+          let background = alpha(theme.palette.text.primary, 0.04);
+          if (entry && amount > 0) {
+            background = alpha(theme.palette.success.main, 0.14);
+          } else if (entry && amount < 0) {
+            background = alpha(theme.palette.error.main, 0.14);
+          }
           return (
-            <Box
-              key={entry.category_id?.toString() ?? 'outside'}
-              sx={{
-                p: 2,
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 1,
-                minWidth: 0,
-              }}
-            >
-              <Stack direction="row" alignItems="center" gap={1} mb={1}>
-                {entry.category_id !== null && entry.icon_key ? (
-                  <CategoryIconBadge
-                    iconKey={entry.icon_key}
-                    colorGradient={entry.color_gradient}
-                    size="compact"
-                  />
-                ) : (
-                  <Savings sx={{ color: 'text.secondary' }} />
-                )}
-                <Typography fontWeight={700} noWrap title={title}>
-                  {title}
-                </Typography>
-              </Stack>
-              <Typography variant="body2" color="text.secondary">
-                {t('budgetYear.setAside.accumulated', { year })}
-              </Typography>
-              <Typography variant="h5" fontWeight={700}>
-                {formatNumberAsCurrency.invoke(entry.amount)}
-              </Typography>
-              {from && (
-                <Typography variant="body2" mt={0.5}>
-                  <Box component="span" color="text.secondary">
-                    {t('budgetYear.plan.flow.receivedFrom')}{' '}
-                  </Box>
-                  {from}
-                </Typography>
-              )}
+            <Tooltip key={month} title={tooltip} placement="top">
               <Box
+                aria-label={tooltip}
                 sx={{
-                  display: 'grid',
-                  gridTemplateColumns: {
-                    xs: 'repeat(4, minmax(0, 1fr))',
-                    sm: 'repeat(6, minmax(0, 1fr))',
-                    lg: 'repeat(12, minmax(0, 1fr))',
-                  },
-                  gap: 0.5,
-                  mt: 1.5,
+                  borderRadius: 1,
+                  py: 0.5,
+                  textAlign: 'center',
+                  backgroundColor: background,
                 }}
               >
-                {entry.months.map((month) => (
-                  <Box
-                    key={month.month}
-                    sx={{
-                      borderRadius: 1,
-                      py: 0.5,
-                      textAlign: 'center',
-                      backgroundColor:
-                        month.amount > 0
-                          ? alpha(theme.palette.success.main, 0.14)
-                          : alpha(theme.palette.text.primary, 0.04),
-                    }}
-                  >
-                    <Typography sx={{ fontSize: 11, lineHeight: 1.2 }}>
-                      {getMonthsShortName(month.month)}
-                    </Typography>
-                    <Typography
-                      sx={{
-                        fontSize: 12,
-                        fontWeight: month.amount > 0 ? 700 : 400,
-                        color:
-                          month.amount > 0 ? 'text.primary' : 'text.secondary',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {month.amount > 0 ? formatWhole(month.amount) : '—'}
-                    </Typography>
-                  </Box>
-                ))}
+                <Typography sx={{ fontSize: 11, lineHeight: 1.2 }}>
+                  {getMonthsShortName(month)}
+                </Typography>
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    fontWeight: entry ? 700 : 400,
+                    color: entry ? 'text.primary' : 'text.secondary',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {entry ? formatWhole(amount, amount < 0) : '—'}
+                </Typography>
               </Box>
-            </Box>
+            </Tooltip>
           );
         })}
       </Box>

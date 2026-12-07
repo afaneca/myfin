@@ -121,8 +121,7 @@ const AnnualMarginsDialog = ({ year, open, onClose }: Props) => {
     const routes = config.routes.filter(
       (route) =>
         plannedIds.has(route.source_category_id.toString()) &&
-        (route.destination_category_id === null ||
-          plannedIds.has(route.destination_category_id.toString())),
+        plannedIds.has(route.destination_category_id.toString()),
     );
     setSaveError(null);
     saveRequest.mutate(

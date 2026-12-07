@@ -667,23 +667,15 @@
         "legend": "↗ enviado para outros destinos · ↙ recebido de outras categorias · ≈ mês sem orçamento, conta o último"
       }
     },
-    "setAside": {
-      "title": "Posto de parte",
-      "description": "Sobras enviadas para fora do orçamento este ano, por destino. Serve para saber quanto há para alocar a cada um.",
-      "accumulated": "Acumulado em {{year}}"
-    },
     "routes": {
       "open": "Destino das sobras",
       "title": "Destino das sobras em {{year}}",
-      "description": "Escolha para onde vai o que sobra em cada mês fechado: para outra categoria ou para Poupança. O que não for distribuído fica na própria categoria. Não é preciso definir margem anual: uma categoria sem margem que envie ou receba sobras passa a ser acompanhada no ano com margem 0.",
-      "rules": "Uma sobra serve primeiro para cobrir o que a categoria gastou a mais em meses anteriores; só o resto é distribuído. Os meses com gasto acima do orçamento não tiram nada a quem recebeu, e o dinheiro recebido de outra categoria não volta a ser enviado.",
+      "description": "Escolha para onde vai o que sobra em cada mês fechado e em que percentagem. Qualquer categoria do orçamento pode enviar. Quem recebe passa a ser acompanhada no ano (com margem 0, se ainda não tiver margem).",
+      "rules": "Numa categoria com margem anual, a sobra serve primeiro para cobrir o que gastou a mais em meses anteriores, e o que não for enviado fica nela. Numa categoria sem margem, o que não for enviado sai do orçamento, como habitualmente. O dinheiro recebido não volta a ser enviado.",
       "inherited": "Estes destinos vêm de {{fromYear}}. Ao guardar passam a ser os destinos de {{year}}.",
-      "joinsWithZeroMargin": "Sem margem anual: passa a ser acompanhada no ano com margem 0.",
-      "keepsAll": "Fica tudo na categoria",
+      "joinsWithZeroMargin": "Recebe sobras: passa a ser acompanhada no ano com margem 0.",
       "keeps": "Fica na categoria: {{percent}}%",
       "destination": "Destino",
-      "savings": "Fora do orçamento (sem categoria)",
-      "setAsideGroup": "Excluídas dos orçamentos (o dinheiro fica posto de parte)",
       "percentFor": "Percentagem da sobra de {{category}}",
       "add": "Adicionar destino",
       "remove": "Remover destino",
@@ -692,7 +684,13 @@
         "destination": "Escolha um destino para cada linha.",
         "duplicate": "O mesmo destino aparece mais do que uma vez.",
         "total": "A soma das percentagens não pode passar de 100%."
-      }
+      },
+      "leaves": "Sai do orçamento: {{percent}}%"
+    },
+    "leftBudget": {
+      "title": "Saiu do orçamento em {{year}}",
+      "description": "O que as categorias sem margem anual não gastaram e não enviaram para outras, menos o que gastaram a mais. É dinheiro que ficou livre fora do orçamento, por exemplo para investir ou poupar.",
+      "notClosed": "{{month}}: mês ainda não fechado ou sem orçamento"
     }
   },
   "investments": {

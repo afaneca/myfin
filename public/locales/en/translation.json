@@ -667,23 +667,15 @@
         "legend": "↗ sent to other destinations · ↙ received from other categories · ≈ month without a budget, the latest one is used"
       }
     },
-    "setAside": {
-      "title": "Set aside",
-      "description": "Leftovers sent out of the budget this year, per destination. Use it to see how much there is to allocate to each one.",
-      "accumulated": "Accumulated in {{year}}"
-    },
     "routes": {
       "open": "Where leftovers go",
       "title": "Where leftovers go in {{year}}",
-      "description": "Choose where the money left over in each closed month goes: to another category or to Savings. Whatever isn't sent stays in the category. No yearly margin is needed: a category without one that sends or receives leftovers is followed over the year with a margin of 0.",
-      "rules": "Leftovers first cover what the category overspent in earlier months; only the rest is sent. Months that go over budget take nothing back from the categories that received money, and money received from another category is never sent on.",
+      "description": "Choose where the money left over in each closed month goes, and what share. Any budget category can send. A category that receives is followed over the year (with a margin of 0 if it has none yet).",
+      "rules": "In a category with a yearly margin, leftovers first cover what it overspent in earlier months, and whatever isn't sent stays in it. In a category without a margin, whatever isn't sent leaves the budget, as usual. Money received is never sent on.",
       "inherited": "These destinations come from {{fromYear}}. Saving makes them the destinations for {{year}}.",
-      "joinsWithZeroMargin": "No yearly margin: it will be followed over the year with a margin of 0.",
-      "keepsAll": "All of it stays in the category",
+      "joinsWithZeroMargin": "Receives leftovers: it will be followed over the year with a margin of 0.",
       "keeps": "Stays in the category: {{percent}}%",
       "destination": "Destination",
-      "savings": "Outside the budget (no category)",
-      "setAsideGroup": "Excluded from budgets (the money is set aside)",
       "percentFor": "Share of {{category}} leftovers",
       "add": "Add destination",
       "remove": "Remove destination",
@@ -692,7 +684,13 @@
         "destination": "Choose a destination for each line.",
         "duplicate": "The same destination appears more than once.",
         "total": "The percentages can't add up to more than 100%."
-      }
+      },
+      "leaves": "Leaves the budget: {{percent}}%"
+    },
+    "leftBudget": {
+      "title": "Left the budget in {{year}}",
+      "description": "What categories without a yearly margin didn't spend and didn't send to others, minus what they overspent. It is money freed outside the budget, for example to invest or save.",
+      "notClosed": "{{month}}: not closed yet or no budget"
     }
   },
   "investments": {
