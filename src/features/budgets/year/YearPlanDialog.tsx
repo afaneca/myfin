@@ -5,12 +5,14 @@ import {
   Edit,
   History,
   InfoOutlined,
+  Logout,
   Search,
   SubdirectoryArrowRight,
   SwapHoriz,
 } from '@mui/icons-material';
 import {
   Alert,
+  Autocomplete,
   alpha,
   Box,
   Button,
@@ -763,7 +765,12 @@ const YearPlanDialog = ({
       fullScreen={!isTwoPane}
       aria-labelledby="year-plan-title"
       slotProps={{
-        paper: { sx: isTwoPane ? { height: 'calc(100% - 64px)' } : {} },
+        paper: {
+          sx: {
+            ...planPaperSx(theme),
+            ...(isTwoPane ? { height: 'calc(100% - 64px)' } : {}),
+          },
+        },
       }}
     >
       <DialogHeader
@@ -1670,73 +1677,18 @@ const CategoryPlanEditor = ({
                 <SubdirectoryArrowRight
                   sx={{ fontSize: 20, color: 'primary.main' }}
                 />
-                <TextField
-                  select
+                <CategoryAutocomplete
                   size="small"
                   value={route.destination}
                   error={route.destination === ''}
-                  onChange={(event) => {
-                    updateRoute(index, { destination: event.target.value });
-                    onJoinPlan(event.target.value);
+                  options={destinations.map(categoryOption)}
+                  placeholder={t('budgetYear.planner.surplus.pickDestination')}
+                  ariaLabel={t('budgetYear.planner.surplus.destination')}
+                  onChange={(value) => {
+                    updateRoute(index, { destination: value });
+                    onJoinPlan(value);
                   }}
-                  slotProps={{
-                    select: {
-                      displayEmpty: true,
-                      renderValue: (value) => {
-                        const selected = categoryById.get(value as string);
-                        return selected ? (
-                          <Stack
-                            direction="row"
-                            alignItems="center"
-                            gap={0.75}
-                            minWidth={0}
-                          >
-                            <CategoryIconBadge
-                              iconKey={selected.icon_key}
-                              colorGradient={selected.color_gradient}
-                              size="small"
-                            />
-                            <Box
-                              component="span"
-                              sx={{
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                              }}
-                            >
-                              {selected.name}
-                            </Box>
-                          </Stack>
-                        ) : (
-                          <Box
-                            component="span"
-                            sx={{ color: 'text.secondary' }}
-                          >
-                            {t('budgetYear.planner.surplus.pickDestination')}
-                          </Box>
-                        );
-                      },
-                    },
-                    htmlInput: {
-                      'aria-label': t('budgetYear.planner.surplus.destination'),
-                    },
-                  }}
-                >
-                  {destinations.map((destination) => (
-                    <MenuItem
-                      key={destination.category_id.toString()}
-                      value={destination.category_id.toString()}
-                    >
-                      <Stack direction="row" alignItems="center" gap={1}>
-                        <CategoryIconBadge
-                          iconKey={destination.icon_key}
-                          colorGradient={destination.color_gradient}
-                          size="small"
-                        />
-                        {destination.name}
-                      </Stack>
-                    </MenuItem>
-                  ))}
-                </TextField>
+                />
                 <TextField
                   size="small"
                   value={route.percent}
@@ -1861,6 +1813,98 @@ const CategoryPlanEditor = ({
   );
 };
 
+/** The dialogs keep the theme's blue: a light lift instead of MUI's grey elevation overlay. */
+const planPaperSx = (theme: Theme) =>
+  theme.palette.mode === 'dark'
+    ? {
+        backgroundImage: `linear-gradient(${alpha('#ffffff', 0.07)}, ${alpha('#ffffff', 0.07)})`,
+      }
+    : {};
+
+type CategoryOption = { id: string; name: string; category?: Category };
+
+const categoryOption = (category: Category): CategoryOption => ({
+  id: category.category_id.toString(),
+  name: category.name,
+  category,
+});
+
+const OptionIcon = ({ option }: { option: CategoryOption }) =>
+  option.category ? (
+    <CategoryIconBadge
+      iconKey={option.category.icon_key}
+      colorGradient={option.category.color_gradient}
+      size="small"
+    />
+  ) : (
+    <Logout sx={{ fontSize: 20, color: 'primary.main', mx: '2px' }} />
+  );
+
+/** A category picker you can type in, since there can be many categories. */
+const CategoryAutocomplete = ({
+  value,
+  options,
+  onChange,
+  label,
+  placeholder,
+  ariaLabel,
+  error,
+  size,
+}: {
+  value: string;
+  options: CategoryOption[];
+  onChange: (value: string) => void;
+  label?: string;
+  placeholder?: string;
+  ariaLabel?: string;
+  error?: boolean;
+  size?: 'small' | 'medium';
+}) => {
+  const { t } = useTranslation();
+  const selected = options.find((option) => option.id === value) ?? null;
+  return (
+    <Autocomplete
+      size={size}
+      fullWidth
+      autoHighlight
+      options={options}
+      value={selected}
+      onChange={(_event, option) => onChange(option?.id ?? '')}
+      getOptionLabel={(option) => option.name}
+      isOptionEqualToValue={(option, other) => option.id === other.id}
+      noOptionsText={t('budgetYear.noMatches')}
+      renderOption={(props, option) => {
+        const { key, ...rest } = props;
+        return (
+          <Box component="li" key={key} {...rest} sx={{ gap: 1 }}>
+            <OptionIcon option={option} />
+            {option.name}
+          </Box>
+        );
+      }}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          label={label}
+          placeholder={placeholder}
+          error={error}
+          slotProps={{
+            input: {
+              ...params.InputProps,
+              startAdornment: selected ? (
+                <InputAdornment position="start" sx={{ ml: 0.5, mr: 0 }}>
+                  <OptionIcon option={selected} />
+                </InputAdornment>
+              ) : undefined,
+            },
+            htmlInput: { ...params.inputProps, 'aria-label': ariaLabel },
+          }}
+        />
+      )}
+    />
+  );
+};
+
 const MoveDialog = ({
   open,
   category,
@@ -1877,6 +1921,7 @@ const MoveDialog = ({
   onMove: (destination: string | null, amount: number) => void;
 }) => {
   const { t } = useTranslation();
+  const theme = useTheme();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
   const currencySymbol = useCurrencySymbol();
   const [amount, setAmount] = useState('');
@@ -1903,6 +1948,7 @@ const MoveDialog = ({
       fullWidth
       maxWidth="xs"
       aria-labelledby="year-plan-move-title"
+      slotProps={{ paper: { sx: planPaperSx(theme) } }}
     >
       <DialogHeader
         id="year-plan-move-title"
@@ -1940,31 +1986,18 @@ const MoveDialog = ({
               },
             }}
           />
-          <TextField
-            select
+          <CategoryAutocomplete
             label={t('budgetYear.planner.moveDialog.destination')}
             value={destination}
-            onChange={(event) => setDestination(event.target.value)}
-          >
-            <MenuItem value="out">
-              {t('budgetYear.planner.moveDialog.outOfBudget')}
-            </MenuItem>
-            {destinations.map((other) => (
-              <MenuItem
-                key={other.category_id.toString()}
-                value={other.category_id.toString()}
-              >
-                <Stack direction="row" alignItems="center" gap={1}>
-                  <CategoryIconBadge
-                    iconKey={other.icon_key}
-                    colorGradient={other.color_gradient}
-                    size="small"
-                  />
-                  {other.name}
-                </Stack>
-              </MenuItem>
-            ))}
-          </TextField>
+            options={[
+              {
+                id: 'out',
+                name: t('budgetYear.planner.moveDialog.outOfBudget'),
+              },
+              ...destinations.map(categoryOption),
+            ]}
+            onChange={setDestination}
+          />
         </Stack>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
