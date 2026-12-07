@@ -423,22 +423,26 @@ const BudgetCategoryRow = memo(function BudgetCategoryRow({
                 {category.name}
               </Button>
             </Tooltip>
-            {!expanded && (
-              <Box sx={{ mt: 0.5 }}>
-                <AnnualRowBadge annual={annual} />
-              </Box>
-            )}
-            <Typography
-              sx={{
-                fontSize: 12,
-                mt: 0.5,
-                color: breakdownValid ? 'text.secondary' : 'error.main',
-              }}
+            <Stack
+              direction="row"
+              alignItems="center"
+              gap={1}
+              sx={{ mt: 0.5, minWidth: 0 }}
             >
-              {items.length
-                ? t('budgetBreakdown.items', { count: items.length })
-                : t('budgetBreakdown.singleAmount')}
-            </Typography>
+              <Typography
+                noWrap
+                sx={{
+                  fontSize: 12,
+                  lineHeight: '18px',
+                  color: breakdownValid ? 'text.secondary' : 'error.main',
+                }}
+              >
+                {items.length
+                  ? t('budgetBreakdown.items', { count: items.length })
+                  : t('budgetBreakdown.singleAmount')}
+              </Typography>
+              {!expanded && <AnnualRowBadge annual={annual} />}
+            </Stack>
           </Box>
           <IconButton
             size="small"

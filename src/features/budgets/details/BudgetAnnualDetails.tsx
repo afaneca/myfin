@@ -268,10 +268,12 @@ export const AnnualRowBadge = ({ annual }: { annual?: BudgetRowAnnual }) => {
         icon={<CalendarMonthOutlined />}
         label={t(`budgetDetails.annual.alert.${alert}`)}
         sx={{
-          height: 22,
+          height: 18,
+          maxWidth: '100%',
           fontSize: 11,
           fontWeight: 600,
           borderRadius: 1,
+          '& .MuiChip-label': { px: 0.75 },
           color,
           bgcolor: alpha(color, 0.12),
           border: '1px solid',
