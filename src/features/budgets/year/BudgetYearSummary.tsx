@@ -1267,6 +1267,7 @@ const BudgetYearSummary = () => {
             <YearPulse
               summary={summary}
               overview={overview}
+              compact
               onLeftBudgetClick={hasLeftBudget ? scrollToLeftBudget : undefined}
             />
 

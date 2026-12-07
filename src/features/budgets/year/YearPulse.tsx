@@ -103,8 +103,10 @@ const YearChart = ({
       ...running.map((month) => Math.max(month.planned, month.spent)),
       0.01,
     ) * CHART_HEADROOM;
-  // Each month sits in the middle of its column, right above its initial.
-  const x = (index: number) => ((index + 0.5) / 12) * CHART_WIDTH;
+  // January sits on the left edge and December on the right one, so the chart lines up with the
+  // legend and the rest of the card instead of leaving half a column empty on each side.
+  const share = (index: number) => index / 11;
+  const x = (index: number) => share(index) * CHART_WIDTH;
   const y = (value: number) => height - (value / max) * height;
   const path = (values: number[]) =>
     values
@@ -202,7 +204,7 @@ const YearChart = ({
           <Box
             sx={{
               position: 'absolute',
-              left: `${((lastMonth - 0.5) / 12) * 100}%`,
+              left: `${share(lastMonth - 1) * 100}%`,
               top: y(current.spent),
               width: 9,
               height: 9,
@@ -217,18 +219,23 @@ const YearChart = ({
       </Box>
       <Box
         aria-hidden="true"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
-          mt: 0.75,
-        }}
+        sx={{ position: 'relative', height: 15, mt: 0.75 }}
       >
         {months.map((_, index) => (
           <Typography
             key={getMonthsShortName(index + 1)}
             sx={{
+              position: 'absolute',
+              left: `${share(index) * 100}%`,
+              // Centred under its point, except at the edges, where it lines up with them.
+              transform:
+                index === 0
+                  ? 'none'
+                  : index === 11
+                    ? 'translateX(-100%)'
+                    : 'translateX(-50%)',
               fontSize: 10,
-              textAlign: 'center',
+              lineHeight: '15px',
               color:
                 index + 1 === lastMonth ? 'text.primary' : 'text.secondary',
               fontWeight: index + 1 === lastMonth ? 700 : 400,
