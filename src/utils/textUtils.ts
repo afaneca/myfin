@@ -7,15 +7,27 @@ export const formatStringAsCurrency = (
   return formatNumberAsCurrency(parseFloat(text), currency);
 };
 
+// Building an Intl.NumberFormat is far more expensive than using one, and
+// screens such as the budget matrix format thousands of amounts per render.
+const currencyFormatters = new Map<string, Intl.NumberFormat>();
+
+const getCurrencyFormatter = (currency: string) => {
+  let formatter = currencyFormatters.get(currency);
+  if (!formatter) {
+    formatter = Intl.NumberFormat('en', {
+      style: 'currency',
+      currency: currency,
+    });
+    currencyFormatters.set(currency, formatter);
+  }
+  return formatter;
+};
+
 export const formatNumberAsCurrency = (
   text: number,
   currency: string = localStore.getSessionData().currency ?? 'EUR',
 ) => {
-  const formatter = Intl.NumberFormat('en', {
-    style: 'currency',
-    currency: currency,
-  });
-  return formatter.format(text);
+  return getCurrencyFormatter(currency).format(text);
 };
 
 export const isNumber = (value: unknown) => {

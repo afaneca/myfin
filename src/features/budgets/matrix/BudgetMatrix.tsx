@@ -1,4 +1,3 @@
-import BudgetBreakdownEditor from '../BudgetBreakdownEditor.tsx';
 import {
   Add,
   Edit,
@@ -8,7 +7,6 @@ import {
   LockOpen,
   Refresh,
   RestartAlt,
-  Save,
   Search,
   Visibility,
 } from '@mui/icons-material';
@@ -24,7 +22,6 @@ import {
   FormControl,
   IconButton,
   InputAdornment,
-  InputBase,
   InputLabel,
   MenuItem,
   Paper,
@@ -36,7 +33,16 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import PageHeader from '../../../components/PageHeader.tsx';
@@ -60,7 +66,7 @@ import {
   useUpdateBudgetStatus,
 } from '../../../services/budget/budgetHooks.ts';
 import type {
-  BudgetCategoryTooltipData,
+  BudgetBreakdownItem,
   BudgetMatrixCategory,
   BudgetMatrixItem,
   BudgetMatrixResponse,
@@ -71,18 +77,18 @@ import { TransactionType } from '../../../services/trx/trxServices.ts';
 import { getMonthsFullName } from '../../../utils/dateUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import { BudgetCategoryTooltipContent } from '../details/BudgetCategoryRow.tsx';
+import BudgetMatrixCell, {
+  type CellState,
+  getCellKey,
+  getTooltipCategory,
+  type MatrixCellActions,
+  type MatrixCellBudget,
+} from './BudgetMatrixCell.tsx';
 
 type SummaryBudget = {
   budget_id: bigint;
   month: number;
   year: number;
-};
-
-type CellStatus = 'idle' | 'saving' | 'saved' | 'error';
-type CellState = {
-  status: CellStatus;
-  previous: number;
-  retryValue: number;
 };
 
 type TransactionCell = {
@@ -99,13 +105,6 @@ const idsMatch = (
   first: bigint | number | string,
   second: bigint | number | string,
 ) => first.toString() === second.toString();
-
-const getCellKey = (
-  budgetId: bigint | number | string,
-  categoryId: bigint | number | string,
-  isExpense: boolean,
-) =>
-  `${budgetId.toString()}-${categoryId.toString()}-${isExpense ? 'expense' : 'income'}`;
 
 const sortBudgets = <T extends SummaryBudget>(budgets: T[]) =>
   [...budgets].sort((a, b) => a.year - b.year || a.month - b.month);
@@ -340,61 +339,73 @@ function BudgetMatrixError(props: {
   );
 }
 
-function MatrixCategoryTitle(props: {
+const categoryLabelSx = {
+  display: 'flex',
+  alignItems: 'center',
+  position: 'sticky',
+  left: 0,
+  zIndex: 1,
+  borderBottom: '1px solid',
+  borderColor: 'divider',
+  px: 1,
+  minHeight: 32,
+  bgcolor: 'background.paper',
+} as const;
+
+const MatrixCategoryLabel = memo(function MatrixCategoryLabel(props: {
   category: BudgetMatrixCategory;
   isExpense: boolean;
-  referenceBudget: BudgetMatrixItem | undefined;
-  referenceValues: Map<string, BudgetMatrixValue>;
-  muted?: boolean;
+  referenceMonth: number | undefined;
+  referenceYear: number | undefined;
+  referenceValue: BudgetMatrixValue | undefined;
 }) {
   const { t } = useTranslation();
-  const matrixValue = props.referenceValues.get(
-    props.category.category_id.toString(),
+  const muted = props.category.exclude_from_budgets === 1;
+  const tooltipCategory = getTooltipCategory(
+    props.category,
+    props.referenceValue,
   );
-  const tooltipCategory = getTooltipCategory(props.category, matrixValue);
 
   return (
-    <Tooltip
-      placement="right"
-      enterDelay={350}
-      title={
-        tooltipCategory && props.referenceBudget ? (
-          <BudgetCategoryTooltipContent
-            category={tooltipCategory}
-            isDebit={props.isExpense}
-            month={props.referenceBudget.month}
-            year={props.referenceBudget.year}
-            t={t}
+    <Box sx={categoryLabelSx}>
+      <Stack direction="row" alignItems="center" gap={0.5} minWidth={0}>
+        <Box sx={{ opacity: muted ? 0.48 : 1 }}>
+          <CategoryIconBadge
+            iconKey={props.category.icon_key}
+            colorGradient={props.category.color_gradient}
+            size="small"
           />
-        ) : undefined
-      }
-    >
-      <Typography
-        variant="body2"
-        fontSize="0.8125rem"
-        noWrap
-        sx={{ cursor: 'help', opacity: props.muted ? 0.48 : 1 }}
-      >
-        {props.category.name}
-      </Typography>
-    </Tooltip>
+        </Box>
+        <Tooltip
+          placement="right"
+          enterDelay={350}
+          title={
+            tooltipCategory &&
+            props.referenceMonth !== undefined &&
+            props.referenceYear !== undefined ? (
+              <BudgetCategoryTooltipContent
+                category={tooltipCategory}
+                isDebit={props.isExpense}
+                month={props.referenceMonth}
+                year={props.referenceYear}
+                t={t}
+              />
+            ) : undefined
+          }
+        >
+          <Typography
+            variant="body2"
+            fontSize="0.8125rem"
+            noWrap
+            sx={{ cursor: 'help', opacity: muted ? 0.48 : 1 }}
+          >
+            {props.category.name}
+          </Typography>
+        </Tooltip>
+      </Stack>
+    </Box>
   );
-}
-
-const getTooltipCategory = (
-  category: BudgetMatrixCategory,
-  value: BudgetMatrixValue | undefined,
-): BudgetCategoryTooltipData | undefined =>
-  value
-    ? {
-        ...category,
-        ...value.tooltip,
-        planned_amount_credit: value.planned_amount_credit,
-        planned_amount_debit: value.planned_amount_debit,
-        current_amount_credit: value.current_amount_credit,
-        current_amount_debit: value.current_amount_debit,
-      }
-    : undefined;
+});
 
 function AddMonthDialog(props: {
   open: boolean;
@@ -714,22 +725,8 @@ function BudgetMatrix() {
       income: sortByPlannedAmount(filteredCategories, false),
     };
   }, [allCategories, categoryQuery, matrix?.budgets]);
-  const visibleCategoryIds = useMemo(
-    () =>
-      new Set(
-        categoriesByDirection.expense.map((category) =>
-          category.category_id.toString(),
-        ),
-      ),
-    [categoriesByDirection.expense],
-  );
-  const flatCategories = useMemo(
-    () => [
-      ...(expensesExpanded ? categoriesByDirection.expense : []),
-      ...(incomeExpanded ? categoriesByDirection.income : []),
-    ],
-    [categoriesByDirection, expensesExpanded, incomeExpanded],
-  );
+  const totalRowCount =
+    categoriesByDirection.expense.length + categoriesByDirection.income.length;
   const categoryValuesByBudget = useMemo(() => {
     const valuesByBudget = new Map<string, Map<string, BudgetMatrixValue>>();
     for (const budget of matrix?.budgets || []) {
@@ -746,22 +743,44 @@ function BudgetMatrix() {
     return valuesByBudget;
   }, [matrix?.budgets]);
   const referenceBudget = matrix?.budgets.at(-1);
-  const referenceValues = useMemo(
+  const referenceValues = referenceBudget
+    ? categoryValuesByBudget.get(referenceBudget.budget_id.toString())
+    : undefined;
+  // Cells receive a small budget descriptor instead of the whole budget, so
+  // editing one value (which rebuilds that budget's totals) does not change
+  // the props of every other cell in the same month.
+  const cellBudgetCache = useRef(new Map<string, MatrixCellBudget>());
+  const cellBudgets = useMemo(
     () =>
-      new Map(
-        (referenceBudget?.categories || []).map((value) => [
-          value.category_id.toString(),
-          value,
-        ]),
-      ),
-    [referenceBudget?.categories],
+      (matrix?.budgets || []).map((budget) => {
+        const cacheKey = `${budget.budget_id.toString()}-${budget.month}-${budget.year}-${budget.is_open}`;
+        let cellBudget = cellBudgetCache.current.get(cacheKey);
+        if (!cellBudget) {
+          cellBudget = {
+            budgetId: budget.budget_id,
+            month: budget.month,
+            year: budget.year,
+            isOpen: budget.is_open,
+          };
+          cellBudgetCache.current.set(cacheKey, cellBudget);
+        }
+        return cellBudget;
+      }),
+    [matrix?.budgets],
   );
+
+  const removeDraft = (key: string) =>
+    setCellDrafts((current) => {
+      if (!(key in current)) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
 
   const updateLocalCategory = (
     budgetId: bigint,
     categoryId: bigint,
-    amount: number,
-    isExpense: boolean,
+    changes: Partial<BudgetMatrixValue>,
   ) => {
     setMatrix((current) => {
       if (!current) return current;
@@ -774,12 +793,7 @@ function BudgetMatrix() {
         if (!idsMatch(budget.budget_id, budgetId)) return budget;
         const categories = budget.categories.map((value) =>
           idsMatch(value.category_id, categoryId)
-            ? {
-                ...value,
-                ...(isExpense
-                  ? { planned_amount_debit: amount }
-                  : { planned_amount_credit: amount }),
-              }
+            ? { ...value, ...changes }
             : value,
         );
         const totals = categories.reduce(
@@ -811,13 +825,21 @@ function BudgetMatrix() {
     });
   };
 
+  const plannedChange = (
+    amount: number,
+    isExpense: boolean,
+  ): Partial<BudgetMatrixValue> =>
+    isExpense
+      ? { planned_amount_debit: amount }
+      : { planned_amount_credit: amount };
+
   const commitCell = async (
-    budget: BudgetMatrixItem,
+    budget: MatrixCellBudget,
     category: BudgetMatrixCategory,
     isExpense: boolean,
     rawValue: string,
   ) => {
-    if (!budget.is_open) return;
+    if (!budget.isOpen) return;
     const parsed = Number(rawValue.replace(',', '.'));
     if (!Number.isFinite(parsed)) {
       snackbar.showSnackbar(
@@ -827,9 +849,9 @@ function BudgetMatrix() {
       return;
     }
     const value = Math.round(parsed * 100) / 100;
-    const key = getCellKey(budget.budget_id, category.category_id, isExpense);
+    const key = getCellKey(budget.budgetId, category.category_id, isExpense);
     const categoryValue = categoryValuesByBudget
-      .get(budget.budget_id.toString())
+      .get(budget.budgetId.toString())
       ?.get(category.category_id.toString());
     const previous = categoryValue
       ? isExpense
@@ -843,15 +865,14 @@ function BudgetMatrix() {
       [key]: { status: 'saving', previous, retryValue: value },
     }));
     updateLocalCategory(
-      budget.budget_id,
+      budget.budgetId,
       category.category_id,
-      value,
-      isExpense,
+      plannedChange(value, isExpense),
     );
     const persist = async () => {
       try {
         await updateCell.mutateAsync({
-          budget_id: budget.budget_id,
+          budget_id: budget.budgetId,
           category_id: category.category_id,
           ...(isExpense
             ? { planned_expense: value }
@@ -862,18 +883,13 @@ function BudgetMatrix() {
           ...current,
           [key]: { status: 'saved', previous: value, retryValue: value },
         }));
-        setCellDrafts((current) => {
-          const next = { ...current };
-          delete next[key];
-          return next;
-        });
+        removeDraft(key);
       } catch {
         if (cellRequestVersions.current.get(key) !== requestVersion) return;
         updateLocalCategory(
-          budget.budget_id,
+          budget.budgetId,
           category.category_id,
-          previous,
-          isExpense,
+          plannedChange(previous, isExpense),
         );
         setCellStates((current) => ({
           ...current,
@@ -899,56 +915,140 @@ function BudgetMatrix() {
     }
   };
 
-  const focusCell = (row: number, column: number) => {
-    const input = matrixRef.current?.querySelector(
-      '[data-matrix-row=' + row + '][data-matrix-col=' + column + ']',
-    ) as HTMLInputElement | null;
-    input?.focus();
-    input?.select();
+  // Rows keep a fixed index whether or not their section is collapsed, so
+  // keyboard navigation skips rows that are currently hidden.
+  const focusCell = (row: number, column: number, step: -1 | 1) => {
+    for (
+      let target = row;
+      target >= 0 && target < totalRowCount;
+      target += step
+    ) {
+      const input = matrixRef.current?.querySelector<HTMLInputElement>(
+        `[data-matrix-row="${target}"][data-matrix-col="${column}"]`,
+      );
+      if (input && input.getClientRects().length > 0) {
+        input.focus();
+        input.select();
+        return;
+      }
+    }
   };
 
   const handleCellKeyDown = (
     event: React.KeyboardEvent<HTMLElement>,
     row: number,
     column: number,
-    budget: BudgetMatrixItem,
+    budget: MatrixCellBudget,
     category: BudgetMatrixCategory,
     isExpense: boolean,
   ) => {
     if (event.key === 'Enter') {
       event.preventDefault();
       const input = event.currentTarget as HTMLInputElement;
-      const key = getCellKey(budget.budget_id, category.category_id, isExpense);
+      const key = getCellKey(budget.budgetId, category.category_id, isExpense);
       ignoreBlur.current.add(key);
       void commitCell(budget, category, isExpense, input.value);
       input.blur();
-      focusCell(Math.min(flatCategories.length - 1, row + 1), column);
+      focusCell(row + 1, column, 1);
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
-      focusCell(
-        Math.max(
-          0,
-          Math.min(
-            flatCategories.length - 1,
-            row + (event.key === 'ArrowDown' ? 1 : -1),
-          ),
-        ),
-        column,
-      );
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      focusCell(row + step, column, step);
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
-      focusCell(
-        row,
-        Math.max(
-          0,
-          Math.min(
-            orderedSelectedBudgetIds.length - 1,
-            column + (event.key === 'ArrowRight' ? 1 : -1),
-          ),
-        ),
-      );
+      const target = column + (event.key === 'ArrowRight' ? 1 : -1);
+      if (target >= 0 && target < orderedSelectedBudgetIds.length) {
+        focusCell(row, target, 1);
+      }
     }
   };
+
+  const saveBreakdown = async (
+    budget: MatrixCellBudget,
+    category: BudgetMatrixCategory,
+    isExpense: boolean,
+    items: BudgetBreakdownItem[],
+    amount: number,
+  ) => {
+    const key = getCellKey(budget.budgetId, category.category_id, isExpense);
+    const pending = cellRequestChains.current.get(key);
+    if (pending) await pending;
+    await updateCell.mutateAsync({
+      budget_id: budget.budgetId,
+      category_id: category.category_id,
+      ...(isExpense
+        ? { expense_items: items, planned_expense: amount }
+        : { income_items: items, planned_income: amount }),
+    });
+    updateLocalCategory(budget.budgetId, category.category_id, {
+      ...plannedChange(amount, isExpense),
+      ...(isExpense ? { expense_items: items } : { income_items: items }),
+    });
+    removeDraft(key);
+  };
+
+  const latestCellHandlers = useRef({
+    commitCell,
+    handleCellKeyDown,
+    saveBreakdown,
+  });
+  useLayoutEffect(() => {
+    latestCellHandlers.current = {
+      commitCell,
+      handleCellKeyDown,
+      saveBreakdown,
+    };
+  });
+  const closeBreakdown = useCallback(() => setBreakdownKey(null), []);
+  const cellActions = useMemo<MatrixCellActions>(
+    () => ({
+      setDraft: (key, value) =>
+        setCellDrafts((current) => ({ ...current, [key]: value })),
+      commit: (budget, category, isExpense, rawValue) =>
+        void latestCellHandlers.current.commitCell(
+          budget,
+          category,
+          isExpense,
+          rawValue,
+        ),
+      blur: (key, budget, category, isExpense, rawValue) => {
+        if (ignoreBlur.current.delete(key)) return;
+        void latestCellHandlers.current.commitCell(
+          budget,
+          category,
+          isExpense,
+          rawValue,
+        );
+      },
+      keyDown: (event, row, column, budget, category, isExpense) =>
+        latestCellHandlers.current.handleCellKeyDown(
+          event,
+          row,
+          column,
+          budget,
+          category,
+          isExpense,
+        ),
+      openBreakdown: (key) => setBreakdownKey(key),
+      closeBreakdown,
+      saveBreakdown: (budget, category, isExpense, items, amount) =>
+        latestCellHandlers.current.saveBreakdown(
+          budget,
+          category,
+          isExpense,
+          items,
+          amount,
+        ),
+      openTransactions: (budget, category, isExpense) =>
+        setActiveTransaction({
+          category,
+          month: budget.month,
+          year: budget.year,
+          type: isExpense ? TransactionType.Expense : TransactionType.Income,
+        }),
+    }),
+    [closeBreakdown],
+  );
 
   const openDescription = (
     event: React.MouseEvent<HTMLElement>,
@@ -1141,277 +1241,6 @@ function BudgetMatrix() {
     </Box>
   );
 
-  const renderCategoryCells = (
-    category: BudgetMatrixCategory,
-    row: number,
-    budgetIndex: number,
-    isExpense: boolean,
-  ) => {
-    const budget = matrix?.budgets[budgetIndex];
-    if (!budget) return null;
-    const value = categoryValuesByBudget
-      .get(budget.budget_id.toString())
-      ?.get(category.category_id.toString());
-    if (!value) return null;
-    const planned = isExpense
-      ? value.planned_amount_debit
-      : value.planned_amount_credit;
-    const actual = isExpense
-      ? value.current_amount_debit
-      : value.current_amount_credit;
-    const balance = isExpense ? planned - actual : actual - planned;
-    const key = getCellKey(budget.budget_id, category.category_id, isExpense);
-    const state = cellStates[key];
-    const items = (isExpense ? value.expense_items : value.income_items) ?? [];
-    const muted = category.exclude_from_budgets === 1;
-    const tooltipCategory = getTooltipCategory(category, value);
-    return (
-      <Box
-        key={key}
-        sx={{
-          display: 'contents',
-          '& > *': { opacity: muted ? 0.48 : 1 },
-        }}
-      >
-        <Tooltip
-          placement="right"
-          enterDelay={350}
-          disableHoverListener
-          disableTouchListener
-          title={
-            tooltipCategory ? (
-              <BudgetCategoryTooltipContent
-                category={tooltipCategory}
-                isDebit={isExpense}
-                month={budget.month}
-                year={budget.year}
-                t={t}
-              />
-            ) : undefined
-          }
-        >
-          <InputBase
-            value={cellDrafts[key] ?? String(planned)}
-            disabled={!budget.is_open}
-            readOnly={items.length > 0}
-            onClick={() => {
-              if (items.length) setBreakdownKey(key);
-            }}
-            onChange={(event) =>
-              setCellDrafts((current) => ({
-                ...current,
-                [key]: event.target.value,
-              }))
-            }
-            onBlur={(event) => {
-              if (cellDrafts[key] !== undefined) {
-                const keyWasCommitted = ignoreBlur.current.delete(key);
-                if (keyWasCommitted) return;
-                void commitCell(
-                  budget,
-                  category,
-                  isExpense,
-                  event.target.value,
-                );
-              }
-            }}
-            onKeyDown={(event) => {
-              if (
-                items.length &&
-                (event.key === 'Enter' || event.key === ' ')
-              ) {
-                event.preventDefault();
-                setBreakdownKey(key);
-                return;
-              }
-              handleCellKeyDown(
-                event,
-                row,
-                budgetIndex,
-                budget,
-                category,
-                isExpense,
-              );
-            }}
-            inputProps={{
-              'aria-label':
-                category.name + ' ' + t('budgetMatrix.budgetedValue'),
-              'data-matrix-row': row,
-              'data-matrix-col': budgetIndex,
-              inputMode: 'decimal',
-            }}
-            startAdornment={
-              <BudgetBreakdownEditor
-                open={breakdownKey === key}
-                onOpen={() => setBreakdownKey(key)}
-                onClose={() => setBreakdownKey(null)}
-                title={`${category.name} · ${t(isExpense ? 'common.debit' : 'common.credit')}`}
-                items={items}
-                total={planned}
-                readOnly={!budget.is_open}
-                compact
-                onSave={async (next, amount) => {
-                  const pending = cellRequestChains.current.get(key);
-                  if (pending) await pending;
-                  await updateCell.mutateAsync({
-                    budget_id: budget.budget_id,
-                    category_id: category.category_id,
-                    ...(isExpense
-                      ? { expense_items: next, planned_expense: amount }
-                      : { income_items: next, planned_income: amount }),
-                  });
-                  updateLocalCategory(
-                    budget.budget_id,
-                    category.category_id,
-                    amount,
-                    isExpense,
-                  );
-                  setMatrix((current) =>
-                    current
-                      ? {
-                          ...current,
-                          budgets: current.budgets.map((b) =>
-                            b.budget_id === budget.budget_id
-                              ? {
-                                  ...b,
-                                  categories: b.categories.map((c) =>
-                                    c.category_id === category.category_id
-                                      ? {
-                                          ...c,
-                                          ...(isExpense
-                                            ? { expense_items: next }
-                                            : { income_items: next }),
-                                        }
-                                      : c,
-                                  ),
-                                }
-                              : b,
-                          ),
-                        }
-                      : current,
-                  );
-                  setCellDrafts((current) => {
-                    const nextDrafts = { ...current };
-                    delete nextDrafts[key];
-                    return nextDrafts;
-                  });
-                }}
-              />
-            }
-            endAdornment={
-              state?.status === 'saved' ? (
-                <Save
-                  sx={{
-                    mr: 0.25,
-                    fontSize: 12,
-                    color: 'success.main',
-                    opacity: 0.5,
-                  }}
-                />
-              ) : state?.status === 'saving' ? (
-                <CircularProgress size={13} />
-              ) : state?.status === 'error' ? (
-                <Tooltip title={t('budgetMatrix.retry')}>
-                  <IconButton
-                    size="small"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() =>
-                      void commitCell(
-                        budget,
-                        category,
-                        isExpense,
-                        String(state.retryValue),
-                      )
-                    }
-                  >
-                    <Refresh fontSize="small" color="error" />
-                  </IconButton>
-                </Tooltip>
-              ) : null
-            }
-            sx={{
-              px: 0.5,
-              minWidth: 0,
-              height: 32,
-              borderLeft: '2px solid',
-              borderBottom: '1px solid',
-              borderColor: 'divider',
-              borderRadius: 0,
-              fontSize: '0.8125rem',
-              fontVariantNumeric: 'tabular-nums',
-              '&:hover': { bgcolor: 'action.hover' },
-              '&.Mui-focused': {
-                bgcolor: 'action.selected',
-                outline: '1px solid',
-                outlineColor: 'primary.main',
-              },
-              '& input': { p: 0, textAlign: 'right' },
-            }}
-          />
-        </Tooltip>
-        <Tooltip
-          title={
-            <Box sx={{ textAlign: 'center' }}>
-              {t('budgetMatrix.viewTransactions', {
-                month: `${getMonthsFullName(budget.month)} ${budget.year}`,
-              })}
-            </Box>
-          }
-          placement="top"
-          enterDelay={350}
-        >
-          <Button
-            size="small"
-            color="inherit"
-            onClick={() =>
-              setActiveTransaction({
-                category,
-                month: budget.month,
-                year: budget.year,
-                type: isExpense
-                  ? TransactionType.Expense
-                  : TransactionType.Income,
-              })
-            }
-            sx={{
-              justifyContent: 'flex-end',
-              minWidth: 0,
-              minHeight: 32,
-              fontSize: '0.8125rem',
-              fontVariantNumeric: 'tabular-nums',
-              borderRadius: 0,
-              borderLeft: '1px solid',
-              borderBottom: '1px solid',
-              borderColor: 'divider',
-              color: 'text.secondary',
-            }}
-          >
-            {formatCurrency.invoke(actual)}
-          </Button>
-        </Tooltip>
-        <Typography
-          variant="body2"
-          textAlign="right"
-          pr={1}
-          color={balance < 0 ? 'error.main' : 'success.main'}
-          display="flex"
-          alignItems="center"
-          justifyContent="flex-end"
-          minHeight={32}
-          sx={{
-            borderLeft: '1px solid',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            fontSize: '0.8125rem',
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          {formatCurrency.invoke(balance)}
-        </Typography>
-      </Box>
-    );
-  };
-
   const renderSection = (
     title: string,
     categories: BudgetMatrixCategory[],
@@ -1419,7 +1248,6 @@ function BudgetMatrix() {
     isExpense: boolean,
     expanded: boolean,
     onToggle: () => void,
-    visibleIds: Set<string>,
   ) => (
     <>
       <Box sx={{ display: 'contents' }}>
@@ -1513,58 +1341,46 @@ function BudgetMatrix() {
         aria-hidden={!expanded}
       >
         {categories.map((category, categoryIndex) => {
-          const visible = visibleIds.has(category.category_id.toString());
+          const categoryId = category.category_id.toString();
           const row = startRow + categoryIndex;
           return (
             <Box
-              key={`${isExpense ? 'expense' : 'income'}-${category.category_id.toString()}`}
-              sx={{
-                display: visible ? 'contents' : 'none',
-              }}
+              key={`${isExpense ? 'expense' : 'income'}-${categoryId}`}
+              sx={{ display: 'contents' }}
             >
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  position: 'sticky',
-                  left: 0,
-                  zIndex: 1,
-                  borderBottom: '1px solid',
-                  borderColor: 'divider',
-                  px: 1,
-                  minHeight: 32,
-                  bgcolor: 'background.paper',
-                }}
-              >
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  gap={0.5}
-                  minWidth={0}
-                >
-                  <Box
-                    sx={{
-                      opacity: category.exclude_from_budgets === 1 ? 0.48 : 1,
-                    }}
-                  >
-                    <CategoryIconBadge
-                      iconKey={category.icon_key}
-                      colorGradient={category.color_gradient}
-                      size="small"
-                    />
-                  </Box>
-                  <MatrixCategoryTitle
+              <MatrixCategoryLabel
+                category={category}
+                isExpense={isExpense}
+                referenceMonth={referenceBudget?.month}
+                referenceYear={referenceBudget?.year}
+                referenceValue={referenceValues?.get(categoryId)}
+              />
+              {cellBudgets.map((cellBudget, budgetIndex) => {
+                const value = categoryValuesByBudget
+                  .get(cellBudget.budgetId.toString())
+                  ?.get(categoryId);
+                if (!value) return null;
+                const key = getCellKey(
+                  cellBudget.budgetId,
+                  category.category_id,
+                  isExpense,
+                );
+                return (
+                  <BudgetMatrixCell
+                    key={key}
                     category={category}
+                    budget={cellBudget}
+                    value={value}
                     isExpense={isExpense}
-                    muted={category.exclude_from_budgets === 1}
-                    referenceBudget={referenceBudget}
-                    referenceValues={referenceValues}
+                    row={row}
+                    column={budgetIndex}
+                    draft={cellDrafts[key]}
+                    state={cellStates[key]}
+                    breakdownOpen={breakdownKey === key}
+                    actions={cellActions}
                   />
-                </Stack>
-              </Box>
-              {orderedSelectedBudgetIds.map((_, budgetIndex) =>
-                renderCategoryCells(category, row, budgetIndex, isExpense),
-              )}
+                );
+              })}
             </Box>
           );
         })}
@@ -1872,19 +1688,17 @@ function BudgetMatrix() {
               startSectionTransition(() =>
                 setExpensesExpanded((current) => !current),
               ),
-            visibleCategoryIds,
           )}
           {renderSection(
             t('budgetMatrix.income'),
             categoriesByDirection.income,
-            expensesExpanded ? categoriesByDirection.expense.length : 0,
+            categoriesByDirection.expense.length,
             false,
             incomeExpanded,
             () =>
               startSectionTransition(() =>
                 setIncomeExpanded((current) => !current),
               ),
-            visibleCategoryIds,
           )}
         </Box>
       </Box>

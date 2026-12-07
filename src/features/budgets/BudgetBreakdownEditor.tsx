@@ -187,24 +187,19 @@ const BreakdownItemRow = memo(function BreakdownItemRow({
   );
 });
 
-export default function BudgetBreakdownEditor({
+function BreakdownEditorContent({
   open,
-  onOpen,
   onClose,
   title,
   items,
   total,
   readOnly,
-  compact,
   inline = false,
   onChange,
   onValidityChange,
   onSave,
 }: Props) {
   const { t } = useTranslation();
-  const actionLabel = items.length
-    ? t('budgetBreakdown.action', { count: items.length })
-    : t('budgetBreakdown.add');
   const format = useFormatNumberAsCurrency();
   const theme = useTheme();
   const mobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -599,33 +594,6 @@ export default function BudgetBreakdownEditor({
     );
   return (
     <>
-      <Button
-        size="small"
-        onClick={onOpen}
-        disabled={busy || (readOnly && !items.length)}
-        aria-label={`${title}: ${actionLabel}`}
-        title={actionLabel}
-        sx={
-          compact
-            ? {
-                minWidth: 0,
-                px: 0.25,
-                gap: 0.25,
-                fontSize: 10,
-                whiteSpace: 'nowrap',
-              }
-            : { textTransform: 'none' }
-        }
-      >
-        {compact ? (
-          <>
-            <FormatListBulleted sx={{ fontSize: 14 }} />
-            {items.length || '+'}
-          </>
-        ) : (
-          actionLabel
-        )}
-      </Button>
       <Dialog
         open={open}
         onClose={busy ? undefined : onClose}
@@ -687,6 +655,54 @@ export default function BudgetBreakdownEditor({
           </DialogActions>
         )}
       </Dialog>
+    </>
+  );
+}
+
+/**
+ * In dialog mode only the trigger button is rendered up front. The editor
+ * itself (state, media query listeners, dialog) mounts the first time it is
+ * opened, which keeps screens with many editors, like the budget matrix,
+ * cheap to render.
+ */
+export default function BudgetBreakdownEditor(props: Props) {
+  const { t } = useTranslation();
+  const [mounted, setMounted] = useState(props.open);
+  if (props.open && !mounted) setMounted(true);
+  if (props.inline) return <BreakdownEditorContent {...props} />;
+  const actionLabel = props.items.length
+    ? t('budgetBreakdown.action', { count: props.items.length })
+    : t('budgetBreakdown.add');
+  return (
+    <>
+      <Button
+        size="small"
+        onClick={props.onOpen}
+        disabled={props.readOnly && !props.items.length}
+        aria-label={`${props.title}: ${actionLabel}`}
+        title={actionLabel}
+        sx={
+          props.compact
+            ? {
+                minWidth: 0,
+                px: 0.25,
+                gap: 0.25,
+                fontSize: 10,
+                whiteSpace: 'nowrap',
+              }
+            : { textTransform: 'none' }
+        }
+      >
+        {props.compact ? (
+          <>
+            <FormatListBulleted sx={{ fontSize: 14 }} />
+            {props.items.length || '+'}
+          </>
+        ) : (
+          actionLabel
+        )}
+      </Button>
+      {mounted && <BreakdownEditorContent {...props} />}
     </>
   );
 }
