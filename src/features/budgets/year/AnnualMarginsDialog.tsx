@@ -1,4 +1,11 @@
-import { Add, Close, History, InfoOutlined, Search } from '@mui/icons-material';
+import {
+  Add,
+  Close,
+  History,
+  InfoOutlined,
+  Search,
+  Tune,
+} from '@mui/icons-material';
 import {
   Alert,
   alpha,
@@ -31,9 +38,11 @@ import CategoryIconBadge from '../../../services/category/CategoryIconBadge.tsx'
 import { CategoryStatus } from '../../../services/category/categoryServices.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import {
+  AccentStat,
   CategoryTile,
-  figureSx,
-  yearBoardSx,
+  categoryAccentSx,
+  categoryGradient,
+  DialogHero,
   yearCardSx,
 } from './AnnualPlanBlocks.tsx';
 
@@ -204,7 +213,15 @@ const AnnualMarginsDialog = ({ year, open, onClose, yearBudgets }: Props) => {
   };
 
   const isLoading = configRequest.isLoading || categoriesRequest.isLoading;
-  const board = yearBoardSx(theme);
+  const accent = theme.palette.primary.main;
+  const marginShares = tracked
+    .map((category) => {
+      const id = category.category_id.toString();
+      const value = parseMargin(draft[id]?.margin ?? '0');
+      return { category, value: Number.isFinite(value) ? value : 0 };
+    })
+    .filter((item) => item.value > 0);
+  const sharesTotal = marginShares.reduce((sum, item) => sum + item.value, 0);
 
   return (
     <Dialog
@@ -214,57 +231,57 @@ const AnnualMarginsDialog = ({ year, open, onClose, yearBudgets }: Props) => {
       maxWidth="sm"
       aria-labelledby="annual-margins-title"
     >
-      <Stack
-        direction="row"
-        alignItems="flex-start"
-        gap={1}
-        sx={{ p: 3, pb: 2 }}
-      >
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography
-            id="annual-margins-title"
-            component="h2"
-            sx={{ fontSize: 20, fontWeight: 600 }}
-          >
-            {t('budgetYear.margins.title', { year })}
-          </Typography>
-          <Typography sx={{ fontSize: 13, color: 'text.secondary', mt: 0.5 }}>
-            {t('budgetYear.margins.subtitle')}
-          </Typography>
-        </Box>
-        <Tooltip title={t('budgetYear.margins.help')}>
-          <IconButton
-            aria-label={t('budgetYear.margins.help')}
-            aria-expanded={showHelp}
-            onClick={() => setShowHelp((value) => !value)}
-            sx={{ color: showHelp ? 'primary.main' : 'text.secondary' }}
-          >
-            <InfoOutlined />
-          </IconButton>
-        </Tooltip>
-        <IconButton
-          aria-label={t('common.close')}
-          onClick={onClose}
-          sx={{ color: 'text.secondary' }}
-        >
-          <Close />
-        </IconButton>
-      </Stack>
+      <DialogHero
+        id="annual-margins-title"
+        title={t('budgetYear.margins.title', { year })}
+        subtitle={t('budgetYear.margins.subtitle')}
+        icon={<Tune />}
+        color={accent}
+        actions={
+          <>
+            <Tooltip title={t('budgetYear.margins.help')}>
+              <IconButton
+                aria-label={t('budgetYear.margins.help')}
+                aria-expanded={showHelp}
+                onClick={() => setShowHelp((value) => !value)}
+                sx={{ color: showHelp ? accent : 'text.secondary' }}
+              >
+                <InfoOutlined />
+              </IconButton>
+            </Tooltip>
+            <IconButton
+              aria-label={t('common.close')}
+              onClick={onClose}
+              sx={{ color: 'text.secondary', mr: -1 }}
+            >
+              <Close />
+            </IconButton>
+          </>
+        }
+      />
 
       <DialogContent sx={{ pt: 0 }}>
         <Stack gap={2}>
           <Collapse in={showHelp}>
-            <Typography
+            <Stack
+              direction="row"
+              gap={1.25}
               sx={{
                 fontSize: 13,
+                lineHeight: 1.5,
                 color: 'text.secondary',
-                bgcolor: alpha(theme.palette.text.primary, 0.04),
-                borderRadius: 1,
+                bgcolor: alpha(theme.palette.info.main, 0.08),
+                border: '1px solid',
+                borderColor: alpha(theme.palette.info.main, 0.24),
+                borderRadius: 2,
                 p: 1.5,
               }}
             >
-              {t('budgetYear.margins.description')}
-            </Typography>
+              <InfoOutlined
+                sx={{ fontSize: 18, color: 'info.main', mt: 0.125 }}
+              />
+              <span>{t('budgetYear.margins.description')}</span>
+            </Stack>
           </Collapse>
           {config?.inherited && config.inherited_from_year && (
             <Alert severity="info" icon={<History fontSize="small" />}>
@@ -291,28 +308,70 @@ const AnnualMarginsDialog = ({ year, open, onClose, yearBudgets }: Props) => {
                   gap: 1.5,
                 }}
               >
-                <Box sx={{ ...board, px: 2, py: 1.5 }}>
-                  <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
-                    {t('budgetYear.margins.trackedCount')}
-                  </Typography>
-                  <Typography sx={{ ...figureSx, fontSize: 24, mt: 0.5 }}>
-                    {tracked.length}
-                  </Typography>
-                </Box>
-                <Box sx={{ ...board, px: 2, py: 1.5 }}>
-                  <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
-                    {t('budgetYear.margins.totalMargin')}
-                  </Typography>
-                  <Typography sx={{ ...figureSx, fontSize: 24, mt: 0.5 }}>
-                    {formatNumberAsCurrency.invoke(totalMargin)}
-                  </Typography>
-                </Box>
+                <AccentStat
+                  label={t('budgetYear.margins.trackedCount')}
+                  value={tracked.length}
+                  color={accent}
+                />
+                <AccentStat
+                  label={t('budgetYear.margins.totalMargin')}
+                  value={formatNumberAsCurrency.invoke(totalMargin)}
+                  color={theme.palette.success.main}
+                >
+                  {sharesTotal > 0 && (
+                    <Stack
+                      direction="row"
+                      sx={{
+                        mt: 1.25,
+                        height: 6,
+                        gap: '2px',
+                        borderRadius: 3,
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {marginShares.map(({ category, value }) => (
+                        <Tooltip
+                          key={category.category_id.toString()}
+                          title={`${category.name} · ${formatNumberAsCurrency.invoke(value)}`}
+                        >
+                          <Box
+                            sx={{
+                              width: `${(value / sharesTotal) * 100}%`,
+                              minWidth: 4,
+                              background:
+                                categoryGradient(category.color_gradient) ??
+                                theme.palette.success.main,
+                            }}
+                          />
+                        </Tooltip>
+                      ))}
+                    </Stack>
+                  )}
+                </AccentStat>
               </Box>
 
               <Stack gap={1}>
-                <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
-                  {t('budgetYear.margins.trackedTitle')}
-                </Typography>
+                <Stack direction="row" alignItems="center" gap={1}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                    {t('budgetYear.margins.trackedTitle')}
+                  </Typography>
+                  {tracked.length > 0 && (
+                    <Box
+                      component="span"
+                      sx={{
+                        px: 0.75,
+                        borderRadius: 1,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        lineHeight: '18px',
+                        color: accent,
+                        bgcolor: alpha(accent, 0.14),
+                      }}
+                    >
+                      {tracked.length}
+                    </Box>
+                  )}
+                </Stack>
                 {tracked.length === 0 && (
                   <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
                     {t('budgetYear.margins.noneTracked')}
@@ -328,6 +387,7 @@ const AnnualMarginsDialog = ({ year, open, onClose, yearBudgets }: Props) => {
                       key={id}
                       sx={{
                         ...yearCardSx(theme),
+                        ...categoryAccentSx(category.color_gradient),
                         display: 'grid',
                         gridTemplateColumns: {
                           xs: 'minmax(0, 1fr) 112px auto',
@@ -335,7 +395,7 @@ const AnnualMarginsDialog = ({ year, open, onClose, yearBudgets }: Props) => {
                         },
                         alignItems: 'center',
                         gap: 1.5,
-                        pl: 1.5,
+                        pl: 2,
                         pr: 1,
                         py: 1.25,
                         ...(invalid ? { borderColor: 'error.main' } : {}),
@@ -482,9 +542,11 @@ const AnnualMarginsDialog = ({ year, open, onClose, yearBudgets }: Props) => {
                             borderRadius: 18,
                             fontSize: 13,
                             color: 'text.primary',
-                            transition: 'border-color 150ms',
+                            transition:
+                              'border-color 150ms, background-color 150ms',
                             '&:hover, &.Mui-focusVisible': {
-                              borderColor: 'primary.main',
+                              borderColor: accent,
+                              bgcolor: alpha(accent, 0.08),
                             },
                           }}
                         >

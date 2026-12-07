@@ -1,5 +1,6 @@
 import {
   Add,
+  CallSplit,
   Close,
   DeleteOutline,
   ExpandMore,
@@ -39,7 +40,13 @@ import {
 import { useGetCategories } from '../../../services/category/CategoryHooks.tsx';
 import CategoryIconBadge from '../../../services/category/CategoryIconBadge.tsx';
 import { CategoryStatus } from '../../../services/category/categoryServices.ts';
-import { CategoryTile, yearCardSx } from './AnnualPlanBlocks.tsx';
+import {
+  CategoryTile,
+  categoryAccentSx,
+  categoryGradient,
+  DialogHero,
+  yearCardSx,
+} from './AnnualPlanBlocks.tsx';
 
 type Props = {
   year: number;
@@ -251,6 +258,7 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
     (category) => !sourceIds.includes(category.category_id.toString()),
   );
   const colors = segmentColors(theme);
+  const accent = theme.palette.secondary.main;
 
   return (
     <Dialog
@@ -260,39 +268,30 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
       maxWidth="sm"
       aria-labelledby="surplus-routes-title"
     >
-      <Stack
-        direction="row"
-        alignItems="flex-start"
-        gap={1}
-        sx={{ p: 3, pb: 2 }}
-      >
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography
-            id="surplus-routes-title"
-            component="h2"
-            sx={{ fontSize: 20, fontWeight: 600 }}
+      <DialogHero
+        id="surplus-routes-title"
+        title={t('budgetYear.routes.title', { year })}
+        subtitle={t('budgetYear.routes.subtitle')}
+        icon={<CallSplit />}
+        color={accent}
+        actions={
+          <IconButton
+            aria-label={t('common.close')}
+            onClick={onClose}
+            sx={{ color: 'text.secondary', mr: -1 }}
           >
-            {t('budgetYear.routes.title', { year })}
-          </Typography>
-          <Typography sx={{ fontSize: 13, color: 'text.secondary', mt: 0.5 }}>
-            {t('budgetYear.routes.subtitle')}
-          </Typography>
-        </Box>
-        <IconButton
-          aria-label={t('common.close')}
-          onClick={onClose}
-          sx={{ color: 'text.secondary' }}
-        >
-          <Close />
-        </IconButton>
-      </Stack>
+            <Close />
+          </IconButton>
+        }
+      />
 
       <DialogContent sx={{ pt: 0 }}>
         <Stack gap={1.5}>
           <Box
             sx={{
               border: '1px solid',
-              borderColor: 'divider',
+              borderColor: alpha(theme.palette.info.main, 0.24),
+              bgcolor: alpha(theme.palette.info.main, 0.06),
               borderRadius: 2,
               overflow: 'hidden',
             }}
@@ -310,7 +309,7 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
                 fontWeight: 500,
               }}
             >
-              <InfoOutlined sx={{ fontSize: 18, color: 'text.secondary' }} />
+              <InfoOutlined sx={{ fontSize: 18, color: 'info.main' }} />
               <Box component="span" sx={{ flex: 1, textAlign: 'left' }}>
                 {t('budgetYear.routes.howItWorks')}
               </Box>
@@ -325,22 +324,41 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
             </ButtonBase>
             <Collapse in={showRules}>
               <Box
-                component="ul"
+                component="ol"
                 sx={{
                   m: 0,
-                  pl: 5.5,
-                  pr: 2,
+                  px: 1.75,
                   pb: 1.75,
+                  listStyle: 'none',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 0.75,
+                  gap: 1,
                   fontSize: 12,
-                  lineHeight: 1.45,
+                  lineHeight: 1.5,
                   color: 'text.secondary',
                 }}
               >
-                {RULE_KEYS.map((key) => (
-                  <li key={key}>{t(`budgetYear.routes.rules.${key}`)}</li>
+                {RULE_KEYS.map((key, index) => (
+                  <Stack component="li" key={key} direction="row" gap={1.25}>
+                    <Box
+                      aria-hidden="true"
+                      sx={{
+                        width: 20,
+                        height: 20,
+                        flexShrink: 0,
+                        display: 'grid',
+                        placeItems: 'center',
+                        borderRadius: '50%',
+                        fontSize: 11,
+                        fontWeight: 700,
+                        color: 'info.main',
+                        bgcolor: alpha(theme.palette.info.main, 0.16),
+                      }}
+                    >
+                      {index + 1}
+                    </Box>
+                    <span>{t(`budgetYear.routes.rules.${key}`)}</span>
+                  </Stack>
                 ))}
               </Box>
             </Collapse>
@@ -363,9 +381,67 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
           )}
 
           {!isLoading && sourceIds.length === 0 && (
-            <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
-              {t('budgetYear.routes.empty')}
-            </Typography>
+            <Stack
+              alignItems="center"
+              gap={1.5}
+              sx={{
+                py: 3,
+                px: 2,
+                textAlign: 'center',
+                borderRadius: 2,
+                border: '1px dashed',
+                borderColor: alpha(accent, 0.4),
+                background: `radial-gradient(circle at 50% 0%, ${alpha(accent, 0.14)}, transparent 70%)`,
+              }}
+            >
+              <Stack
+                direction="row"
+                alignItems="center"
+                gap={1}
+                aria-hidden="true"
+              >
+                <Box
+                  sx={{
+                    width: 40,
+                    height: 40,
+                    display: 'grid',
+                    placeItems: 'center',
+                    borderRadius: 1.5,
+                    color: accent,
+                    bgcolor: alpha(accent, 0.16),
+                  }}
+                >
+                  <CallSplit sx={{ transform: 'rotate(90deg)' }} />
+                </Box>
+                <Stack gap={0.5}>
+                  {[colors[0], colors[2]].map((color, index) => (
+                    <Box
+                      key={color}
+                      sx={{
+                        width: index === 0 ? 56 : 36,
+                        height: 8,
+                        borderRadius: 4,
+                        bgcolor: color,
+                      }}
+                    />
+                  ))}
+                </Stack>
+              </Stack>
+              <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+                {t('budgetYear.routes.empty')}
+              </Typography>
+              {pickableSources.length > 0 && !isPickingSource && (
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  disableElevation
+                  startIcon={<Add />}
+                  onClick={() => setPickingSource(true)}
+                >
+                  {t('budgetYear.routes.addSource')}
+                </Button>
+              )}
+            </Stack>
           )}
 
           {!isLoading &&
@@ -394,7 +470,11 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
                   color:
                     total > 100
                       ? theme.palette.error.main
-                      : colors[index % colors.length],
+                      : ((route.destination &&
+                          categoryGradient(
+                            categoryById.get(route.destination)?.color_gradient,
+                          )) ??
+                        colors[index % colors.length]),
                 })),
                 ...(keeps > 0
                   ? [
@@ -416,7 +496,9 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
                   gap={1.5}
                   sx={{
                     ...yearCardSx(theme),
-                    px: 2,
+                    ...categoryAccentSx(category.color_gradient),
+                    pl: 2.5,
+                    pr: 2,
                     py: 1.75,
                     ...(errors.length > 0
                       ? { borderColor: alpha(theme.palette.error.main, 0.5) }
@@ -427,7 +509,7 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
                     <CategoryTile
                       iconKey={category.icon_key}
                       colorGradient={category.color_gradient}
-                      color={theme.palette.primary.main}
+                      color={accent}
                     />
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Typography noWrap sx={{ fontSize: 14, fontWeight: 600 }}>
@@ -473,7 +555,7 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
                           key={segment.key}
                           sx={{
                             width: `${(segment.percent / scale) * 100}%`,
-                            bgcolor: segment.color,
+                            background: segment.color,
                           }}
                         />
                       ))}
@@ -498,7 +580,7 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
                               width: 8,
                               height: 8,
                               borderRadius: 4,
-                              bgcolor: segment.color,
+                              background: segment.color,
                             }}
                           />
                           {segment.label}
@@ -532,7 +614,7 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
                           }}
                         >
                           <SubdirectoryArrowRight
-                            sx={{ fontSize: 20, color: 'text.disabled' }}
+                            sx={{ fontSize: 20, color: accent }}
                           />
                           <TextField
                             select
@@ -692,6 +774,7 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
                             },
                           ])
                         }
+                        color="secondary"
                         sx={{ textTransform: 'none' }}
                       >
                         {t('budgetYear.routes.add')}
@@ -704,6 +787,7 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
 
           {!isLoading &&
             pickableSources.length > 0 &&
+            (sourceIds.length > 0 || isPickingSource) &&
             (isPickingSource ? (
               <Autocomplete
                 openOnFocus
@@ -747,14 +831,16 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
                   height: 48,
                   gap: 1,
                   border: '1px dashed',
-                  borderColor: 'divider',
+                  borderColor: alpha(accent, 0.45),
                   borderRadius: 2,
-                  color: 'primary.main',
+                  color: accent,
+                  bgcolor: alpha(accent, 0.05),
                   fontSize: 14,
-                  fontWeight: 500,
-                  transition: 'border-color 150ms',
+                  fontWeight: 600,
+                  transition: 'border-color 150ms, background-color 150ms',
                   '&:hover, &.Mui-focusVisible': {
-                    borderColor: 'primary.main',
+                    borderColor: accent,
+                    bgcolor: alpha(accent, 0.1),
                   },
                 }}
               >

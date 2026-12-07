@@ -21,11 +21,13 @@ import type {
   AnnualPlanMonth,
   AnnualPlanPace,
 } from '../../../services/budget/budgetServices.ts';
+import { ColorGradient } from '../../../consts';
 import CategoryIconBadge from '../../../services/category/CategoryIconBadge.tsx';
 import {
   getMonthsFullName,
   getMonthsShortName,
 } from '../../../utils/dateUtils.ts';
+import { cssGradients } from '../../../utils/gradientUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 
 /** Category card: a light tonal lift over the page panel, with a hairline border. */
@@ -1420,3 +1422,135 @@ export const LeftBudgetSection = ({
     </Box>
   );
 };
+
+/** The category's own colour, as the CSS gradient its icon badge uses. */
+export const categoryGradient = (colorGradient?: string | null) =>
+  cssGradients[colorGradient as ColorGradient] ?? undefined;
+
+/** A thin bar in the category's colour along the left edge of a card. */
+export const categoryAccentSx = (colorGradient?: string | null) => ({
+  position: 'relative' as const,
+  overflow: 'hidden',
+  '&::before': {
+    content: '""',
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 3,
+    background: categoryGradient(colorGradient) ?? 'transparent',
+  },
+});
+
+/**
+ * Top of the yearly planning dialogs: an icon tile and a soft wash in the dialog's accent colour,
+ * then the title, a subtitle and any buttons on the right.
+ */
+export const DialogHero = ({
+  id,
+  title,
+  subtitle,
+  icon,
+  color,
+  actions,
+}: {
+  id: string;
+  title: string;
+  subtitle: string;
+  icon: ReactNode;
+  color: string;
+  actions?: ReactNode;
+}) => (
+  <Stack
+    direction="row"
+    alignItems="flex-start"
+    gap={1.75}
+    sx={{
+      px: 3,
+      pt: 3,
+      pb: 2.5,
+      mb: 2,
+      background: `linear-gradient(135deg, ${alpha(color, 0.2)} 0%, ${alpha(color, 0.06)} 55%, transparent 100%)`,
+      borderBottom: '1px solid',
+      borderColor: alpha(color, 0.22),
+    }}
+  >
+    <Box
+      sx={{
+        width: 44,
+        height: 44,
+        flexShrink: 0,
+        display: 'grid',
+        placeItems: 'center',
+        borderRadius: 1.5,
+        color,
+        bgcolor: alpha(color, 0.16),
+        boxShadow: `inset 0 0 0 1px ${alpha(color, 0.3)}`,
+        '& svg': { fontSize: 24 },
+      }}
+    >
+      {icon}
+    </Box>
+    <Box sx={{ flex: 1, minWidth: 0 }}>
+      <Typography
+        id={id}
+        component="h2"
+        sx={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em' }}
+      >
+        {title}
+      </Typography>
+      <Typography sx={{ fontSize: 13, color: 'text.secondary', mt: 0.25 }}>
+        {subtitle}
+      </Typography>
+    </Box>
+    {actions}
+  </Stack>
+);
+
+/** A figure in a tinted tile, for the totals at the top of a dialog. */
+export const AccentStat = ({
+  label,
+  value,
+  color,
+  children,
+}: {
+  label: string;
+  value: ReactNode;
+  color: string;
+  children?: ReactNode;
+}) => (
+  <Box
+    sx={{
+      px: 2,
+      py: 1.5,
+      borderRadius: 2,
+      minWidth: 0,
+      bgcolor: alpha(color, 0.08),
+      border: '1px solid',
+      borderColor: alpha(color, 0.24),
+    }}
+  >
+    <Typography
+      sx={{
+        fontSize: 11,
+        fontWeight: 600,
+        letterSpacing: '0.06em',
+        textTransform: 'uppercase',
+        color,
+      }}
+    >
+      {label}
+    </Typography>
+    <Typography
+      sx={{
+        ...figureSx,
+        fontSize: 24,
+        mt: 0.5,
+        overflowWrap: 'anywhere',
+      }}
+    >
+      {value}
+    </Typography>
+    {children}
+  </Box>
+);
