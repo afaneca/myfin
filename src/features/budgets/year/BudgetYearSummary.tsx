@@ -56,7 +56,6 @@ import {
   PaceChip,
   PlanDetails,
   PlanSummary,
-  paceColor,
   paceRank,
   structuredTooltipSlotProps,
   type TooltipContent,
@@ -493,20 +492,13 @@ const FavoriteCategoryCard = ({
   currentMonth: planCurrentMonth,
   categoryNames,
 }: CategoryProps) => {
-  const theme = useTheme();
-  const status = getSpendStatus(category.planned_ytd, category.actual_ytd);
-
   return (
     <Box
       sx={{
         p: 2,
         border: '1px solid',
         borderColor: 'divider',
-        borderLeft: '4px solid',
-        borderLeftColor: plan
-          ? paceColor(theme, plan.pace)
-          : statusColor(theme, status),
-        borderRadius: 1,
+        borderRadius: 2,
         minWidth: 0,
       }}
     >
