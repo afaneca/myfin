@@ -204,7 +204,29 @@ export type AnnualPlanCategory = Pick<
   pace: AnnualPlanPace;
   received_from: Array<{ category_id: bigint; amount: number }>;
   routed_to: Array<{ category_id: bigint; amount: number }>;
+  /** Whether the part of a month's surplus that is not sent elsewhere stays in the category. */
+  keep_surplus: boolean;
+  account: AnnualPlanAccount;
   months: AnnualPlanMonth[];
+};
+
+/** How a planned category's available amount came to be. */
+export type AnnualPlanAccount = {
+  margin: number;
+  kept_surplus: number;
+  overspent: number;
+  left_budget: number;
+  received: number;
+  routed_out: number;
+  /** Positive when money came in, negative when it went out; a null category is out of the budget. */
+  moves: Array<{
+    move_id: bigint;
+    category_id: bigint | null;
+    amount: number;
+    moved_timestamp: number;
+  }>;
+  this_month_remaining: number;
+  free_now: number;
 };
 
 /**
@@ -227,7 +249,12 @@ export type AnnualPlanOverviewResponse =
       year_fraction: number;
       inherited: boolean;
       categories: AnnualPlanCategory[];
-      left_budget: { total: number; months: AnnualPlanLeftBudgetMonth[] };
+      left_budget: {
+        total: number;
+        /** Part of the total moved out of the budget by hand. */
+        moved: number;
+        months: AnnualPlanLeftBudgetMonth[];
+      };
       totals: {
         free_now: number;
         categories_to_watch: number;
@@ -241,20 +268,37 @@ export type AnnualPlanRoute = {
   percent: number;
 };
 
+export type AnnualPlanPlan = {
+  category_id: bigint;
+  margin: number;
+  keep_surplus: boolean;
+};
+
+/** A one-off move of available money; a null destination takes it out of the budget. */
+export type AnnualPlanMove = {
+  move_id?: bigint;
+  source_category_id: bigint;
+  destination_category_id: bigint | null;
+  amount: number;
+  moved_timestamp?: number;
+};
+
 export type AnnualPlanConfig = {
   year: number;
   version: number;
   inherited: boolean;
   inherited_from_year: number | null;
-  plans: Array<{ category_id: bigint; margin: number }>;
+  plans: AnnualPlanPlan[];
   routes: AnnualPlanRoute[];
+  moves: AnnualPlanMove[];
 };
 
 export type SaveAnnualPlanConfigRequest = {
   year: number;
   version: number;
-  plans: Array<{ category_id: bigint; margin: number }>;
+  plans: AnnualPlanPlan[];
   routes: AnnualPlanRoute[];
+  moves: AnnualPlanMove[];
 };
 
 export type UpdateBudgetMatrixCellRequest = BudgetBreakdowns & {
@@ -398,11 +442,23 @@ const saveAnnualPlanConfig = (request: SaveAnnualPlanConfigRequest) => {
     plans: request.plans.map((plan) => ({
       category_id: plan.category_id.toString(),
       margin: plan.margin,
+      keep_surplus: plan.keep_surplus,
     })),
     routes: request.routes.map((route) => ({
       source_category_id: route.source_category_id.toString(),
       destination_category_id: route.destination_category_id.toString(),
       percent: route.percent,
+    })),
+    moves: request.moves.map((move) => ({
+      source_category_id: move.source_category_id.toString(),
+      destination_category_id:
+        move.destination_category_id === null
+          ? null
+          : move.destination_category_id.toString(),
+      amount: move.amount,
+      ...(move.moved_timestamp === undefined
+        ? {}
+        : { moved_timestamp: move.moved_timestamp }),
     })),
   });
 };
@@ -423,7 +479,6 @@ const updateBudgetDescription = (request: UpdateBudgetDescriptionRequest) => {
   });
 };
 export default {
-
   getBudgets,
   removeBudget,
   getBudget,

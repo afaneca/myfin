@@ -1,5 +1,4 @@
 import {
-  CallSplit,
   ChevronLeft,
   ChevronRight,
   ExpandMore,
@@ -54,7 +53,6 @@ import {
   getMonthsShortName,
 } from '../../../utils/dateUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
-import AnnualMarginsDialog from './AnnualMarginsDialog.tsx';
 import {
   CategoryTile,
   figureSx,
@@ -73,7 +71,7 @@ import {
   YearTable,
   yearCardSx,
 } from './AnnualPlanBlocks.tsx';
-import SurplusRoutesDialog from './SurplusRoutesDialog.tsx';
+import YearPlanDialog from './YearPlanDialog.tsx';
 import YearPulse from './YearPulse.tsx';
 
 /** Spending within this share of the plan (or 1 currency unit) counts as "on plan". */
@@ -983,8 +981,7 @@ const BudgetYearSummary = () => {
   const overview = overviewRequest.data?.enabled
     ? overviewRequest.data
     : undefined;
-  const [isMarginsDialogOpen, setMarginsDialogOpen] = useState(false);
-  const [isRoutesDialogOpen, setRoutesDialogOpen] = useState(false);
+  const [isPlanDialogOpen, setPlanDialogOpen] = useState(false);
   const [isAboutOpen, setAboutOpen] = useState(false);
   const [view, setView] = useState<'cards' | 'table'>('cards');
 
@@ -1194,22 +1191,13 @@ const BudgetYearSummary = () => {
             </ToggleButtonGroup>
           )}
           {overview && (
-            <>
-              <Button
-                variant="outlined"
-                startIcon={<Tune />}
-                onClick={() => setMarginsDialogOpen(true)}
-              >
-                {t('budgetYear.margins.open')}
-              </Button>
-              <Button
-                variant="outlined"
-                startIcon={<CallSplit />}
-                onClick={() => setRoutesDialogOpen(true)}
-              >
-                {t('budgetYear.routes.open')}
-              </Button>
-            </>
+            <Button
+              variant="outlined"
+              startIcon={<Tune />}
+              onClick={() => setPlanDialogOpen(true)}
+            >
+              {t('budgetYear.planner.open')}
+            </Button>
           )}
           <Tooltip title={t('budgetYear.about')}>
             <IconButton
@@ -1254,9 +1242,9 @@ const BudgetYearSummary = () => {
                 action={
                   <Button
                     color="inherit"
-                    onClick={() => setMarginsDialogOpen(true)}
+                    onClick={() => setPlanDialogOpen(true)}
                   >
-                    {t('budgetYear.margins.open')}
+                    {t('budgetYear.planner.open')}
                   </Button>
                 }
               >
@@ -1419,18 +1407,13 @@ const BudgetYearSummary = () => {
         )}
       </Stack>
       {overview && (
-        <AnnualMarginsDialog
+        <YearPlanDialog
           year={year}
-          open={isMarginsDialogOpen}
-          onClose={() => setMarginsDialogOpen(false)}
+          open={isPlanDialogOpen}
+          onClose={() => setPlanDialogOpen(false)}
+          plans={overview.categories}
+          availableTotal={overview.totals.free_now}
           yearBudgets={yearBudgets}
-        />
-      )}
-      {overview && (
-        <SurplusRoutesDialog
-          year={year}
-          open={isRoutesDialogOpen}
-          onClose={() => setRoutesDialogOpen(false)}
         />
       )}
       <Dialog

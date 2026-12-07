@@ -608,31 +608,6 @@
     "legendNoBudget": "Month without a budget",
     "noData": "No planned or spent expenses in {{year}}.",
     "loadFailed": "The year summary could not be loaded.",
-    "margins": {
-      "open": "Yearly margins",
-      "title": "Yearly margins for {{year}}",
-      "description": "Pick the categories you want to follow over the whole year and give each one a margin: extra money for the year on top of the monthly plans. Monthly budgets don't change: what each month leaves over (or overspends) adds to what is available for the year. With a margin of 0, that amount is just the result of the months.",
-      "inherited": "Copied from {{fromYear}}. They become the {{year}} margins when you save.",
-      "conflict": "These margins were changed somewhere else. The latest version was loaded; check it and save again.",
-      "enableFor": "Follow {{category}} over the year",
-      "marginFor": "Yearly margin for {{category}}",
-      "save": "Save",
-      "subtitle": "Extra money for the year, on top of each month's budget.",
-      "help": "How it works",
-      "trackedCount": "Tracked categories",
-      "totalMargin": "Total margin for the year",
-      "trackedTitle": "Tracked",
-      "noneTracked": "No category is tracked yet. Add one below.",
-      "yearBudget": "{{amount}} in budgets this year",
-      "untrack": "Stop tracking",
-      "untrackCategory": "Stop tracking {{category}}",
-      "invalid": "Use an amount like 250 or 99.90.",
-      "addTitle": "Add categories",
-      "untrackedCount_one": "1 without a margin",
-      "untrackedCount_other": "{{count}} without a margin",
-      "pending_one": "1 change not saved",
-      "pending_other": "{{count}} changes not saved"
-    },
     "plan": {
       "pageDescription": "For each category with a yearly margin: how much is still available this year without leaving the plan. The others show this year's spending against what was budgeted.",
       "noPlannedCategories": "Annual planning is on, but no category has a yearly margin for this year yet.",
@@ -696,42 +671,6 @@
         "cap": "of <b>{{amount}}</b> with margin"
       }
     },
-    "routes": {
-      "open": "Where leftovers go",
-      "title": "Leftover destinations in {{year}}",
-      "inherited": "Copied from {{fromYear}}. They become the {{year}} destinations when you save.",
-      "joinsWithZeroMargin": "Receives leftovers, so it gets a yearly margin of 0",
-      "destination": "Destination",
-      "percentFor": "Share of {{category}} leftovers",
-      "add": "Another destination",
-      "remove": "Remove destination",
-      "errors": {
-        "percent": "Each percentage must be a whole number between 1 and 100.",
-        "destination": "Choose a destination for each line.",
-        "duplicate": "The same destination appears more than once.",
-        "total": "The total is over 100%. Lower one of the percentages."
-      },
-      "subtitle": "When a month closes, send part of what was left to another category.",
-      "howItWorks": "How it works",
-      "rules": {
-        "closedMonths": "Only closed months count.",
-        "withMargin": "With a yearly margin, leftovers first cover what the category overspent. Whatever is not sent stays in it.",
-        "withoutMargin": "Without a yearly margin, whatever is not sent leaves the budget.",
-        "receivers": "A category that receives gets a yearly margin (0 if it had none). What it receives is not sent on again."
-      },
-      "kindPlanned": "With a yearly margin",
-      "kindUnplanned": "Without a yearly margin",
-      "keepsLabel": "Stays in the category",
-      "leavesLabel": "Leaves the budget",
-      "pickDestination": "Choose a destination",
-      "removeSource": "Stop sending leftovers",
-      "removeSourceFor": "Stop sending leftovers from {{category}}",
-      "addSource": "Send leftovers from another category",
-      "pickSource": "Which category sends its leftovers?",
-      "empty": "No category sends its leftovers yet.",
-      "fixBeforeSaving_one": "Fix 1 problem before saving",
-      "fixBeforeSaving_other": "Fix {{count}} problems before saving"
-    },
     "leftBudget": {
       "title": "Left the budget, month by month",
       "description": "Leftovers from categories without a margin, minus what they overspent."
@@ -786,6 +725,112 @@
       },
       "collapse": "Collapse",
       "expand": "Expand"
+    },
+    "planner": {
+      "open": "Plan the year",
+      "title": "Plan {{year}}",
+      "subtitle": "How much more each category can spend in the year, and what happens to each month's surplus.",
+      "help": "How it works",
+      "helpSteps": {
+        "margin": "The margin is extra money for the year, on top of each category's monthly budgets.",
+        "closedMonths": "When a month closes, the surplus stays in the category, leaves the budget or is partly sent to other categories.",
+        "refill": "The surplus first covers what the category overspent in earlier months. Only closed months count.",
+        "moves": "You can change the margin during the year, or move balance to another category when you no longer need it."
+      },
+      "inherited": "This plan comes from {{fromYear}}. Save it to use it in {{year}}.",
+      "stats": {
+        "totalMargin": "Total margin",
+        "inPlan": "In the plan",
+        "categories_one": "{{count}} category",
+        "categories_other": "{{count}} categories",
+        "availableTotal": "Available in total: {{amount}}",
+        "surplusRules": "Surplus with a destination",
+        "surplusRulesCaption": "{{send}} send to another, {{leave}} leave the budget"
+      },
+      "list": {
+        "inPlan": "In the plan",
+        "outOfPlan": "Not in the plan",
+        "empty": "No categories in the plan yet. Pick one below.",
+        "add": "Add {{category}} to the plan"
+      },
+      "item": {
+        "available": "Available",
+        "margin": "Margin {{amount}}",
+        "noMargin": "No margin",
+        "keeps": "surplus stays",
+        "leaves": "surplus leaves",
+        "sends": "{{percent}}% → {{category}}",
+        "sendsMany": "sends to {{count}} categories",
+        "receivesFrom": "receives from {{category}}",
+        "receivesFromMany": "receives from {{count}} categories"
+      },
+      "detail": {
+        "yearBudget": "Monthly budgets for {{year}}:",
+        "remove": "Remove from the plan",
+        "back": "Back to the list",
+        "empty": "Pick a category to see and edit its plan."
+      },
+      "account": {
+        "title": "Margin for the year",
+        "margin": "Margin set",
+        "marginFor": "Yearly margin for {{category}}",
+        "edit": "Edit margin",
+        "editFor": "Edit the margin for {{category}}",
+        "changeValue": "Change amount",
+        "changeValueHelp": "Raise or lower this category's margin",
+        "move": "Move to another category",
+        "moveHelp": "Send part of the balance to another category or out of the budget",
+        "kept": "Surplus kept",
+        "overspent": "Spent above the monthly budgets",
+        "received": "Received from other categories",
+        "thisMonth": "Left to spend this month",
+        "movedTo": "Moved to",
+        "movedFrom": "Received from",
+        "movedOut": "Moved out of the budget",
+        "movedOn": "on {{date}}",
+        "notSaved": "Not saved",
+        "undoMove": "Undo this move",
+        "available": "Available until December",
+        "afterSave": "The rest of the account shows up after saving.",
+        "noMargin": "No yearly margin: the surplus that is not sent leaves the budget.",
+        "setMargin": "Set a margin"
+      },
+      "moveDialog": {
+        "title": "Move balance from {{category}}",
+        "available": "Available: {{amount}}",
+        "amount": "Amount",
+        "destination": "To",
+        "outOfBudget": "Out of the budget",
+        "invalid": "Enter a positive amount, up to what is available.",
+        "confirm": "Move"
+      },
+      "surplus": {
+        "title": "When a month closes with money left over, what happens to the surplus?",
+        "keep": "Stays in the category",
+        "leave": "Leaves the budget",
+        "split": "Send part elsewhere",
+        "pickDestination": "Pick the destination",
+        "destination": "Destination",
+        "percentFor": "Share of the surplus of {{category}}",
+        "remove": "Remove destination",
+        "add": "Another destination",
+        "restLabel": "The rest",
+        "rest": "The rest ({{percent}}%)",
+        "note": "What stays first covers what the category overspent. Only closed months count."
+      },
+      "errors": {
+        "percent": "Each percentage must be a whole number from 1 to 100.",
+        "destination": "Pick the destination of each part.",
+        "duplicate": "Each destination can only appear once.",
+        "total": "You cannot send more than 100% in total.",
+        "margin": "The margin must be a positive amount with at most two decimals."
+      },
+      "pending_one": "{{count}} change not saved",
+      "pending_other": "{{count}} changes not saved",
+      "fixBeforeSaving_one": "Fix {{count}} category before saving",
+      "fixBeforeSaving_other": "Fix {{count}} categories before saving",
+      "conflict": "The plan was changed somewhere else. We loaded the latest version, check your changes.",
+      "save": "Save"
     }
   },
   "investments": {

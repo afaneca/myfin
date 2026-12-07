@@ -604,31 +604,6 @@
     "legendNoBudget": "Mois sans budget",
     "noData": "Aucune dépense prévue ou effectuée en {{year}}.",
     "loadFailed": "Le résumé de l'année n'a pas pu être chargé.",
-    "margins": {
-      "open": "Marges annuelles",
-      "title": "Marges annuelles {{year}}",
-      "description": "Choisissez les catégories à suivre sur toute l'année et donnez à chacune une marge : de l'argent en plus pour l'année, au-delà des budgets mensuels. Les budgets mensuels ne changent pas : ce que chaque mois laisse (ou dépasse) s'ajoute au disponible de l'année. Avec une marge de 0, ce montant est seulement le résultat des mois.",
-      "inherited": "Copiées de {{fromYear}}. Elles deviennent les marges de {{year}} à l’enregistrement.",
-      "conflict": "Ces marges ont été modifiées ailleurs. La dernière version a été chargée ; vérifiez-la et enregistrez à nouveau.",
-      "enableFor": "Suivre {{category}} sur l'année",
-      "marginFor": "Marge annuelle de {{category}}",
-      "save": "Enregistrer",
-      "subtitle": "De l'argent en plus pour l'année, en plus du budget de chaque mois.",
-      "help": "Comment ça marche",
-      "trackedCount": "Catégories suivies",
-      "totalMargin": "Marge totale de l'année",
-      "trackedTitle": "Suivies",
-      "noneTracked": "Aucune catégorie n’est encore suivie. Ajoutez-en une ci-dessous.",
-      "yearBudget": "{{amount}} de budgets cette année",
-      "untrack": "Ne plus suivre",
-      "untrackCategory": "Ne plus suivre {{category}}",
-      "invalid": "Utilisez un montant comme 250 ou 99,90.",
-      "addTitle": "Ajouter des catégories",
-      "untrackedCount_one": "1 sans marge",
-      "untrackedCount_other": "{{count}} sans marge",
-      "pending_one": "1 modification non enregistrée",
-      "pending_other": "{{count}} modifications non enregistrées"
-    },
     "plan": {
       "pageDescription": "Pour chaque catégorie avec une marge annuelle : combien reste disponible cette année sans sortir du plan. Les autres montrent les dépenses de l'année par rapport au budget.",
       "noPlannedCategories": "La planification annuelle est activée, mais aucune catégorie n'a encore de marge annuelle pour cette année.",
@@ -692,42 +667,6 @@
         "cap": "sur <b>{{amount}}</b> avec la marge"
       }
     },
-    "routes": {
-      "open": "Destination des excédents",
-      "title": "Destination des restes en {{year}}",
-      "inherited": "Copiées de {{fromYear}}. Elles deviennent les destinations de {{year}} à l’enregistrement.",
-      "joinsWithZeroMargin": "Reçoit des restes, elle obtient donc une marge annuelle de 0",
-      "destination": "Destination",
-      "percentFor": "Part de l'excédent de {{category}}",
-      "add": "Autre destination",
-      "remove": "Retirer la destination",
-      "errors": {
-        "percent": "Chaque pourcentage doit être un nombre entier entre 1 et 100.",
-        "destination": "Choisissez une destination pour chaque ligne.",
-        "duplicate": "La même destination apparaît plus d'une fois.",
-        "total": "Le total dépasse 100 %. Baissez un des pourcentages."
-      },
-      "subtitle": "Quand un mois se clôt, envoyez une partie de ce qui reste vers une autre catégorie.",
-      "howItWorks": "Comment ça marche",
-      "rules": {
-        "closedMonths": "Seuls les mois clôturés comptent.",
-        "withMargin": "Avec une marge annuelle, le reste couvre d'abord ce que la catégorie a dépensé en trop. Ce qui n'est pas envoyé y reste.",
-        "withoutMargin": "Sans marge annuelle, ce qui n'est pas envoyé sort du budget.",
-        "receivers": "Une catégorie qui reçoit obtient une marge annuelle (0 si elle n'en avait pas). Ce qu'elle reçoit n'est pas renvoyé."
-      },
-      "kindPlanned": "Avec une marge annuelle",
-      "kindUnplanned": "Sans marge annuelle",
-      "keepsLabel": "Reste dans la catégorie",
-      "leavesLabel": "Sort du budget",
-      "pickDestination": "Choisissez une destination",
-      "removeSource": "N'envoie plus ses restes",
-      "removeSourceFor": "{{category}} n'envoie plus ses restes",
-      "addSource": "Envoyer les restes d'une autre catégorie",
-      "pickSource": "Quelle catégorie envoie ses restes ?",
-      "empty": "Aucune catégorie n'envoie encore ses restes.",
-      "fixBeforeSaving_one": "Corrigez 1 problème avant d’enregistrer",
-      "fixBeforeSaving_other": "Corrigez {{count}} problèmes avant d’enregistrer"
-    },
     "leftBudget": {
       "title": "Sorti du budget, mois par mois",
       "description": "Restes des catégories sans marge, moins ce qu'elles ont dépensé en trop."
@@ -782,6 +721,112 @@
       },
       "collapse": "Réduire",
       "expand": "Développer"
+    },
+    "planner": {
+      "open": "Planifier l'année",
+      "title": "Planifier {{year}}",
+      "subtitle": "Combien chaque catégorie peut dépenser en plus dans l'année, et ce que devient l'excédent de chaque mois.",
+      "help": "Comment ça marche",
+      "helpSteps": {
+        "margin": "La marge est de l'argent en plus pour l'année, en plus des budgets mensuels de chaque catégorie.",
+        "closedMonths": "Quand un mois se termine, l'excédent reste dans la catégorie, sort du budget ou est en partie envoyé vers d'autres catégories.",
+        "refill": "L'excédent couvre d'abord ce que la catégorie a dépensé en trop les mois précédents. Seuls les mois terminés comptent.",
+        "moves": "Vous pouvez changer la marge en cours d'année, ou déplacer du solde vers une autre catégorie quand vous n'en avez plus besoin."
+      },
+      "inherited": "Ce plan vient de {{fromYear}}. Enregistrez-le pour l'utiliser en {{year}}.",
+      "stats": {
+        "totalMargin": "Marge totale",
+        "inPlan": "Dans le plan",
+        "categories_one": "{{count}} catégorie",
+        "categories_other": "{{count}} catégories",
+        "availableTotal": "Disponible au total : {{amount}}",
+        "surplusRules": "Excédent avec destination",
+        "surplusRulesCaption": "{{send}} envoient ailleurs, {{leave}} sortent du budget"
+      },
+      "list": {
+        "inPlan": "Dans le plan",
+        "outOfPlan": "Hors du plan",
+        "empty": "Aucune catégorie dans le plan pour l'instant. Choisissez-en une ci-dessous.",
+        "add": "Ajouter {{category}} au plan"
+      },
+      "item": {
+        "available": "Disponible",
+        "margin": "Marge {{amount}}",
+        "noMargin": "Sans marge",
+        "keeps": "l'excédent reste",
+        "leaves": "l'excédent sort",
+        "sends": "{{percent}} % → {{category}}",
+        "sendsMany": "envoie vers {{count}} catégories",
+        "receivesFrom": "reçoit de {{category}}",
+        "receivesFromMany": "reçoit de {{count}} catégories"
+      },
+      "detail": {
+        "yearBudget": "Budgets mensuels de {{year}} :",
+        "remove": "Retirer du plan",
+        "back": "Retour à la liste",
+        "empty": "Choisissez une catégorie pour voir et modifier son plan."
+      },
+      "account": {
+        "title": "Marge pour l'année",
+        "margin": "Marge définie",
+        "marginFor": "Marge annuelle de {{category}}",
+        "edit": "Modifier la marge",
+        "editFor": "Modifier la marge de {{category}}",
+        "changeValue": "Changer le montant",
+        "changeValueHelp": "Augmenter ou réduire la marge de cette catégorie",
+        "move": "Déplacer vers une autre catégorie",
+        "moveHelp": "Envoyer une partie du solde vers une autre catégorie ou hors du budget",
+        "kept": "Excédent gardé",
+        "overspent": "Dépensé au-delà des budgets mensuels",
+        "received": "Reçu d'autres catégories",
+        "thisMonth": "Reste à dépenser ce mois-ci",
+        "movedTo": "Déplacé vers",
+        "movedFrom": "Reçu de",
+        "movedOut": "Sorti du budget",
+        "movedOn": "le {{date}}",
+        "notSaved": "Non enregistré",
+        "undoMove": "Annuler ce déplacement",
+        "available": "Disponible jusqu'en décembre",
+        "afterSave": "Le reste du compte s'affiche après l'enregistrement.",
+        "noMargin": "Sans marge annuelle : l'excédent qui n'est pas envoyé sort du budget.",
+        "setMargin": "Définir une marge"
+      },
+      "moveDialog": {
+        "title": "Déplacer le solde de {{category}}",
+        "available": "Disponible : {{amount}}",
+        "amount": "Montant",
+        "destination": "Vers",
+        "outOfBudget": "Hors du budget",
+        "invalid": "Indiquez un montant positif, jusqu'au disponible.",
+        "confirm": "Déplacer"
+      },
+      "surplus": {
+        "title": "Quand un mois se termine avec de l'argent en trop, que devient l'excédent ?",
+        "keep": "Reste dans la catégorie",
+        "leave": "Sort du budget",
+        "split": "En envoyer une partie",
+        "pickDestination": "Choisissez la destination",
+        "destination": "Destination",
+        "percentFor": "Part de l'excédent de {{category}}",
+        "remove": "Retirer la destination",
+        "add": "Autre destination",
+        "restLabel": "Le reste",
+        "rest": "Le reste ({{percent}} %)",
+        "note": "Ce qui reste couvre d'abord ce que la catégorie a dépensé en trop. Seuls les mois terminés comptent."
+      },
+      "errors": {
+        "percent": "Chaque pourcentage doit être un nombre entier entre 1 et 100.",
+        "destination": "Choisissez la destination de chaque partie.",
+        "duplicate": "Chaque destination ne peut apparaître qu'une fois.",
+        "total": "Vous ne pouvez pas envoyer plus de 100 % au total.",
+        "margin": "La marge doit être un montant positif avec au plus deux décimales."
+      },
+      "pending_one": "{{count}} modification non enregistrée",
+      "pending_other": "{{count}} modifications non enregistrées",
+      "fixBeforeSaving_one": "Corrigez {{count}} catégorie avant d'enregistrer",
+      "fixBeforeSaving_other": "Corrigez {{count}} catégories avant d'enregistrer",
+      "conflict": "Le plan a été modifié ailleurs. Nous avons chargé la dernière version, vérifiez vos modifications.",
+      "save": "Enregistrer"
     }
   },
   "investments": {
