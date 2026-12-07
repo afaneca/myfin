@@ -2,7 +2,7 @@ import React, { memo } from 'react';
 import { DataGrid, GridSlots } from '@mui/x-data-grid';
 import Box from '@mui/material/Box';
 import LinearProgress from '@mui/material/LinearProgress';
-import { styled } from '@mui/material/styles';
+import { alpha, styled } from '@mui/material/styles';
 import type { GridColDef } from '@mui/x-data-grid/models/colDef';
 import { GridRowsProp } from '@mui/x-data-grid/models';
 import { useTranslation } from 'react-i18next';
@@ -24,10 +24,13 @@ type Props = {
 export const StyledDataGrid = styled(DataGrid)(({ theme }) => ({
   border: 0,
   '--DataGrid-rowBorderColor': theme.palette.divider,
+  // A quiet tint with an accent bar on the left: the row stands out without its contents
+  // changing colour.
   '& .highlighted-row': {
-    background: `linear-gradient(to top, ${theme.palette.primary.dark}, ${theme.palette.primary.main})`,
+    backgroundColor: alpha(theme.palette.primary.main, 0.08),
+    boxShadow: `inset 3px 0 0 ${theme.palette.primary.main}`,
     '&:hover': {
-      backgroundColor: theme.palette.primary.dark,
+      backgroundColor: alpha(theme.palette.primary.main, 0.14),
       cursor: 'pointer',
     },
   },

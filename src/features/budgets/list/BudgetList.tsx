@@ -220,12 +220,8 @@ const BudgetList = () => {
           <Stack direction="row" alignItems="center" gap={0.5} mt={0.5}>
             <Chip
               size="small"
-              variant={params.value.highlighted ? 'filled' : 'outlined'}
-              color={
-                params.value.highlighted
-                  ? 'default'
-                  : getPercentageTextColor(params.value.changePercentage)
-              }
+              variant="outlined"
+              color={getPercentageTextColor(params.value.changePercentage)}
               label={formatNumberAsPercentage(
                 params.value.changePercentage,
                 true,
@@ -255,17 +251,13 @@ const BudgetList = () => {
       filterable: false,
       renderCell: (params) => (
         <Chip
-          color={
-            params.value.highlighted
-              ? 'default'
-              : getPercentageTextColor(params.value.value)
-          }
+          color={getPercentageTextColor(params.value.value)}
           label={
             params.value.value == 0
               ? '-%'
               : formatNumberAsPercentage(params.value.value, true)
           }
-          variant={params.value.highlighted ? 'filled' : 'outlined'}
+          variant="outlined"
           size="small"
         />
       ),
@@ -319,11 +311,9 @@ const BudgetList = () => {
     balance: {
       value: result.balance_value,
       changePercentage: result.balance_change_percentage,
-      highlighted: shouldRowBeHighlighted(result),
     },
     savings: {
       value: result.savings_rate_percentage,
-      highlighted: shouldRowBeHighlighted(result),
     },
     actions: result,
   }));
