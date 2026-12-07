@@ -579,6 +579,7 @@
     "showDetails": "Ver detalhes",
     "hideDetails": "Esconder detalhes",
     "title": "Acumulado do ano",
+    "strapLine": "Como está a correr o ano, mês a mês",
     "description": "Compara, para cada categoria, o que os orçamentos mensais planearam com o que foi realmente gasto, de janeiro até ao mês atual. Serve sobretudo para categorias com gastos irregulares: um mês com uma despesa grande não quer dizer que a categoria esteja fora do plano se o ano, no seu conjunto, ainda estiver dentro. Marque com estrela as categorias que acompanha para as ter no topo, com mais detalhe.",
     "previousYear": "Ano anterior",
     "nextYear": "Ano seguinte",

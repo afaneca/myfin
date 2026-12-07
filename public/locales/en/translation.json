@@ -579,6 +579,7 @@
     "showDetails": "Show details",
     "hideDetails": "Hide details",
     "title": "Year to date",
+    "strapLine": "How the year is going, month by month",
     "description": "Compares what your monthly budgets planned for each category with what was actually spent, from January up to the current month. It is meant for categories with irregular spending: one expensive month doesn't put the category off track if the year as a whole is still within plan. Star the categories you follow most to keep them at the top with more detail.",
     "previousYear": "Previous year",
     "nextYear": "Next year",

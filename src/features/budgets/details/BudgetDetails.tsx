@@ -655,7 +655,6 @@ const BudgetDetailsScreen = () => {
         mx: { xs: 0, sm: 2 },
         mt: { xs: 0, sm: 2 },
         borderRadius: 2,
-        background: 'transparent',
         minHeight: 'calc(100vh - 100px)',
       }}
     >

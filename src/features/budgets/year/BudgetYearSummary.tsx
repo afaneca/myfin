@@ -36,6 +36,7 @@ import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
+import PageHeader from '../../../components/PageHeader.tsx';
 import localStore from '../../../data/localStore.ts';
 import { useUserData } from '../../../providers/UserProvider.tsx';
 import {
@@ -1132,14 +1133,15 @@ const BudgetYearSummary = () => {
     >
       <Stack gap={2.5}>
         <Stack direction="row" flexWrap="wrap" alignItems="center" gap={1.5}>
-          <Typography
-            component="h1"
-            variant="h6"
-            fontWeight="bold"
-            sx={{ flex: '1 1 200px' }}
-          >
-            {t('budgetYear.title')}
-          </Typography>
+          <Box sx={{ flex: '1 1 260px' }}>
+            <PageHeader
+              compact
+              title={t('budgetYear.title')}
+              subtitle={t('budgetYear.strapLine')}
+              titleChipText={t('sidebar.betaBadge')}
+              titleChipTooltip={t('goals.betaAlertTitle')}
+            />
+          </Box>
           <Stack
             direction="row"
             alignItems="center"
