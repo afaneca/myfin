@@ -1,11 +1,4 @@
-import {
-  Add,
-  Close,
-  History,
-  InfoOutlined,
-  Search,
-  Tune,
-} from '@mui/icons-material';
+import { Add, Close, History, InfoOutlined, Search } from '@mui/icons-material';
 import {
   Alert,
   alpha,
@@ -40,9 +33,8 @@ import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import {
   AccentStat,
   CategoryTile,
-  categoryAccentSx,
   categoryGradient,
-  DialogHero,
+  DialogHeader,
   yearCardSx,
 } from './AnnualPlanBlocks.tsx';
 
@@ -231,12 +223,10 @@ const AnnualMarginsDialog = ({ year, open, onClose, yearBudgets }: Props) => {
       maxWidth="sm"
       aria-labelledby="annual-margins-title"
     >
-      <DialogHero
+      <DialogHeader
         id="annual-margins-title"
         title={t('budgetYear.margins.title', { year })}
         subtitle={t('budgetYear.margins.subtitle')}
-        icon={<Tune />}
-        color={accent}
         actions={
           <>
             <Tooltip title={t('budgetYear.margins.help')}>
@@ -252,7 +242,7 @@ const AnnualMarginsDialog = ({ year, open, onClose, yearBudgets }: Props) => {
             <IconButton
               aria-label={t('common.close')}
               onClick={onClose}
-              sx={{ color: 'text.secondary', mr: -1 }}
+              sx={{ color: 'text.secondary' }}
             >
               <Close />
             </IconButton>
@@ -387,7 +377,6 @@ const AnnualMarginsDialog = ({ year, open, onClose, yearBudgets }: Props) => {
                       key={id}
                       sx={{
                         ...yearCardSx(theme),
-                        ...categoryAccentSx(category.color_gradient),
                         display: 'grid',
                         gridTemplateColumns: {
                           xs: 'minmax(0, 1fr) 112px auto',
@@ -395,7 +384,7 @@ const AnnualMarginsDialog = ({ year, open, onClose, yearBudgets }: Props) => {
                         },
                         alignItems: 'center',
                         gap: 1.5,
-                        pl: 2,
+                        pl: 1.5,
                         pr: 1,
                         py: 1.25,
                         ...(invalid ? { borderColor: 'error.main' } : {}),

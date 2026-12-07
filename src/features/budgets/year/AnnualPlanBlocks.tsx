@@ -1427,79 +1427,24 @@ export const LeftBudgetSection = ({
 export const categoryGradient = (colorGradient?: string | null) =>
   cssGradients[colorGradient as ColorGradient] ?? undefined;
 
-/** A thin bar in the category's colour along the left edge of a card. */
-export const categoryAccentSx = (colorGradient?: string | null) => ({
-  position: 'relative' as const,
-  overflow: 'hidden',
-  '&::before': {
-    content: '""',
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: 3,
-    background: categoryGradient(colorGradient) ?? 'transparent',
-  },
-});
-
-/**
- * Top of the yearly planning dialogs: an icon tile and a soft wash in the dialog's accent colour,
- * then the title, a subtitle and any buttons on the right.
- */
-export const DialogHero = ({
+/** Top of the yearly planning dialogs: title and subtitle, with any buttons on the right. */
+export const DialogHeader = ({
   id,
   title,
   subtitle,
-  icon,
-  color,
   actions,
 }: {
   id: string;
   title: string;
   subtitle: string;
-  icon: ReactNode;
-  color: string;
   actions?: ReactNode;
 }) => (
-  <Stack
-    direction="row"
-    alignItems="flex-start"
-    gap={1.75}
-    sx={{
-      px: 3,
-      pt: 3,
-      pb: 2.5,
-      mb: 2,
-      background: `linear-gradient(135deg, ${alpha(color, 0.2)} 0%, ${alpha(color, 0.06)} 55%, transparent 100%)`,
-      borderBottom: '1px solid',
-      borderColor: alpha(color, 0.22),
-    }}
-  >
-    <Box
-      sx={{
-        width: 44,
-        height: 44,
-        flexShrink: 0,
-        display: 'grid',
-        placeItems: 'center',
-        borderRadius: 1.5,
-        color,
-        bgcolor: alpha(color, 0.16),
-        boxShadow: `inset 0 0 0 1px ${alpha(color, 0.3)}`,
-        '& svg': { fontSize: 24 },
-      }}
-    >
-      {icon}
-    </Box>
+  <Stack direction="row" alignItems="flex-start" gap={1} sx={{ p: 3, pb: 2 }}>
     <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Typography
-        id={id}
-        component="h2"
-        sx={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em' }}
-      >
+      <Typography id={id} component="h2" sx={{ fontSize: 20, fontWeight: 600 }}>
         {title}
       </Typography>
-      <Typography sx={{ fontSize: 13, color: 'text.secondary', mt: 0.25 }}>
+      <Typography sx={{ fontSize: 13, color: 'text.secondary', mt: 0.5 }}>
         {subtitle}
       </Typography>
     </Box>

@@ -42,9 +42,8 @@ import CategoryIconBadge from '../../../services/category/CategoryIconBadge.tsx'
 import { CategoryStatus } from '../../../services/category/categoryServices.ts';
 import {
   CategoryTile,
-  categoryAccentSx,
   categoryGradient,
-  DialogHero,
+  DialogHeader,
   yearCardSx,
 } from './AnnualPlanBlocks.tsx';
 
@@ -268,17 +267,15 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
       maxWidth="sm"
       aria-labelledby="surplus-routes-title"
     >
-      <DialogHero
+      <DialogHeader
         id="surplus-routes-title"
         title={t('budgetYear.routes.title', { year })}
         subtitle={t('budgetYear.routes.subtitle')}
-        icon={<CallSplit />}
-        color={accent}
         actions={
           <IconButton
             aria-label={t('common.close')}
             onClick={onClose}
-            sx={{ color: 'text.secondary', mr: -1 }}
+            sx={{ color: 'text.secondary' }}
           >
             <Close />
           </IconButton>
@@ -496,9 +493,7 @@ const SurplusRoutesDialog = ({ year, open, onClose }: Props) => {
                   gap={1.5}
                   sx={{
                     ...yearCardSx(theme),
-                    ...categoryAccentSx(category.color_gradient),
-                    pl: 2.5,
-                    pr: 2,
+                    px: 2,
                     py: 1.75,
                     ...(errors.length > 0
                       ? { borderColor: alpha(theme.palette.error.main, 0.5) }
