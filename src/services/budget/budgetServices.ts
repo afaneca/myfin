@@ -179,6 +179,8 @@ export type AnnualPlanMonth = {
   actual: number;
   routed_out: number;
   received: number;
+  routed_to: Array<{ category_id: bigint; amount: number }>;
+  received_from: Array<{ category_id: bigint; amount: number }>;
 };
 
 export type AnnualPlanCategory = Pick<

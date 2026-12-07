@@ -1215,6 +1215,7 @@ const BudgetYearSummary = () => {
               <YearTable
                 plans={tablePlans}
                 currentMonth={overview?.current_month ?? 0}
+                categoryNames={categoryNames}
               />
             </Box>
           )}

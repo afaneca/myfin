@@ -178,8 +178,15 @@ type MonthCell = {
   tone: 'good' | 'bad' | 'even' | 'current' | 'future' | 'none';
 };
 
-const useMonthCells = (plan: AnnualPlanCategory, currentMonth: number) => {
+const useMonthCells = (
+  plan: AnnualPlanCategory,
+  currentMonth: number,
+  categoryNames: Map<string, string>,
+) => {
   const { t } = useTranslation();
+  const name = (categoryId: bigint) =>
+    categoryNames.get(categoryId.toString()) ??
+    t('budgetYear.plan.flow.unknownCategory');
   const formatWhole = useFormatWholeCurrency();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
 
@@ -275,22 +282,22 @@ const useMonthCells = (plan: AnnualPlanCategory, currentMonth: number) => {
             value: formatNumberAsCurrency.invoke(Math.abs(result)),
             strong: true,
           },
-          ...(month.routed_out > 0
-            ? [
-                {
-                  label: `↗ ${t('budgetYear.tooltip.sentOut')}`,
-                  value: formatNumberAsCurrency.invoke(month.routed_out),
-                },
-              ]
-            : []),
-          ...(month.received > 0
-            ? [
-                {
-                  label: `↙ ${t('budgetYear.tooltip.received')}`,
-                  value: formatNumberAsCurrency.invoke(month.received),
-                },
-              ]
-            : []),
+          ...month.routed_to
+            .filter((item) => item.amount > 0)
+            .map((item) => ({
+              label: `↗ ${t('budgetYear.tooltip.sentTo', {
+                category: name(item.category_id),
+              })}`,
+              value: formatNumberAsCurrency.invoke(item.amount),
+            })),
+          ...month.received_from
+            .filter((item) => item.amount > 0)
+            .map((item) => ({
+              label: `↙ ${t('budgetYear.tooltip.receivedFrom', {
+                category: name(item.category_id),
+              })}`,
+              value: formatNumberAsCurrency.invoke(item.amount),
+            })),
         ],
       },
       caption:
@@ -311,13 +318,15 @@ const useMonthCells = (plan: AnnualPlanCategory, currentMonth: number) => {
 const MonthResults = ({
   plan,
   currentMonth,
+  categoryNames,
 }: {
   plan: AnnualPlanCategory;
   currentMonth: number;
+  categoryNames: Map<string, string>;
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
-  const cells = useMonthCells(plan, currentMonth);
+  const cells = useMonthCells(plan, currentMonth, categoryNames);
 
   const toneStyle = (tone: MonthCell['tone']) => {
     switch (tone) {
@@ -867,7 +876,11 @@ export const PlanDetails = ({
         </Typography>
       )}
 
-      <MonthResults plan={plan} currentMonth={currentMonth} />
+      <MonthResults
+        plan={plan}
+        currentMonth={currentMonth}
+        categoryNames={categoryNames}
+      />
 
       <MoneyFlow plan={plan} categoryNames={categoryNames} />
 
@@ -923,13 +936,15 @@ export const PlanSummary = ({ plan, currentMonth }: PlanProps) => {
 const YearTableRow = ({
   plan,
   currentMonth,
+  categoryNames,
 }: {
   plan: AnnualPlanCategory;
   currentMonth: number;
+  categoryNames: Map<string, string>;
 }) => {
   const theme = useTheme();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
-  const cells = useMonthCells(plan, currentMonth);
+  const cells = useMonthCells(plan, currentMonth, categoryNames);
   const remaining = getRemainingForYear(plan, currentMonth);
   const toneColor = (tone: MonthCell['tone']) => {
     switch (tone) {
@@ -1039,9 +1054,11 @@ const YearTableRow = ({
 export const YearTable = ({
   plans,
   currentMonth,
+  categoryNames,
 }: {
   plans: AnnualPlanCategory[];
   currentMonth: number;
+  categoryNames: Map<string, string>;
 }) => {
   const { t } = useTranslation();
   return (
@@ -1110,6 +1127,7 @@ export const YearTable = ({
                 key={plan.category_id.toString()}
                 plan={plan}
                 currentMonth={currentMonth}
+                categoryNames={categoryNames}
               />
             ))}
           </Box>
