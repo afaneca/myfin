@@ -1233,9 +1233,6 @@ const BudgetYearSummary = () => {
 
         {summary && totals && (
           <>
-            {lastMonthToDate === 0 && (
-              <Alert severity="info">{t('budgetYear.nothingToDate')}</Alert>
-            )}
             {overview && overview.categories.length === 0 && (
               <Alert
                 severity="info"

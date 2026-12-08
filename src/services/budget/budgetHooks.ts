@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { queryClient } from '../../data/react-query.ts';
 import BudgetServices, {
+  type Budget,
   CreateBudgetRequest,
   UpdateBudgetRequest,
   UpdateBudgetDescriptionRequest,
@@ -33,6 +34,46 @@ export function useGetBudgets(
     queryKey: [QUERY_KEY_GET_BUDGETS, page, pageSize, query, status],
     queryFn: getBudgets,
     placeholderData: keepPreviousData,
+  });
+}
+
+const YEAR_BUDGETS_PAGE_SIZE = 50;
+
+/**
+ * Every budget of one year, from the budgets list. The list searches the year as text, so it can
+ * also return budgets of other years whose description mentions it: those are left out.
+ */
+export function useGetYearBudgets(year: number, enabled = true) {
+  async function getYearBudgets() {
+    const budgets: Budget[] = [];
+    for (let page = 0; ; page++) {
+      const { data } = await BudgetServices.getBudgets(
+        page,
+        YEAR_BUDGETS_PAGE_SIZE,
+        String(year),
+      );
+      budgets.push(
+        ...data.results.filter((budget) => Number(budget.year) === year),
+      );
+      // The list comes newest first, so an older year means there is nothing more to find.
+      const pastTheYear = data.results.some(
+        (budget) => Number(budget.year) < year,
+      );
+      if (
+        pastTheYear ||
+        data.results.length < YEAR_BUDGETS_PAGE_SIZE ||
+        (page + 1) * YEAR_BUDGETS_PAGE_SIZE >= data.filtered_count
+      ) {
+        return budgets;
+      }
+    }
+  }
+
+  return useQuery({
+    // Under the year summary's key, so every budget change that refreshes the summary refreshes it too.
+    queryKey: [QUERY_KEY_GET_BUDGET_YEAR_SUMMARY, 'budgets', year],
+    queryFn: getYearBudgets,
+    enabled,
   });
 }
 
@@ -309,7 +350,9 @@ export function useSaveAnnualPlanConfig() {
 }
 
 export function useUpdateBudgetMatrixCell() {
-  async function updateBudgetMatrixCell(request: UpdateBudgetMatrixCellRequest) {
+  async function updateBudgetMatrixCell(
+    request: UpdateBudgetMatrixCellRequest,
+  ) {
     const response = await BudgetServices.updateBudgetMatrixCell(request);
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET, request.budget_id],
@@ -332,7 +375,9 @@ export function useUpdateBudgetMatrixCell() {
 }
 
 export function useUpdateBudgetDescription() {
-  async function updateBudgetDescription(request: UpdateBudgetDescriptionRequest) {
+  async function updateBudgetDescription(
+    request: UpdateBudgetDescriptionRequest,
+  ) {
     const response = await BudgetServices.updateBudgetDescription(request);
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET, request.budget_id],
