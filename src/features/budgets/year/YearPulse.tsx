@@ -818,26 +818,37 @@ const YearPulse = ({
     </Box>
   );
   const period = (
-    <Typography
-      sx={{
-        fontSize: 12,
-        fontWeight: 600,
-        color: 'text.secondary',
-        textTransform: 'uppercase',
-        letterSpacing: '0.08em',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {notStarted
-        ? t('budgetYear.pulse.planPeriod', { year: summary.year })
-        : lastMonth > 0
-          ? t('budgetYear.pulse.period', {
-              year: summary.year,
-              from: monthName(1),
-              to: monthName(lastMonth),
-            })
-          : String(summary.year)}
-    </Typography>
+    <Stack direction="row" alignItems="center" gap={0.75}>
+      <Typography
+        sx={{
+          fontSize: 12,
+          fontWeight: 600,
+          color: 'text.secondary',
+          textTransform: 'uppercase',
+          letterSpacing: '0.08em',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {notStarted
+          ? t('budgetYear.pulse.planPeriod', { year: summary.year })
+          : lastMonth > 0
+            ? t('budgetYear.pulse.period', {
+                year: summary.year,
+                from: monthName(1),
+                to: monthName(lastMonth),
+              })
+            : String(summary.year)}
+      </Typography>
+      {lastMonth === 0 && (
+        <Tooltip title={t('budgetYear.nothingToDate')}>
+          <InfoOutlined
+            tabIndex={0}
+            aria-label={t('budgetYear.nothingToDate')}
+            sx={{ fontSize: 16, color: 'text.disabled' }}
+          />
+        </Tooltip>
+      )}
+    </Stack>
   );
   const toggle = onToggleCollapsed && (
     <Tooltip
