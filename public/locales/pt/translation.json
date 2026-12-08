@@ -709,11 +709,25 @@
     "pulse": {
       "period": "{{from}} a {{to}} de {{year}}",
       "headline": "Gastou <b>{{spent}}</b> dos <b>{{planned}}</b> planeados",
+      "planPeriod": "Plano de {{year}}",
+      "planHint": "Soma os orçamentos criados para o ano. As margens anuais contam como dinheiro que ainda pode ser gasto.",
+      "plan": {
+        "left": "livres no ano",
+        "leftShare": "livres no ano, {{percentage}}% das receitas",
+        "short": "em falta no ano"
+      },
       "chartLabel": "Até ao fim de {{month}}: {{spent}} gastos de {{planned}} planeados",
       "legendSpent": "Gasto",
       "legendPlanned": "Planeado",
+      "planChartLabel": "Previsto para o ano: {{income}} de receitas, {{expenses}} de despesas e {{margins}} em margens anuais",
+      "legendIncome": "Receitas",
+      "legendExpenses": "Despesas",
+      "legendMargins": "Margens anuais",
       "open": "Ver o ano",
       "stat": {
+        "plannedIncome": "Receitas previstas",
+        "plannedExpenses": "Despesas previstas",
+        "yearlyMargins": "Margens anuais",
         "average": "Média por mês",
         "onPace": "No ritmo",
         "attention_one": "Precisa de atenção",

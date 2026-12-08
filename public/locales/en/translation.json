@@ -709,11 +709,25 @@
     "pulse": {
       "period": "{{from}} to {{to}} {{year}}",
       "headline": "You spent <b>{{spent}}</b> of the <b>{{planned}}</b> you planned",
+      "planPeriod": "{{year}} plan",
+      "planHint": "Adds up the budgets you created for the year. Yearly margins count as money that may still be spent.",
+      "plan": {
+        "left": "left for the year",
+        "leftShare": "left for the year, {{percentage}}% of income",
+        "short": "short for the year"
+      },
       "chartLabel": "By the end of {{month}}: {{spent}} spent of {{planned}} planned",
       "legendSpent": "Spent",
       "legendPlanned": "Planned",
+      "planChartLabel": "Planned for the year: {{income}} of income, {{expenses}} of expenses and {{margins}} in yearly margins",
+      "legendIncome": "Income",
+      "legendExpenses": "Expenses",
+      "legendMargins": "Yearly margins",
       "open": "See the year",
       "stat": {
+        "plannedIncome": "Planned income",
+        "plannedExpenses": "Planned expenses",
+        "yearlyMargins": "Yearly margins",
         "average": "Average per month",
         "onPace": "On pace",
         "attention_one": "Needs attention",
