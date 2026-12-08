@@ -40,7 +40,7 @@ import {
 } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
 import type { AxiosError } from 'axios';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUserData } from '../../../providers/UserProvider.tsx';
 import {
@@ -1149,6 +1149,10 @@ const CategoryPlanEditor = ({
   const id = category.category_id.toString();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [isEditingMargin, setEditingMargin] = useState(false);
+  // The menu's focus trap pulls focus back from an input that mounts while
+  // it is still open, which blurs and closes the input again. Open the input
+  // only once the menu has finished closing.
+  const editMarginAfterMenu = useRef(false);
   const [isMoveOpen, setMoveOpen] = useState(false);
   const mode = surplusMode(plan);
   const marginValid = isMoneyValid(plan.margin);
@@ -1525,12 +1529,22 @@ const CategoryPlanEditor = ({
           onClose={() => setMenuAnchor(null)}
           anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
           transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-          slotProps={{ paper: { sx: { maxWidth: 320 } } }}
+          slotProps={{
+            paper: { sx: { maxWidth: 320 } },
+            transition: {
+              onExited: () => {
+                if (editMarginAfterMenu.current) {
+                  editMarginAfterMenu.current = false;
+                  setEditingMargin(true);
+                }
+              },
+            },
+          }}
         >
           <MenuItem
             onClick={() => {
+              editMarginAfterMenu.current = true;
               setMenuAnchor(null);
-              setEditingMargin(true);
             }}
             sx={{ alignItems: 'flex-start', whiteSpace: 'normal' }}
           >

@@ -705,11 +705,20 @@
     "pulse": {
       "period": "{{from}} à {{to}} {{year}}",
       "headline": "Vous avez dépensé <b>{{spent}}</b> sur les <b>{{planned}}</b> prévus",
+      "planHeadline": "<b>{{income}}</b> de revenus prévus pour l'année, et <b>{{expenses}}</b> de dépenses",
+      "planHeadlineWithMargins": "<b>{{income}}</b> de revenus prévus pour l'année, <b>{{expenses}}</b> de dépenses et <b>{{margins}}</b> de marges annuelles",
+      "planHint": "Additionne les budgets créés pour toute l'année. Les marges annuelles comptent comme de l'argent qui peut encore être dépensé.",
+      "balance": {
+        "leaves": "Il reste {{amount}} sur l'année ({{percentage}} % des revenus)",
+        "even": "Revenus et dépenses s'équilibrent",
+        "short": "Il manque {{amount}} sur l'année"
+      },
       "chartLabel": "Fin {{month}} : {{spent}} dépensés sur {{planned}} prévus",
       "legendSpent": "Dépensé",
       "legendPlanned": "Prévu",
       "open": "Voir l’année",
       "stat": {
+        "planBalance": "Solde du plan de l'année",
         "average": "Moyenne par mois",
         "onPace": "Dans le rythme",
         "attention_one": "Demande de l’attention",

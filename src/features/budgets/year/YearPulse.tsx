@@ -370,6 +370,40 @@ const YearPulse = ({
     return i18n.language.startsWith('en') ? name : name.toLocaleLowerCase();
   };
 
+  // The year's plan as a whole: planned income minus planned expenses and the yearly margins,
+  // since a margin is money the categories may still spend on top of their budgets.
+  const plannedIncome = totals.planned_income_year;
+  const margins = roundCents(
+    (overview?.categories ?? []).reduce((sum, plan) => sum + plan.margin, 0),
+  );
+  const planBalance =
+    plannedIncome === undefined
+      ? undefined
+      : roundCents(plannedIncome - totals.planned_year - margins);
+  const hasYearPlan =
+    planBalance !== undefined &&
+    ((plannedIncome ?? 0) > 0 || totals.planned_year > 0);
+  const notStarted = lastMonth === 0 && hasYearPlan;
+  const balanceText =
+    planBalance === undefined
+      ? ''
+      : planBalance >= 0
+        ? (plannedIncome ?? 0) > 0
+          ? t('budgetYear.pulse.balance.leaves', {
+              amount: formatNumberAsCurrency.invoke(planBalance),
+              percentage: Math.round(
+                (planBalance / (plannedIncome ?? 1)) * 100,
+              ),
+            })
+          : t('budgetYear.pulse.balance.even')
+        : t('budgetYear.pulse.balance.short', {
+            amount: formatNumberAsCurrency.invoke(-planBalance),
+          });
+  const balanceColor =
+    planBalance !== undefined && planBalance < 0
+      ? theme.palette.error.main
+      : theme.palette.success.main;
+
   let verdict = t('budgetYear.status.onPlan');
   if (totals.planned_ytd <= 0 && totals.actual_ytd <= 0) {
     verdict = t('budgetYear.status.none');
@@ -401,6 +435,20 @@ const YearPulse = ({
   const leftBudget = overview?.left_budget.total ?? 0;
 
   const stats: ReactNode[] = [];
+  if (hasYearPlan && !notStarted && planBalance !== undefined) {
+    stats.push(
+      <Stat
+        key="planBalance"
+        label={t('budgetYear.pulse.stat.planBalance')}
+        value={
+          planBalance < 0
+            ? `−${formatNumberAsCurrency.invoke(-planBalance)}`
+            : formatNumberAsCurrency.invoke(planBalance)
+        }
+        color={planBalance < 0 ? theme.palette.error.main : undefined}
+      />,
+    );
+  }
   if (lastMonth > 0) {
     stats.push(
       <Stat
@@ -471,7 +519,21 @@ const YearPulse = ({
     }
   }
 
-  const headline = (
+  const headline = notStarted ? (
+    <Trans
+      i18nKey={
+        margins > 0
+          ? 'budgetYear.pulse.planHeadlineWithMargins'
+          : 'budgetYear.pulse.planHeadline'
+      }
+      values={{
+        income: formatNumberAsCurrency.invoke(plannedIncome ?? 0),
+        expenses: formatNumberAsCurrency.invoke(totals.planned_year),
+        margins: formatNumberAsCurrency.invoke(margins),
+      }}
+      components={{ b: <b /> }}
+    />
+  ) : (
     <Trans
       i18nKey="budgetYear.pulse.headline"
       values={{
@@ -481,6 +543,7 @@ const YearPulse = ({
       components={{ b: <b /> }}
     />
   );
+  const pillColor = notStarted ? balanceColor : color;
   const headlineSx = {
     color: 'text.secondary',
     '& b': {
@@ -503,12 +566,14 @@ const YearPulse = ({
         fontSize: 13,
         fontWeight: 600,
         whiteSpace: 'nowrap',
-        color,
-        bgcolor: alpha(color, 0.12),
+        color: pillColor,
+        bgcolor: alpha(pillColor, 0.12),
       }}
     >
-      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: color }} />
-      {verdict}
+      <Box
+        sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: pillColor }}
+      />
+      {notStarted ? balanceText : verdict}
     </Box>
   );
   const period = (
@@ -623,10 +688,20 @@ const YearPulse = ({
               }}
             >
               {headline}
-              <Tooltip title={t('budgetYear.plannedToDateHint')}>
+              <Tooltip
+                title={
+                  notStarted
+                    ? t('budgetYear.pulse.planHint')
+                    : t('budgetYear.plannedToDateHint')
+                }
+              >
                 <InfoOutlined
                   tabIndex={0}
-                  aria-label={t('budgetYear.plannedToDateHint')}
+                  aria-label={
+                    notStarted
+                      ? t('budgetYear.pulse.planHint')
+                      : t('budgetYear.plannedToDateHint')
+                  }
                   sx={{
                     fontSize: 16,
                     ml: 0.75,

@@ -145,6 +145,10 @@ export type BudgetYearSummaryTotals = {
   actual_ytd: number;
   unbudgeted_actual_ytd: number;
   planned_year: number;
+  /** Income fields come from newer APIs only. */
+  planned_income_ytd?: number;
+  actual_income_ytd?: number;
+  planned_income_year?: number;
 };
 
 export type BudgetYearSummaryCategory = BudgetYearSummaryTotals &
