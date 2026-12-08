@@ -531,6 +531,17 @@
       "overspentRow": "Dépensé au-dessus du budget",
       "leavesBudget": "Sort du budget",
       "staysInCategory": "Reste dans la catégorie"
+    },
+    "yearPlan": {
+      "title": "Planificateur annuel",
+      "margin": "Marge annuelle",
+      "freeNow": "Libre maintenant",
+      "surplus": "Reste de l'excédent",
+      "staysInCategory": "Reste dans la catégorie",
+      "leavesBudget": "Quitte le budget",
+      "rules": "Règles de l'excédent",
+      "ruleOut": "→ {{category}} : {{percent}} % de l'excédent",
+      "ruleIn": "← {{category}} : {{percent}} % de son excédent"
     }
   },
   "budgetMatrix": {
@@ -844,6 +855,39 @@
       "fixBeforeSaving_other": "Corrigez {{count}} catégories avant d'enregistrer",
       "conflict": "Le plan a été modifié ailleurs. Nous avons chargé la dernière version, vérifiez vos modifications.",
       "save": "Enregistrer"
+    },
+    "activity": {
+      "title": "Activité",
+      "count_one": "{{count}} entrée",
+      "count_other": "{{count}} entrées",
+      "filter": {
+        "type": "Type",
+        "category": "Catégorie",
+        "month": "Mois",
+        "all": "Tous"
+      },
+      "type": {
+        "rule": "Envoyé par règle",
+        "leftBudget": "Sorti du budget",
+        "move": "Déplacé par vous"
+      },
+      "column": {
+        "month": "Mois",
+        "type": "Type",
+        "description": "Description",
+        "amount": "Montant"
+      },
+      "description": {
+        "ruleWithPercent": "{{percent}} % de l'excédent de {{source}} envoyé vers {{destination}}, selon vos règles",
+        "rule": "Une partie de l'excédent de {{source}} envoyée vers {{destination}}, selon vos règles",
+        "leftBudget": "L'excédent de {{category}} est sorti du budget",
+        "move": "Déplacé du montant disponible de {{source}} vers {{destination}}",
+        "moveOut": "Sorti du budget depuis le montant disponible de {{source}}"
+      },
+      "empty": "Rien ne s'est encore passé : les entrées apparaissent à mesure que les mois se clôturent et que vous déplacez de l'argent.",
+      "noMatches": "Aucune entrée ne correspond à ces filtres.",
+      "rowsPerPage": "Lignes par page",
+      "displayedRows": "{{from}}–{{to}} sur {{count}}"
     }
   },
   "investments": {

@@ -71,6 +71,7 @@ import {
   YearTable,
   yearCardSx,
 } from './AnnualPlanBlocks.tsx';
+import YearActivityLog from './YearActivityLog.tsx';
 import YearPlanDialog from './YearPlanDialog.tsx';
 import YearPulse from './YearPulse.tsx';
 
@@ -1399,6 +1400,14 @@ const BudgetYearSummary = () => {
                   />
                 ))}
               </Stack>
+            )}
+
+            {overview && (
+              <YearActivityLog
+                year={year}
+                overview={overview}
+                categoryNames={categoryNames}
+              />
             )}
           </>
         )}

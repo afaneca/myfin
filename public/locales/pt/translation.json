@@ -535,6 +535,17 @@
       "overspentRow": "Gasto acima do orçamento",
       "leavesBudget": "Sai do orçamento",
       "staysInCategory": "Fica na categoria"
+    },
+    "yearPlan": {
+      "title": "Planeador anual",
+      "margin": "Margem anual",
+      "freeNow": "Livre agora",
+      "surplus": "Resto do excedente",
+      "staysInCategory": "Fica na categoria",
+      "leavesBudget": "Sai do orçamento",
+      "rules": "Regras do excedente",
+      "ruleOut": "→ {{category}}: {{percent}}% do excedente",
+      "ruleIn": "← {{category}}: {{percent}}% do excedente dela"
     }
   },
   "budgetMatrix": {
@@ -848,6 +859,39 @@
       "fixBeforeSaving_other": "Corrige {{count}} categorias antes de guardar",
       "conflict": "O plano foi alterado noutro sítio. Recarregámos a versão mais recente, confirma as tuas alterações.",
       "save": "Guardar"
+    },
+    "activity": {
+      "title": "Atividade",
+      "count_one": "{{count}} registo",
+      "count_other": "{{count}} registos",
+      "filter": {
+        "type": "Tipo",
+        "category": "Categoria",
+        "month": "Mês",
+        "all": "Todos"
+      },
+      "type": {
+        "rule": "Enviado por regra",
+        "leftBudget": "Saiu do orçamento",
+        "move": "Movido por si"
+      },
+      "column": {
+        "month": "Mês",
+        "type": "Tipo",
+        "description": "Descrição",
+        "amount": "Valor"
+      },
+      "description": {
+        "ruleWithPercent": "{{percent}}% do excedente de {{source}} enviado para {{destination}}, conforme as suas regras",
+        "rule": "Parte do excedente de {{source}} enviada para {{destination}}, conforme as suas regras",
+        "leftBudget": "O excedente de {{category}} saiu do orçamento",
+        "move": "Movido do valor disponível de {{source}} para {{destination}}",
+        "moveOut": "Retirado do orçamento a partir do valor disponível de {{source}}"
+      },
+      "empty": "Ainda não aconteceu nada: os registos aparecem à medida que os meses fecham e que move dinheiro.",
+      "noMatches": "Nenhum registo corresponde a estes filtros.",
+      "rowsPerPage": "Linhas por página",
+      "displayedRows": "{{from}}–{{to}} de {{count}}"
     }
   },
   "investments": {

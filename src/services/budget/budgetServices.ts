@@ -32,6 +32,7 @@ export type BudgetCategory = Category &
 
 export type BudgetCategoryTooltipData = Pick<
   BudgetCategory,
+  | 'category_id'
   | 'description'
   | 'exclude_from_budgets'
   | 'avg_12_months_credit'

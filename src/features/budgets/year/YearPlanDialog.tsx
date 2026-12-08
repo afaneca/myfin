@@ -1246,6 +1246,8 @@ const CategoryPlanEditor = ({
       autoFocus
       value={plan.margin}
       error={!marginValid}
+      // Selected on open, so typing replaces the current amount.
+      onFocus={(event) => event.target.select()}
       onChange={(event) =>
         onChange((current) => ({ ...current, margin: event.target.value }))
       }

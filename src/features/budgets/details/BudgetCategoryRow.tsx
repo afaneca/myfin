@@ -40,6 +40,7 @@ import { cssGradients } from '../../../utils/gradientUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import { formatNumberAsCurrency } from '../../../utils/textUtils.ts';
 import BudgetBreakdownEditor from '../BudgetBreakdownEditor.tsx';
+import YearPlanTooltipSection from '../year/YearPlanTooltipSection.tsx';
 import {
   AnnualRowBadge,
   AnnualRowDetails,
@@ -163,6 +164,12 @@ export const BudgetCategoryTooltipContent = memo(
             />
           </Grid>
         </Grid>
+        {isDebit && (
+          <YearPlanTooltipSection
+            categoryId={category.category_id}
+            year={year}
+          />
+        )}
         <Card variant="elevation" sx={{ width: '100%', mt: 2 }}>
           <center>
             <TooltipBottomCard category={category} isDebit={isDebit} />

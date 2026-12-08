@@ -535,6 +535,17 @@
       "overspentRow": "Spent over budget",
       "leavesBudget": "Leaves the budget",
       "staysInCategory": "Stays in the category"
+    },
+    "yearPlan": {
+      "title": "Year planner",
+      "margin": "Yearly margin",
+      "freeNow": "Free now",
+      "surplus": "Rest of the surplus",
+      "staysInCategory": "Stays in the category",
+      "leavesBudget": "Leaves the budget",
+      "rules": "Surplus rules",
+      "ruleOut": "→ {{category}}: {{percent}}% of the surplus",
+      "ruleIn": "← {{category}}: {{percent}}% of its surplus"
     }
   },
   "budgetMatrix": {
@@ -848,6 +859,39 @@
       "fixBeforeSaving_other": "Fix {{count}} categories before saving",
       "conflict": "The plan was changed somewhere else. We loaded the latest version, check your changes.",
       "save": "Save"
+    },
+    "activity": {
+      "title": "Activity",
+      "count_one": "{{count}} entry",
+      "count_other": "{{count}} entries",
+      "filter": {
+        "type": "Type",
+        "category": "Category",
+        "month": "Month",
+        "all": "All"
+      },
+      "type": {
+        "rule": "Sent by rule",
+        "leftBudget": "Left the budget",
+        "move": "Moved by you"
+      },
+      "column": {
+        "month": "Month",
+        "type": "Type",
+        "description": "Description",
+        "amount": "Amount"
+      },
+      "description": {
+        "ruleWithPercent": "{{percent}}% of {{source}}'s surplus sent to {{destination}}, as set in your rules",
+        "rule": "Part of {{source}}'s surplus sent to {{destination}}, as set in your rules",
+        "leftBudget": "{{category}}'s surplus left the budget",
+        "move": "Moved from {{source}}'s available amount to {{destination}}",
+        "moveOut": "Moved out of the budget from {{source}}'s available amount"
+      },
+      "empty": "Nothing has happened yet: entries show up as months close and as you move money.",
+      "noMatches": "No entries match these filters.",
+      "rowsPerPage": "Rows per page",
+      "displayedRows": "{{from}}–{{to}} of {{count}}"
     }
   },
   "investments": {
