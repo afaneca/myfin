@@ -330,8 +330,9 @@ const PlanLegend = ({ showMargins }: { showMargins: boolean }) => {
           <Box
             sx={{
               width: 12,
-              borderTop: '2px dashed',
-              borderColor: theme.palette.primary.main,
+              height: 3,
+              borderRadius: 2,
+              bgcolor: theme.palette.warning.main,
             }}
           />,
         )}
@@ -340,8 +341,8 @@ const PlanLegend = ({ showMargins }: { showMargins: boolean }) => {
 };
 
 /**
- * Planned income and expenses added up month by month, with the gap between them shaded and the
- * yearly margins as a last step on the expenses line in December.
+ * Planned income and expenses added up month by month, with the gap between them shaded, and the
+ * yearly margins in their own colour as a bar in December, on top of the year's expenses.
  */
 const PlanChart = ({
   months,
@@ -357,6 +358,7 @@ const PlanChart = ({
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
   const incomeColor = theme.palette.success.main;
   const expenseColor = theme.palette.primary.main;
+  const marginColor = theme.palette.warning.main;
 
   let income = 0;
   let expenses = 0;
@@ -390,11 +392,7 @@ const PlanChart = ({
       .join(' ');
   const incomeAt = (index: number) => running[index]?.income ?? 0;
   const expensesAt = (index: number) => running[index]?.expenses ?? 0;
-  const lastIndex = runs.length ? runs[runs.length - 1].slice(-1)[0] : -1;
-  const marginStep =
-    margins > 0 && lastIndex >= 0
-      ? `M ${x(lastIndex)} ${y(expenses)} L ${x(11)} ${y(expenses)} L ${x(11)} ${y(expenses + margins)}`
-      : '';
+  const showMargins = margins > 0 && runs.length > 0;
   const singles = runs.filter((run) => run.length === 1).map((run) => run[0]);
   const dot = (left: number, value: number, color: string, key: string) => (
     <Box
@@ -466,21 +464,26 @@ const PlanChart = ({
                 />
               </g>
             ))}
-          {marginStep && (
-            <path
-              d={marginStep}
-              stroke={expenseColor}
-              strokeDasharray="4 5"
-              {...line}
-              strokeWidth={2}
-            />
-          )}
         </Box>
         {singles.flatMap((index) => [
           dot(share(index), incomeAt(index), incomeColor, `i${index}`),
           dot(share(index), expensesAt(index), expenseColor, `e${index}`),
         ])}
-        {marginStep && dot(1, expenses + margins, expenseColor, 'margins')}
+        {showMargins && (
+          <Box
+            sx={{
+              position: 'absolute',
+              right: 0,
+              top: `${(y(expenses + margins) / VIEW_HEIGHT) * 100}%`,
+              height: `${((y(expenses) - y(expenses + margins)) / VIEW_HEIGHT) * 100}%`,
+              minHeight: 4,
+              width: 6,
+              mr: '-3px',
+              borderRadius: 3,
+              bgcolor: marginColor,
+            }}
+          />
+        )}
       </Box>
       <MonthAxis />
     </Box>
