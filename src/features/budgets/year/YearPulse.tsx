@@ -341,8 +341,9 @@ const PlanLegend = ({ showMargins }: { showMargins: boolean }) => {
 };
 
 /**
- * Planned income and expenses added up month by month, with the gap between them shaded, and the
- * yearly margins in their own colour as a bar in December, on top of the year's expenses.
+ * Planned income and expenses added up month by month. The yearly margins are spread evenly over
+ * the year as a band on top of the expenses, and the gap left between that band and the income is
+ * shaded: it is what the plan really leaves over.
  */
 const PlanChart = ({
   months,
@@ -370,7 +371,19 @@ const PlanChart = ({
   });
   const gapColor =
     income - expenses - margins < 0 ? theme.palette.error.main : incomeColor;
-  const max = Math.max(income, expenses + margins, 0.01) * CHART_HEADROOM;
+  // Scaled to what is drawn: the months with a budget and their share of the margins.
+  const max =
+    Math.max(
+      ...running.map((point, index) =>
+        point
+          ? Math.max(
+              point.income,
+              point.expenses + (margins * (index + 1)) / 12,
+            )
+          : 0,
+      ),
+      0.01,
+    ) * CHART_HEADROOM;
   const share = (index: number) => index / 11;
   const x = (index: number) => share(index) * CHART_WIDTH;
   const y = (value: number) => VIEW_HEIGHT - (value / max) * VIEW_HEIGHT;
@@ -392,7 +405,10 @@ const PlanChart = ({
       .join(' ');
   const incomeAt = (index: number) => running[index]?.income ?? 0;
   const expensesAt = (index: number) => running[index]?.expenses ?? 0;
-  const showMargins = margins > 0 && runs.length > 0;
+  // A twelfth of the margins for each month, added up like the rest.
+  const committedAt = (index: number) =>
+    expensesAt(index) + (margins * (index + 1)) / 12;
+  const showMargins = margins > 0;
   const singles = runs.filter((run) => run.length === 1).map((run) => run[0]);
   const dot = (left: number, value: number, color: string, key: string) => (
     <Box
@@ -453,9 +469,23 @@ const PlanChart = ({
             .map((run) => (
               <g key={run[0]}>
                 <path
-                  d={`${path(run, incomeAt)} ${path([...run].reverse(), expensesAt).replace('M', 'L')} Z`}
+                  d={`${path(run, incomeAt)} ${path([...run].reverse(), committedAt).replace('M', 'L')} Z`}
                   fill={alpha(gapColor, 0.14)}
                 />
+                {showMargins && (
+                  <>
+                    <path
+                      d={`${path(run, committedAt)} ${path([...run].reverse(), expensesAt).replace('M', 'L')} Z`}
+                      fill={alpha(marginColor, 0.35)}
+                    />
+                    <path
+                      d={path(run, committedAt)}
+                      stroke={marginColor}
+                      {...line}
+                      strokeWidth={1.5}
+                    />
+                  </>
+                )}
                 <path d={path(run, incomeAt)} stroke={incomeColor} {...line} />
                 <path
                   d={path(run, expensesAt)}
@@ -468,22 +498,10 @@ const PlanChart = ({
         {singles.flatMap((index) => [
           dot(share(index), incomeAt(index), incomeColor, `i${index}`),
           dot(share(index), expensesAt(index), expenseColor, `e${index}`),
+          ...(showMargins
+            ? [dot(share(index), committedAt(index), marginColor, `m${index}`)]
+            : []),
         ])}
-        {showMargins && (
-          <Box
-            sx={{
-              position: 'absolute',
-              right: 0,
-              top: `${(y(expenses + margins) / VIEW_HEIGHT) * 100}%`,
-              height: `${((y(expenses) - y(expenses + margins)) / VIEW_HEIGHT) * 100}%`,
-              minHeight: 4,
-              width: 6,
-              mr: '-3px',
-              borderRadius: 3,
-              bgcolor: marginColor,
-            }}
-          />
-        )}
       </Box>
       <MonthAxis />
     </Box>
