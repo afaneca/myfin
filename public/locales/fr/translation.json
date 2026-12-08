@@ -531,6 +531,17 @@
       "overspentRow": "Dépensé au-dessus du budget",
       "leavesBudget": "Sort du budget",
       "staysInCategory": "Reste dans la catégorie"
+    },
+    "yearPlan": {
+      "title": "Planificateur annuel",
+      "margin": "Marge annuelle",
+      "freeNow": "Libre maintenant",
+      "surplus": "Reste de l'excédent",
+      "staysInCategory": "Reste dans la catégorie",
+      "leavesBudget": "Quitte le budget",
+      "rules": "Règles de l'excédent",
+      "ruleOut": "→ {{category}} : {{percent}} % de l'excédent",
+      "ruleIn": "← {{category}} : {{percent}} % de son excédent"
     }
   },
   "budgetMatrix": {

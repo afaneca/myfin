@@ -535,6 +535,17 @@
       "overspentRow": "Spent over budget",
       "leavesBudget": "Leaves the budget",
       "staysInCategory": "Stays in the category"
+    },
+    "yearPlan": {
+      "title": "Year planner",
+      "margin": "Yearly margin",
+      "freeNow": "Free now",
+      "surplus": "Rest of the surplus",
+      "staysInCategory": "Stays in the category",
+      "leavesBudget": "Leaves the budget",
+      "rules": "Surplus rules",
+      "ruleOut": "→ {{category}}: {{percent}}% of the surplus",
+      "ruleIn": "← {{category}}: {{percent}}% of its surplus"
     }
   },
   "budgetMatrix": {
