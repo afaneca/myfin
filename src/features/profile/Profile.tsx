@@ -27,6 +27,7 @@ import ChangePasswordForm from './ChangePasswordForm.tsx';
 import { useUserData } from '../../providers/UserProvider.tsx';
 import ExperimentalFeatures from './ExperimentalFeatures.tsx';
 import ChangeCurrencyForm from './ChangeCurrencyForm.tsx';
+import { buildInfo } from '../../config/buildInfo.ts';
 import {
   MY_FIN_THEME_LABEL_KEYS,
   MY_FIN_THEME_NAMES,
@@ -368,11 +369,12 @@ const Profile = () => {
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             {t('profile.version')}:{' '}
             <Link
-              href="https://github.com/afaneca/myfin/releases"
+              href={buildInfo.url}
               target="_blank"
               rel="noopener"
+              title={buildInfo.buildDate}
             >
-              {import.meta.env.PACKAGE_VERSION}
+              {buildInfo.displayVersion}
             </Link>
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>

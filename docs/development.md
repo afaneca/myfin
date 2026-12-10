@@ -46,3 +46,6 @@ server on every merge.
 - Releases: bump the version in a dedicated PR (`npm version X.Y.Z --no-git-tag-version` plus
   `ARG VERSION` in the `Dockerfile`), merge it, then publish the Release Drafter draft. Publishing
   creates the `X.Y.Z` tag, which builds the Docker image. Do not bump the version in feature PRs.
+- Deploys from `master` show the version with the short commit hash in the profile page, e.g.
+  `10.10.0+abc1234`, because the deploy workflow sets `VITE_BUILD_COMMIT`. Local builds and
+  Docker images show only the version.
