@@ -218,7 +218,7 @@
     "mcp": {
       "title": "MCP",
       "strapline": "Ligar apps de IA, como o Claude, aos dados do MyFin",
-      "description": "O MCP (Model Context Protocol) permite que apps de IA, como o Claude, o Cursor ou agentes próprios, leiam os dados do MyFin depois de aprovados. As apps aprovadas podem ser desligadas a qualquer momento.",
+      "description": "O MCP (Model Context Protocol) permite que apps de IA, como o Claude, o Cursor ou agentes próprios, leiam os dados do MyFin depois de aprovados e, se permitido, os alterem. As apps aprovadas podem ser desligadas a qualquer momento.",
       "enableSwitch": "Permitir ligações MCP",
       "serverAddress": "Endereço do servidor",
       "serverAddressHelp": "Este endereço deve ser adicionado à app de IA como conector personalizado ou servidor MCP. A app pede depois para iniciar sessão e aprová-la.",
@@ -1363,7 +1363,7 @@
     "subtitle": "{{app}} pede acesso à conta MyFin. Depois da resposta, o regresso é feito para {{host}}.",
     "readData": "Ler os dados do MyFin",
     "allowChanges": "Permitir alterações",
-    "allowChangesHelp": "Permite à app adicionar e editar dados, como transações.",
+    "allowChangesHelp": "Permite à app adicionar, editar e apagar transações, criar categorias, entidades e tags, e alterar orçamentos, o Planeador anual e o valor dos ativos.",
     "revokeHint": "Este acesso pode ser alterado ou revogado a qualquer momento no Perfil.",
     "allow": "Permitir",
     "deny": "Recusar",
