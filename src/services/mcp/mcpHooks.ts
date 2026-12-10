@@ -3,15 +3,39 @@ import axios from 'axios';
 import { queryClient } from '../../data/react-query.ts';
 import McpServices, {
   McpAccessMode,
+  McpServerStatus,
   McpSettings,
   OAuthAuthorizationParams,
 } from './mcpServices.ts';
 
 export const QUERY_KEY_MCP_SETTINGS = 'QUERY_KEY_MCP_SETTINGS';
+const QUERY_KEY_MCP_SERVER_STATUS = 'QUERY_KEY_MCP_SERVER_STATUS';
 const QUERY_KEY_OAUTH_AUTHORIZATION = 'QUERY_KEY_OAUTH_AUTHORIZATION';
 
 const invalidateSettings = () =>
   queryClient.invalidateQueries({ queryKey: [QUERY_KEY_MCP_SETTINGS] });
+
+/**
+ * Whether this server offers MCP. An API without the status endpoint (before MCP) counts as
+ * disabled.
+ */
+export function useGetMcpServerStatus() {
+  async function getServerStatus(): Promise<McpServerStatus> {
+    try {
+      return (await McpServices.getServerStatus()).data.status;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return 'disabled';
+      }
+      throw error;
+    }
+  }
+
+  return useQuery({
+    queryKey: [QUERY_KEY_MCP_SERVER_STATUS],
+    queryFn: getServerStatus,
+  });
+}
 
 /**
  * MCP settings for the signed-in user, or null when the server has MCP turned off for everyone

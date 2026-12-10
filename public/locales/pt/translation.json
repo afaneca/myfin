@@ -220,6 +220,8 @@
       "strapline": "Ligar apps de IA, como o Claude ou o ChatGPT, aos dados do MyFin",
       "description": "O MCP (Model Context Protocol) permite que apps de IA, como o Claude, o ChatGPT ou agentes próprios, leiam os dados do MyFin depois de aprovados e, se permitido, os alterem. As apps aprovadas podem ser desligadas a qualquer momento.",
       "enableSwitch": "Permitir ligações MCP",
+      "notConfigured": "O MCP ainda não está configurado neste servidor. Para o ativar, o administrador do servidor tem de definir MCP_PUBLIC_URL e MYFIN_WEB_URL nas definições da API.",
+      "setupGuide": "Como configurar",
       "enableTitle": "Permitir ligações MCP?",
       "enableAccess": "Qualquer app ligada pode ler os dados do MyFin, e as apps com acesso total também os podem alterar: adicionar, editar ou apagar transações, e alterar orçamentos, definições do Planeador anual e o valor dos ativos. Cada app tem de ser aprovada e pode ser mudada para só leitura ou desligada aqui a qualquer momento.",
       "enableNetwork": "As apps que correm na cloud, como o claude.ai, o ChatGPT ou as apps móveis do Claude e do ChatGPT, ligam-se a partir da internet, por isso a API do MyFin tem de estar acessível publicamente por HTTPS. As apps que correm no próprio computador só precisam de lhe chegar a partir daí.",

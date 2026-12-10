@@ -11,6 +11,9 @@ export type McpConnection = {
   last_used_timestamp: number | null;
 };
 
+/** enabled; disabled (MCP_ENABLED=false); not_configured (the server URLs aren't set). */
+export type McpServerStatus = 'enabled' | 'disabled' | 'not_configured';
+
 export type McpSettings = {
   enabled: boolean;
   mcp_url: string;
@@ -34,6 +37,9 @@ export type OAuthAuthorizationDetails = {
   redirect_uri: string;
   requested_scopes: string[];
 };
+
+const getServerStatus = () =>
+  axios.get<{ status: McpServerStatus }>('/user/mcp-status/');
 
 const getSettings = () => axios.get<McpSettings>('/user/mcp/');
 
@@ -68,6 +74,7 @@ const denyAuthorization = (params: OAuthAuthorizationParams) =>
   axios.post<{ redirect_url: string }>('/user/mcp/oauth/deny', params);
 
 export default {
+  getServerStatus,
   getSettings,
   setEnabled,
   setAccessMode,

@@ -28,8 +28,11 @@ import ChangePasswordForm from './ChangePasswordForm.tsx';
 import { useUserData } from '../../providers/UserProvider.tsx';
 import ExperimentalFeatures from './ExperimentalFeatures.tsx';
 import ChangeCurrencyForm from './ChangeCurrencyForm.tsx';
-import McpSettings from './McpSettings.tsx';
-import { useGetMcpSettings } from '../../services/mcp/mcpHooks.ts';
+import McpSettings, { McpSetupNote } from './McpSettings.tsx';
+import {
+  useGetMcpServerStatus,
+  useGetMcpSettings,
+} from '../../services/mcp/mcpHooks.ts';
 import { buildInfo } from '../../config/buildInfo.ts';
 import {
   MY_FIN_THEME_LABEL_KEYS,
@@ -78,7 +81,9 @@ const Profile = () => {
   const colorMode = useContext(ColorModeContext);
   const [language, setLanguage] = useState(i18next.resolvedLanguage || 'en');
   const { partiallyUpdateUserSessionData, userSessionData } = useUserData();
-  const mcpSettings = useGetMcpSettings();
+  const mcpStatus = useGetMcpServerStatus();
+  const mcpSettings = useGetMcpSettings(mcpStatus.data === 'enabled');
+  const isMcpNotConfigured = mcpStatus.data === 'not_configured';
 
   useEffect(() => {
     i18next.changeLanguage(language);
@@ -301,7 +306,7 @@ const Profile = () => {
             </AccordionDetails>
           </Accordion>
           {/* MCP: hidden when the server has MCP turned off for everyone */}
-          {mcpSettings.data && (
+          {(isMcpNotConfigured || mcpSettings.data) && (
             <Accordion
               sx={{
                 width: '100%',
@@ -337,7 +342,11 @@ const Profile = () => {
                 </Grid>
               </AccordionSummary>
               <AccordionDetails>
-                <McpSettings settings={mcpSettings.data} />
+                {isMcpNotConfigured || !mcpSettings.data ? (
+                  <McpSetupNote />
+                ) : (
+                  <McpSettings settings={mcpSettings.data} />
+                )}
               </AccordionDetails>
             </Accordion>
           )}

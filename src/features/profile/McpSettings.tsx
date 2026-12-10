@@ -11,6 +11,7 @@ import {
   IconButton,
   InputAdornment,
   InputLabel,
+  Link,
   List,
   ListItem,
   ListItemText,
@@ -307,6 +308,21 @@ const NewTokenDialog = ({
         <Button onClick={onClose}>{t('profile.mcp.done')}</Button>
       </DialogActions>
     </Dialog>
+  );
+};
+
+export const MCP_SETUP_GUIDE_URL = 'https://myfinbudget.com/goto/wiki-mcp';
+
+/** Shown instead of the settings when the server doesn't have the MCP URLs set. */
+export const McpSetupNote = () => {
+  const { t } = useTranslation();
+  return (
+    <Alert severity="info" variant="outlined">
+      {t('profile.mcp.notConfigured')}{' '}
+      <Link href={MCP_SETUP_GUIDE_URL} target="_blank" rel="noopener">
+        {t('profile.mcp.setupGuide')}
+      </Link>
+    </Alert>
   );
 };
 
