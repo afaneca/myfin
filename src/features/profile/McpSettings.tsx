@@ -1,0 +1,433 @@
+import {
+  Alert,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControl,
+  FormControlLabel,
+  IconButton,
+  InputAdornment,
+  InputLabel,
+  List,
+  ListItem,
+  ListItemText,
+  MenuItem,
+  Select,
+  Stack,
+  Switch,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Tooltip,
+  Typography,
+} from '@mui/material';
+import { ContentCopy, DeleteOutline } from '@mui/icons-material';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import GenericConfirmationDialog from '../../components/GenericConfirmationDialog.tsx';
+import {
+  AlertSeverity,
+  useSnackbar,
+} from '../../providers/SnackbarProvider.tsx';
+import {
+  useCreateMcpToken,
+  useRevokeMcpConnection,
+  useSetMcpAccessMode,
+  useSetMcpEnabled,
+} from '../../services/mcp/mcpHooks.ts';
+import {
+  CreatedMcpToken,
+  McpAccessMode,
+  McpConnection,
+  McpSettings as McpSettingsData,
+} from '../../services/mcp/mcpServices.ts';
+import { convertUnixTimestampToDateString } from '../../utils/dateUtils.ts';
+
+const useCopyToClipboard = () => {
+  const { t } = useTranslation();
+  const snackbar = useSnackbar();
+  return (text: string) => {
+    navigator.clipboard
+      .writeText(text)
+      .then(() =>
+        snackbar.showSnackbar(t('profile.mcp.copied'), AlertSeverity.SUCCESS),
+      )
+      .catch(() =>
+        snackbar.showSnackbar(
+          t('common.somethingWentWrongTryAgain'),
+          AlertSeverity.ERROR,
+        ),
+      );
+  };
+};
+
+const ConnectionList = ({
+  connections,
+  emptyText,
+}: {
+  connections: McpConnection[];
+  emptyText: string;
+}) => {
+  const { t } = useTranslation();
+  const snackbar = useSnackbar();
+  const setAccessModeRequest = useSetMcpAccessMode();
+  const revokeRequest = useRevokeMcpConnection();
+  const [connectionToRevoke, setConnectionToRevoke] =
+    useState<McpConnection | null>(null);
+
+  const showError = () =>
+    snackbar.showSnackbar(
+      t('common.somethingWentWrongTryAgain'),
+      AlertSeverity.ERROR,
+    );
+
+  const changeAccessMode = (connection: McpConnection, mode: McpAccessMode) => {
+    if (mode === connection.access_mode) return;
+    setAccessModeRequest.mutate(
+      { grantId: connection.grant_id, accessMode: mode },
+      { onError: showError },
+    );
+  };
+
+  const revoke = () => {
+    if (!connectionToRevoke) return;
+    revokeRequest.mutate(connectionToRevoke.grant_id, {
+      onSuccess: () =>
+        snackbar.showSnackbar(t('profile.mcp.revoked'), AlertSeverity.SUCCESS),
+      onError: showError,
+    });
+    setConnectionToRevoke(null);
+  };
+
+  if (connections.length === 0) {
+    return (
+      <Typography variant="body2" color="text.secondary">
+        {emptyText}
+      </Typography>
+    );
+  }
+
+  return (
+    <>
+      <List disablePadding>
+        {connections.map((connection) => (
+          <ListItem
+            key={connection.grant_id}
+            disableGutters
+            divider
+            secondaryAction={
+              <Tooltip title={t('profile.mcp.revoke')}>
+                <IconButton
+                  edge="end"
+                  aria-label={t('profile.mcp.revoke')}
+                  onClick={() => setConnectionToRevoke(connection)}
+                >
+                  <DeleteOutline />
+                </IconButton>
+              </Tooltip>
+            }
+          >
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              alignItems={{ xs: 'flex-start', sm: 'center' }}
+              justifyContent="space-between"
+              gap={1}
+              sx={{ width: '100%', pr: 6 }}
+            >
+              <ListItemText
+                primary={connection.name}
+                secondary={
+                  connection.last_used_timestamp
+                    ? t('profile.mcp.lastUsed', {
+                        date: convertUnixTimestampToDateString(
+                          connection.last_used_timestamp,
+                        ),
+                      })
+                    : t('profile.mcp.neverUsed')
+                }
+              />
+              <ToggleButtonGroup
+                size="small"
+                exclusive
+                value={connection.access_mode}
+                disabled={setAccessModeRequest.isPending}
+                onChange={(_, mode: McpAccessMode | null) =>
+                  mode && changeAccessMode(connection, mode)
+                }
+                aria-label={t('profile.mcp.accessMode')}
+              >
+                <ToggleButton value="full">
+                  {t('profile.mcp.accessFull')}
+                </ToggleButton>
+                <ToggleButton value="read_only">
+                  {t('profile.mcp.accessReadOnly')}
+                </ToggleButton>
+              </ToggleButtonGroup>
+            </Stack>
+          </ListItem>
+        ))}
+      </List>
+      <GenericConfirmationDialog
+        isOpen={connectionToRevoke !== null}
+        onClose={() => setConnectionToRevoke(null)}
+        onNegativeClick={() => setConnectionToRevoke(null)}
+        onPositiveClick={revoke}
+        titleText={t('profile.mcp.revokeTitle', {
+          name: connectionToRevoke?.name ?? '',
+        })}
+        descriptionText={t('profile.mcp.revokeDescription')}
+        alert={t('profile.mcp.revokeAlert')}
+        positiveText={t('profile.mcp.revoke')}
+      />
+    </>
+  );
+};
+
+const CreateTokenForm = ({
+  onCreated,
+}: {
+  onCreated: (token: CreatedMcpToken) => void;
+}) => {
+  const { t } = useTranslation();
+  const snackbar = useSnackbar();
+  const createTokenRequest = useCreateMcpToken();
+  const [name, setName] = useState('');
+  const [accessMode, setAccessMode] = useState<McpAccessMode>('read_only');
+
+  const submit = () => {
+    if (!name.trim()) return;
+    createTokenRequest.mutate(
+      { name: name.trim(), accessMode },
+      {
+        onSuccess: (token) => {
+          setName('');
+          setAccessMode('read_only');
+          onCreated(token);
+        },
+        onError: () =>
+          snackbar.showSnackbar(
+            t('common.somethingWentWrongTryAgain'),
+            AlertSeverity.ERROR,
+          ),
+      },
+    );
+  };
+
+  return (
+    <Stack
+      direction={{ xs: 'column', sm: 'row' }}
+      gap={1}
+      alignItems={{ xs: 'stretch', sm: 'center' }}
+    >
+      <TextField
+        size="small"
+        label={t('profile.mcp.tokenName')}
+        placeholder={t('profile.mcp.tokenNamePlaceholder')}
+        value={name}
+        inputProps={{ maxLength: 100 }}
+        onChange={(event) => setName(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') submit();
+        }}
+        sx={{ flexGrow: 1 }}
+      />
+      <FormControl size="small" sx={{ minWidth: 150 }}>
+        <InputLabel id="mcp-token-access-label">
+          {t('profile.mcp.accessMode')}
+        </InputLabel>
+        <Select
+          labelId="mcp-token-access-label"
+          label={t('profile.mcp.accessMode')}
+          value={accessMode}
+          onChange={(event) =>
+            setAccessMode(event.target.value as McpAccessMode)
+          }
+        >
+          <MenuItem value="read_only">
+            {t('profile.mcp.accessReadOnly')}
+          </MenuItem>
+          <MenuItem value="full">{t('profile.mcp.accessFull')}</MenuItem>
+        </Select>
+      </FormControl>
+      <Button
+        variant="contained"
+        onClick={submit}
+        disabled={!name.trim() || createTokenRequest.isPending}
+      >
+        {t('profile.mcp.createToken')}
+      </Button>
+    </Stack>
+  );
+};
+
+const NewTokenDialog = ({
+  token,
+  onClose,
+}: {
+  token: CreatedMcpToken | null;
+  onClose: () => void;
+}) => {
+  const { t } = useTranslation();
+  const copy = useCopyToClipboard();
+
+  return (
+    <Dialog open={token !== null} onClose={onClose} fullWidth maxWidth="sm">
+      <DialogTitle>{t('profile.mcp.newTokenTitle')}</DialogTitle>
+      <DialogContent>
+        <Stack gap={2} sx={{ pt: 1 }}>
+          <Alert severity="warning">{t('profile.mcp.newTokenWarning')}</Alert>
+          <TextField
+            label={token?.name}
+            value={token?.token ?? ''}
+            fullWidth
+            InputProps={{
+              readOnly: true,
+              sx: { fontFamily: 'monospace' },
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    aria-label={t('profile.mcp.copy')}
+                    onClick={() => token && copy(token.token)}
+                    edge="end"
+                  >
+                    <ContentCopy />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
+          <Typography variant="body2" color="text.secondary">
+            {t('profile.mcp.newTokenUsage')}
+          </Typography>
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>{t('profile.mcp.done')}</Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
+const McpSettings = ({ settings }: { settings: McpSettingsData }) => {
+  const { t } = useTranslation();
+  const snackbar = useSnackbar();
+  const copy = useCopyToClipboard();
+  const setEnabledRequest = useSetMcpEnabled();
+  const [isDisableDialogOpen, setDisableDialogOpen] = useState(false);
+  const [newToken, setNewToken] = useState<CreatedMcpToken | null>(null);
+
+  const setEnabled = (enabled: boolean) => {
+    setEnabledRequest.mutate(enabled, {
+      onError: () =>
+        snackbar.showSnackbar(
+          t('common.somethingWentWrongTryAgain'),
+          AlertSeverity.ERROR,
+        ),
+    });
+  };
+
+  const onToggle = (checked: boolean) => {
+    const hasConnections =
+      settings.apps.length > 0 || settings.tokens.length > 0;
+    if (!checked && hasConnections) {
+      setDisableDialogOpen(true);
+    } else {
+      setEnabled(checked);
+    }
+  };
+
+  return (
+    <Stack gap={3}>
+      <Stack gap={1}>
+        <Typography variant="body2" color="text.secondary">
+          {t('profile.mcp.description')}
+        </Typography>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={settings.enabled}
+              disabled={setEnabledRequest.isPending}
+              onChange={(_, checked) => onToggle(checked)}
+            />
+          }
+          label={t('profile.mcp.enableSwitch')}
+        />
+      </Stack>
+      {settings.enabled && (
+        <>
+          <Stack gap={1}>
+            <Typography variant="subtitle1" fontWeight={600}>
+              {t('profile.mcp.serverAddress')}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {t('profile.mcp.serverAddressHelp')}
+            </Typography>
+            <TextField
+              size="small"
+              value={settings.mcp_url}
+              fullWidth
+              InputProps={{
+                readOnly: true,
+                sx: { fontFamily: 'monospace' },
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      aria-label={t('profile.mcp.copy')}
+                      onClick={() => copy(settings.mcp_url)}
+                      edge="end"
+                    >
+                      <ContentCopy />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+          </Stack>
+          <Stack gap={1}>
+            <Typography variant="subtitle1" fontWeight={600}>
+              {t('profile.mcp.connectedApps')}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {t('profile.mcp.accessModeHelp')}
+            </Typography>
+            <ConnectionList
+              connections={settings.apps}
+              emptyText={t('profile.mcp.noApps')}
+            />
+          </Stack>
+          <Stack gap={1}>
+            <Typography variant="subtitle1" fontWeight={600}>
+              {t('profile.mcp.manualTokens')}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {t('profile.mcp.manualTokensHelp')}
+            </Typography>
+            <ConnectionList
+              connections={settings.tokens}
+              emptyText={t('profile.mcp.noTokens')}
+            />
+            <CreateTokenForm onCreated={setNewToken} />
+          </Stack>
+        </>
+      )}
+      <NewTokenDialog token={newToken} onClose={() => setNewToken(null)} />
+      <GenericConfirmationDialog
+        isOpen={isDisableDialogOpen}
+        onClose={() => setDisableDialogOpen(false)}
+        onNegativeClick={() => setDisableDialogOpen(false)}
+        onPositiveClick={() => {
+          setDisableDialogOpen(false);
+          setEnabled(false);
+        }}
+        titleText={t('profile.mcp.disableTitle')}
+        descriptionText={t('profile.mcp.disableDescription')}
+        alert={t('profile.mcp.disableAlert')}
+        positiveText={t('profile.mcp.disableConfirm')}
+      />
+    </Stack>
+  );
+};
+
+export default McpSettings;

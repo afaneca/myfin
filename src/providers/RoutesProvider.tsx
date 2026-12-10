@@ -19,6 +19,7 @@ import Stats, { StatTab } from '../features/stats/Stats.tsx';
 import RecoverPassword from '../features/auth/RecoverPassword.tsx';
 import Setup from '../features/setup/Setup.tsx';
 import Goals from '../features/goals/Goals.tsx';
+import OAuthApproval from '../features/oauth/OAuthApproval.tsx';
 
 export const ROUTE_AUTH = '/auth';
 export const ROUTE_RECOVER_PASSWORD = '/recover-password';
@@ -50,6 +51,7 @@ export const ROUTE_STATS_INCOME = '/stats/income';
 export const ROUTE_STATS_YEAR_BY_YEAR = '/stats/year-by-year';
 export const ROUTE_GOALS = '/goals';
 export const ROUTE_SETUP = '/setup';
+export const ROUTE_OAUTH_AUTHORIZE = '/oauth/authorize';
 
 const RoutesProvider = () => {
   return (
@@ -58,6 +60,7 @@ const RoutesProvider = () => {
         <Route path={ROUTE_AUTH} element={<Login />} />
         <Route path={ROUTE_RECOVER_PASSWORD} element={<RecoverPassword />} />
         <Route path={ROUTE_SETUP} element={<Setup />} />
+        <Route path={ROUTE_OAUTH_AUTHORIZE} element={<OAuthApproval />} />
         <Route element={<PrivateRoute />}>
           {/* Private authenticated routes */}
           <Route path={ROUTE_DASHBOARD} element={<Dashboard />} />
