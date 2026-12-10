@@ -36,9 +36,8 @@ import { formatNumberAsCurrency } from '../../utils/textUtils';
 import { useTranslation } from 'react-i18next';
 import {
   convertUnixTimestampToDateString,
-  getDayNumberFromUnixTimestamp,
-  getMonthShortStringFromUnixTimestamp,
-  getShortYearFromUnixTimestamp,
+  getMonthsShortName,
+  getTransactionDay,
 } from '../../utils/dateUtils';
 import MyFinTable from '../../components/MyFinTable.tsx';
 import {
@@ -154,16 +153,14 @@ const Transactions = () => {
               height="100%"
             >
               <span style={{ textAlign: 'center', color: textColor }}>
-                <b>
-                  {getDayNumberFromUnixTimestamp(params.value.date_timestamp)}
-                </b>{' '}
+                <b>{getTransactionDay(params.value.date_timestamp).date()}</b>{' '}
                 {/*<br />*/}
                 <span>
-                  {getMonthShortStringFromUnixTimestamp(
-                    params.value.date_timestamp,
+                  {getMonthsShortName(
+                    getTransactionDay(params.value.date_timestamp).month() + 1,
                   )}
                   {" '"}
-                  {getShortYearFromUnixTimestamp(params.value.date_timestamp)}
+                  {getTransactionDay(params.value.date_timestamp).format('YY')}
                 </span>
               </span>
             </Box>
