@@ -27,3 +27,6 @@ dist-ssr
 # Local editor and agent settings
 .claude/settings.local.json
 CLAUDE.local.md
+
+# TypeScript build cache
+*.tsbuildinfo
