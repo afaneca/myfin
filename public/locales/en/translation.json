@@ -222,6 +222,7 @@
       "enableSwitch": "Allow MCP connections",
       "notConfigured": "MCP isn't set up on this server yet. To turn it on, the server admin needs to set MCP_PUBLIC_URL and MYFIN_WEB_URL in the API settings.",
       "setupGuide": "How to set it up",
+      "guideLink": "Setup guide and tool list",
       "enableTitle": "Allow MCP connections?",
       "enableAccess": "Any app you connect can read your MyFin data, and apps you give full access can also change it: add, edit or delete transactions, and change budgets, Year planner settings and asset values. You approve each app, and you can switch it to read only or disconnect it here at any time.",
       "enableNetwork": "Apps that run in the cloud, such as claude.ai, ChatGPT or the Claude and ChatGPT phone apps, connect from the internet, so your MyFin API must be publicly reachable over HTTPS. Apps running on your own computer only need to reach it from there.",

@@ -1,6 +1,14 @@
-import { ContentCopy, DeleteOutline } from '@mui/icons-material';
+import {
+  AppsOutlined,
+  ContentCopy,
+  DeleteOutline,
+  DnsOutlined,
+  KeyOutlined,
+  OpenInNew,
+} from '@mui/icons-material';
 import {
   Alert,
+  alpha,
   Button,
   Dialog,
   DialogActions,
@@ -16,6 +24,7 @@ import {
   ListItem,
   ListItemText,
   MenuItem,
+  Paper,
   Select,
   Stack,
   Switch,
@@ -24,8 +33,9 @@ import {
   ToggleButtonGroup,
   Tooltip,
   Typography,
+  useTheme,
 } from '@mui/material';
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import GenericConfirmationDialog from '../../components/GenericConfirmationDialog.tsx';
 import {
@@ -113,29 +123,20 @@ const ConnectionList = ({
   return (
     <>
       <List disablePadding>
-        {connections.map((connection) => (
+        {connections.map((connection, index) => (
           <ListItem
             key={connection.grant_id}
             disableGutters
-            divider
-            secondaryAction={
-              <Tooltip title={t('profile.mcp.revoke')}>
-                <IconButton
-                  edge="end"
-                  aria-label={t('profile.mcp.revoke')}
-                  onClick={() => setConnectionToRevoke(connection)}
-                >
-                  <DeleteOutline />
-                </IconButton>
-              </Tooltip>
-            }
+            divider={index < connections.length - 1}
           >
             <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              alignItems={{ xs: 'flex-start', sm: 'center' }}
+              direction="row"
+              flexWrap="wrap"
+              alignItems="center"
               justifyContent="space-between"
-              gap={1}
-              sx={{ width: '100%', pr: 6 }}
+              columnGap={2}
+              rowGap={0.5}
+              sx={{ width: '100%' }}
             >
               <ListItemText
                 primary={connection.name}
@@ -148,24 +149,42 @@ const ConnectionList = ({
                       })
                     : t('profile.mcp.neverUsed')
                 }
+                sx={{ flex: '1 1 160px', minWidth: 0, my: 0.5 }}
+                primaryTypographyProps={{ sx: { wordBreak: 'break-word' } }}
               />
-              <ToggleButtonGroup
-                size="small"
-                exclusive
-                value={connection.access_mode}
-                disabled={setAccessModeRequest.isPending}
-                onChange={(_, mode: McpAccessMode | null) =>
-                  mode && changeAccessMode(connection, mode)
-                }
-                aria-label={t('profile.mcp.accessMode')}
+              <Stack
+                direction="row"
+                alignItems="center"
+                gap={1}
+                sx={{ ml: 'auto' }}
               >
-                <ToggleButton value="full">
-                  {t('profile.mcp.accessFull')}
-                </ToggleButton>
-                <ToggleButton value="read_only">
-                  {t('profile.mcp.accessReadOnly')}
-                </ToggleButton>
-              </ToggleButtonGroup>
+                <ToggleButtonGroup
+                  size="small"
+                  exclusive
+                  value={connection.access_mode}
+                  disabled={setAccessModeRequest.isPending}
+                  onChange={(_, mode: McpAccessMode | null) =>
+                    mode && changeAccessMode(connection, mode)
+                  }
+                  aria-label={t('profile.mcp.accessMode')}
+                  sx={{ '& .MuiToggleButton-root': { whiteSpace: 'nowrap' } }}
+                >
+                  <ToggleButton value="full">
+                    {t('profile.mcp.accessFull')}
+                  </ToggleButton>
+                  <ToggleButton value="read_only">
+                    {t('profile.mcp.accessReadOnly')}
+                  </ToggleButton>
+                </ToggleButtonGroup>
+                <Tooltip title={t('profile.mcp.revoke')}>
+                  <IconButton
+                    aria-label={t('profile.mcp.revoke')}
+                    onClick={() => setConnectionToRevoke(connection)}
+                  >
+                    <DeleteOutline />
+                  </IconButton>
+                </Tooltip>
+              </Stack>
             </Stack>
           </ListItem>
         ))}
@@ -313,6 +332,64 @@ const NewTokenDialog = ({
 
 export const MCP_SETUP_GUIDE_URL = 'https://myfinbudget.com/goto/wiki-mcp';
 
+/** Link to the wiki page on MCP: setup, the tools apps get and troubleshooting. */
+const McpGuideLink = () => {
+  const { t } = useTranslation();
+  return (
+    <Link
+      href={MCP_SETUP_GUIDE_URL}
+      target="_blank"
+      rel="noopener"
+      variant="body2"
+      sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
+    >
+      {t('profile.mcp.guideLink')}
+      <OpenInNew sx={{ fontSize: '1rem' }} />
+    </Link>
+  );
+};
+
+/** One area of the MCP card, set apart from the others. */
+const McpSection = ({
+  icon,
+  title,
+  help,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  help: string;
+  children: ReactNode;
+}) => {
+  const theme = useTheme();
+  return (
+    <Paper
+      variant="outlined"
+      sx={{
+        p: { xs: 1.5, sm: 2 },
+        backgroundImage: 'none',
+        bgcolor:
+          theme.palette.mode === 'dark'
+            ? alpha(theme.palette.text.primary, 0.04)
+            : 'background.paper',
+      }}
+    >
+      <Stack gap={1}>
+        <Stack direction="row" alignItems="center" gap={1}>
+          <Stack sx={{ color: 'primary.main' }}>{icon}</Stack>
+          <Typography variant="subtitle1" fontWeight={600}>
+            {title}
+          </Typography>
+        </Stack>
+        <Typography variant="body2" color="text.secondary">
+          {help}
+        </Typography>
+        {children}
+      </Stack>
+    </Paper>
+  );
+};
+
 /** Shown instead of the settings when the server doesn't have the MCP URLs set. */
 export const McpSetupNote = () => {
   const { t } = useTranslation();
@@ -411,11 +488,12 @@ const McpSettings = ({ settings }: { settings: McpSettingsData }) => {
   };
 
   return (
-    <Stack gap={3}>
-      <Stack gap={1}>
+    <Stack gap={2}>
+      <Stack gap={1} alignItems="flex-start">
         <Typography variant="body2" color="text.secondary">
           {t('profile.mcp.description')}
         </Typography>
+        <McpGuideLink />
         <FormControlLabel
           control={
             <Switch
@@ -429,13 +507,11 @@ const McpSettings = ({ settings }: { settings: McpSettingsData }) => {
       </Stack>
       {settings.enabled && (
         <>
-          <Stack gap={1}>
-            <Typography variant="subtitle1" fontWeight={600}>
-              {t('profile.mcp.serverAddress')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t('profile.mcp.serverAddressHelp')}
-            </Typography>
+          <McpSection
+            icon={<DnsOutlined />}
+            title={t('profile.mcp.serverAddress')}
+            help={t('profile.mcp.serverAddressHelp')}
+          >
             <TextField
               size="small"
               value={settings.mcp_url}
@@ -456,32 +532,28 @@ const McpSettings = ({ settings }: { settings: McpSettingsData }) => {
                 ),
               }}
             />
-          </Stack>
-          <Stack gap={1}>
-            <Typography variant="subtitle1" fontWeight={600}>
-              {t('profile.mcp.connectedApps')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t('profile.mcp.accessModeHelp')}
-            </Typography>
+          </McpSection>
+          <McpSection
+            icon={<AppsOutlined />}
+            title={t('profile.mcp.connectedApps')}
+            help={t('profile.mcp.accessModeHelp')}
+          >
             <ConnectionList
               connections={settings.apps}
               emptyText={t('profile.mcp.noApps')}
             />
-          </Stack>
-          <Stack gap={1}>
-            <Typography variant="subtitle1" fontWeight={600}>
-              {t('profile.mcp.manualTokens')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t('profile.mcp.manualTokensHelp')}
-            </Typography>
+          </McpSection>
+          <McpSection
+            icon={<KeyOutlined />}
+            title={t('profile.mcp.manualTokens')}
+            help={t('profile.mcp.manualTokensHelp')}
+          >
             <ConnectionList
               connections={settings.tokens}
               emptyText={t('profile.mcp.noTokens')}
             />
             <CreateTokenForm onCreated={setNewToken} />
-          </Stack>
+          </McpSection>
         </>
       )}
       <NewTokenDialog token={newToken} onClose={() => setNewToken(null)} />
