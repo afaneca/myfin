@@ -1332,6 +1332,7 @@
     "allowChanges": "Autoriser les modifications",
     "allowChangesHelp": "Permet à l'app d'ajouter, de modifier et de supprimer des transactions, de créer des catégories, entités et étiquettes, et de modifier les budgets, le Planificateur annuel et la valeur des actifs.",
     "revokeHint": "Vous pouvez modifier ou révoquer cet accès à tout moment dans le Profil.",
+    "framed": "Pour votre sécurité, les applications ne peuvent être approuvées que lorsque MyFin est ouvert dans son propre onglet ou sa propre fenêtre.",
     "allow": "Autoriser",
     "deny": "Refuser",
     "mcpOff": "Les connexions MCP sont désactivées pour votre compte. Activez-les pour continuer.",

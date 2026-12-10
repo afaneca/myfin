@@ -39,6 +39,15 @@ const redirectHost = (redirectUri: string) => {
   }
 };
 
+/** True when the page is shown inside a frame, including frames from another origin. */
+const isFramed = () => {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+};
+
 /**
  * Where an MCP app sends the user to approve its access. The API's /oauth/authorize validates the
  * request and redirects here with the original parameters; approving returns the user to the app.
@@ -55,6 +64,7 @@ const OAuthApproval = () => {
   );
   const [allowChanges, setAllowChanges] = useState(false);
   const [isLeaving, setLeaving] = useState(false);
+  const framed = useMemo(isFramed, []);
 
   const authStatus = useAuthStatus(true);
   const isAuthenticated = authStatus.isAuthenticated === true;
@@ -66,6 +76,7 @@ const OAuthApproval = () => {
   const denyRequest = useDenyOAuthAuthorization();
 
   useEffect(() => {
+    if (framed) return;
     if (!authStatus.isFetching && authStatus.isAuthenticated !== true) {
       savePostLoginRedirect(`${location.pathname}${location.search}`);
       navigate(ROUTE_AUTH);
@@ -91,6 +102,10 @@ const OAuthApproval = () => {
   const isBusy = approveRequest.isPending || denyRequest.isPending || isLeaving;
 
   const renderContent = () => {
+    // The server also forbids framing; this covers proxies that drop that header
+    if (framed) {
+      return <Alert severity="error">{t('oauthApproval.framed')}</Alert>;
+    }
     if (!isAuthenticated || settings.isLoading) {
       return <CircularProgress sx={{ alignSelf: 'center' }} />;
     }

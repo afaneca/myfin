@@ -1373,6 +1373,7 @@
     "allowChanges": "Permitir alterações",
     "allowChangesHelp": "Permite à app adicionar, editar e apagar transações, criar categorias, entidades e tags, e alterar orçamentos, o Planeador anual e o valor dos ativos.",
     "revokeHint": "Este acesso pode ser alterado ou revogado a qualquer momento no Perfil.",
+    "framed": "Por segurança, só é possível aprovar apps com o MyFin aberto no seu próprio separador ou janela.",
     "allow": "Permitir",
     "deny": "Recusar",
     "mcpOff": "As ligações MCP estão desligadas nesta conta. É preciso ligá-las para continuar.",

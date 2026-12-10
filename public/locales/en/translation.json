@@ -1373,6 +1373,7 @@
     "allowChanges": "Allow changes",
     "allowChangesHelp": "Lets the app add, edit and delete transactions, add categories, entities and tags, and change budgets, the Year planner and asset values.",
     "revokeHint": "You can change or revoke this access at any time in Profile.",
+    "framed": "For your security, apps can only be approved with MyFin open in its own tab or window.",
     "allow": "Allow",
     "deny": "Deny",
     "mcpOff": "MCP connections are turned off for your account. Turn them on to continue.",
