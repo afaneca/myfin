@@ -1,3 +1,4 @@
+import { ContentCopy, DeleteOutline } from '@mui/icons-material';
 import {
   Alert,
   Button,
@@ -23,7 +24,6 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { ContentCopy, DeleteOutline } from '@mui/icons-material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import GenericConfirmationDialog from '../../components/GenericConfirmationDialog.tsx';
@@ -310,12 +310,66 @@ const NewTokenDialog = ({
   );
 };
 
+/** Explains what turning MCP on means before it is turned on. */
+const EnableMcpDialog = ({
+  isOpen,
+  onCancel,
+  onConfirm,
+}: {
+  isOpen: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) => {
+  const { t } = useTranslation();
+  const points = [
+    t('profile.mcp.enableAccess'),
+    t('profile.mcp.enableNetwork'),
+    t('profile.mcp.enableLog'),
+    t('profile.mcp.enableTurnOff'),
+  ];
+  return (
+    <Dialog
+      open={isOpen}
+      onClose={onCancel}
+      aria-labelledby="enable-mcp-title"
+      maxWidth="sm"
+      fullWidth
+    >
+      <DialogTitle id="enable-mcp-title">
+        {t('profile.mcp.enableTitle')}
+      </DialogTitle>
+      <DialogContent>
+        <List disablePadding sx={{ listStyleType: 'disc', pl: 2.5 }}>
+          {points.map((point) => (
+            <ListItem
+              key={point}
+              disableGutters
+              sx={{ display: 'list-item', py: 0.5 }}
+            >
+              <Typography variant="body2" color="text.secondary">
+                {point}
+              </Typography>
+            </ListItem>
+          ))}
+        </List>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onCancel}>{t('common.cancel')}</Button>
+        <Button onClick={onConfirm} variant="contained" autoFocus>
+          {t('profile.mcp.enableConfirm')}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
 const McpSettings = ({ settings }: { settings: McpSettingsData }) => {
   const { t } = useTranslation();
   const snackbar = useSnackbar();
   const copy = useCopyToClipboard();
   const setEnabledRequest = useSetMcpEnabled();
   const [isDisableDialogOpen, setDisableDialogOpen] = useState(false);
+  const [isEnableDialogOpen, setEnableDialogOpen] = useState(false);
   const [newToken, setNewToken] = useState<CreatedMcpToken | null>(null);
 
   const setEnabled = (enabled: boolean) => {
@@ -331,10 +385,12 @@ const McpSettings = ({ settings }: { settings: McpSettingsData }) => {
   const onToggle = (checked: boolean) => {
     const hasConnections =
       settings.apps.length > 0 || settings.tokens.length > 0;
-    if (!checked && hasConnections) {
+    if (checked) {
+      setEnableDialogOpen(true);
+    } else if (hasConnections) {
       setDisableDialogOpen(true);
     } else {
-      setEnabled(checked);
+      setEnabled(false);
     }
   };
 
@@ -413,6 +469,14 @@ const McpSettings = ({ settings }: { settings: McpSettingsData }) => {
         </>
       )}
       <NewTokenDialog token={newToken} onClose={() => setNewToken(null)} />
+      <EnableMcpDialog
+        isOpen={isEnableDialogOpen}
+        onCancel={() => setEnableDialogOpen(false)}
+        onConfirm={() => {
+          setEnableDialogOpen(false);
+          setEnabled(true);
+        }}
+      />
       <GenericConfirmationDialog
         isOpen={isDisableDialogOpen}
         onClose={() => setDisableDialogOpen(false)}

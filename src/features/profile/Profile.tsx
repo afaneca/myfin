@@ -7,6 +7,7 @@ import {
   useTheme,
 } from '@mui/material';
 import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Paper from '@mui/material/Paper';
@@ -318,7 +319,15 @@ const Profile = () => {
               >
                 <Grid container size={12}>
                   <Grid spacing={1} size={6}>
-                    <Typography>{t('profile.mcp.title')}</Typography>
+                    <Stack direction="row" alignItems="center" gap={1}>
+                      <Typography>{t('profile.mcp.title')}</Typography>
+                      <Chip
+                        label={t('sidebar.betaBadge')}
+                        size="small"
+                        variant="outlined"
+                        color="success"
+                      />
+                    </Stack>
                   </Grid>
                   <Grid>
                     <Typography sx={{ color: 'text.secondary' }}>
