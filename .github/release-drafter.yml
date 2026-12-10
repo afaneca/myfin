@@ -8,7 +8,29 @@ categories:
     labels:
       - 'bug'
   - title: '🧰 Maintenance'
-    label: 'maintenance'
+    labels:
+      - 'maintenance'
+      - 'documentation'
+      - 'dependencies'
+exclude-labels:
+  - 'skip-changelog'
+autolabeler:
+  - label: 'bug'
+    branch:
+      - '/^(fix|bugfix|hotfix)[\/-]/i'
+    title:
+      - '/^(\[#\d+\]\s*)?fix\b/i'
+  - label: 'enhancement'
+    branch:
+      - '/^feat(ure)?[\/-]/i'
+    title:
+      - '/^(\[#\d+\]\s*)?(add|support|feat)\b/i'
+  - label: 'maintenance'
+    branch:
+      - '/^(chore|refactor|docs?)[\/-]/i'
+      - '/^dependabot\//'
+    title:
+      - '/^(\[#\d+\]\s*)?(refactor|docs?|chore|bump|ci)\b/i'
 change-template: '- $TITLE by @$AUTHOR (#$NUMBER)'
 change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
 version-resolver:

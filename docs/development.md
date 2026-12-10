@@ -33,3 +33,16 @@ additional checks that exercise the changed behavior.
 
 For UI-facing changes, start Vite from WSL and inspect the affected route in a browser when
 practical. Report any verification step that could not be completed and explain why.
+
+## Git and releases
+
+The repo uses GitHub flow: `master` is the only long-lived branch and it deploys to the production
+server on every merge.
+
+- Create branches from `origin/master` without upstream tracking, e.g.
+  `git fetch && git switch --no-track -c 123-short-slug origin/master`. Name them
+  `<issue id>-slug` when there is an issue, otherwise `fix/...`, `feature/...` or `chore/...`.
+- Open pull requests against `master`. The `lint` and `build` checks must pass before merging.
+- Releases: bump the version in a dedicated PR (`npm version X.Y.Z --no-git-tag-version` plus
+  `ARG VERSION` in the `Dockerfile`), merge it, then publish the Release Drafter draft. Publishing
+  creates the `X.Y.Z` tag, which builds the Docker image. Do not bump the version in feature PRs.
