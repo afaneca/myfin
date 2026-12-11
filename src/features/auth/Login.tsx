@@ -26,6 +26,7 @@ import {
 } from '../../providers/SnackbarProvider.tsx';
 import { useLoading } from '../../providers/LoadingProvider.tsx';
 import { AxiosError } from 'axios';
+import { consumePostLoginRedirect } from '../../utils/postLoginRedirect.ts';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -79,7 +80,7 @@ const Login = () => {
 
   useEffect(() => {
     if (loginRequest.isSuccess) {
-      navigate(ROUTE_DASHBOARD);
+      navigate(consumePostLoginRedirect() ?? ROUTE_DASHBOARD);
     } else if (loginRequest.isError) {
       snackbar.showSnackbar(
         t('login.wrongCredentialsError'),
@@ -113,7 +114,7 @@ const Login = () => {
 
   useEffect(() => {
     if (authStatus.isAuthenticated) {
-      navigate(ROUTE_DASHBOARD);
+      navigate(consumePostLoginRedirect() ?? ROUTE_DASHBOARD);
     }
   }, [authStatus.isAuthenticated]);
 

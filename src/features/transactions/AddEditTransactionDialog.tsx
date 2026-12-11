@@ -60,7 +60,10 @@ import {
   Transaction,
   TransactionType,
 } from '../../services/trx/trxServices.ts';
-import { convertDateStringToUnixTimestamp } from '../../utils/dateUtils.ts';
+import {
+  convertDateStringToUnixTimestamp,
+  getTransactionDay,
+} from '../../utils/dateUtils.ts';
 import CategoryIconBadge from '../../services/category/CategoryIconBadge.tsx';
 import AccountIconBadge from '../../services/account/AccountIconBadge.tsx';
 import {
@@ -194,7 +197,7 @@ const AddEditTransactionDialog = (props: Props) => {
     setAmountValue(props.transaction?.amount || null);
     setDateValue(
       props.transaction?.date_timestamp != null
-        ? dayjs.unix(props.transaction.date_timestamp)
+        ? getTransactionDay(props.transaction.date_timestamp)
         : dayjs(),
     );
     setDescriptionValue(props.transaction?.description || '');

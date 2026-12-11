@@ -75,6 +75,13 @@ export const getMonthsShortName = (monthNumber: number) => {
   return getLocalizedDatesObj().monthsShort[monthNumber - 1];
 };
 
+/**
+ * The day of a transaction. A date picked in the app is saved at 09:00 UTC on that day (see
+ * convertDateStringToUnixTimestamp), so its day is read in UTC: in the browser's time zone it would
+ * be the day before for anyone west of UTC-9, such as in Hawaii.
+ */
+export const getTransactionDay = (unixTs: number) => dayjs.unix(unixTs).utc();
+
 export const getDayNumberFromUnixTimestamp = (date_unix: number) => {
   const a = new Date(date_unix * 1000);
   return a.getDate();

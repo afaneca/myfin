@@ -7,6 +7,7 @@ import {
   useTheme,
 } from '@mui/material';
 import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Paper from '@mui/material/Paper';
@@ -27,6 +28,11 @@ import ChangePasswordForm from './ChangePasswordForm.tsx';
 import { useUserData } from '../../providers/UserProvider.tsx';
 import ExperimentalFeatures from './ExperimentalFeatures.tsx';
 import ChangeCurrencyForm from './ChangeCurrencyForm.tsx';
+import McpSettings, { McpSetupNote } from './McpSettings.tsx';
+import {
+  useGetMcpServerStatus,
+  useGetMcpSettings,
+} from '../../services/mcp/mcpHooks.ts';
 import { buildInfo } from '../../config/buildInfo.ts';
 import {
   MY_FIN_THEME_LABEL_KEYS,
@@ -75,6 +81,9 @@ const Profile = () => {
   const colorMode = useContext(ColorModeContext);
   const [language, setLanguage] = useState(i18next.resolvedLanguage || 'en');
   const { partiallyUpdateUserSessionData, userSessionData } = useUserData();
+  const mcpStatus = useGetMcpServerStatus();
+  const mcpSettings = useGetMcpSettings(mcpStatus.data === 'enabled');
+  const isMcpNotConfigured = mcpStatus.data === 'not_configured';
 
   useEffect(() => {
     i18next.changeLanguage(language);
@@ -296,6 +305,51 @@ const Profile = () => {
               <ExperimentalFeatures />
             </AccordionDetails>
           </Accordion>
+          {/* MCP: hidden when the server has MCP turned off for everyone */}
+          {(isMcpNotConfigured || mcpSettings.data) && (
+            <Accordion
+              sx={{
+                width: '100%',
+                maxWidth: '700px',
+                backgroundColor:
+                  theme.palette.mode === 'dark'
+                    ? 'background.paper'
+                    : 'background.default',
+              }}
+            >
+              <AccordionSummary
+                expandIcon={<ExpandMoreIcon />}
+                aria-controls="mcp-content"
+                id="mcp-header"
+              >
+                <Grid container size={12}>
+                  <Grid spacing={1} size={6}>
+                    <Stack direction="row" alignItems="center" gap={1}>
+                      <Typography>{t('profile.mcp.title')}</Typography>
+                      <Chip
+                        label={t('sidebar.betaBadge')}
+                        size="small"
+                        variant="outlined"
+                        color="success"
+                      />
+                    </Stack>
+                  </Grid>
+                  <Grid>
+                    <Typography sx={{ color: 'text.secondary' }}>
+                      {t('profile.mcp.strapline')}
+                    </Typography>
+                  </Grid>
+                </Grid>
+              </AccordionSummary>
+              <AccordionDetails>
+                {isMcpNotConfigured || !mcpSettings.data ? (
+                  <McpSetupNote />
+                ) : (
+                  <McpSettings settings={mcpSettings.data} />
+                )}
+              </AccordionDetails>
+            </Accordion>
+          )}
           {/* Utilities */}
           <Accordion
             sx={{
