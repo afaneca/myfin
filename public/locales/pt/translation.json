@@ -162,6 +162,9 @@
     "changeLanguageStrapLine": "Escolha a linguagem a ser utilizada na plataforma",
     "changeCurrency": "Alterar Moeda",
     "changeCurrencyStrapline": "Escolha a moeda a ser utilizada na plataforma",
+    "whatsNew": "Novidades",
+    "whatsNewStrapline": "Escolha se as novidades aparecem depois de iniciar sessão",
+    "whatsNewSwitch": "Mostrar novidades depois de iniciar sessão",
     "experimentalFeatures": "Funcionalidades experimentais",
     "experimentalFeaturesStrapline": "Experimente novas funcionalidades antes do lançamento oficial",
     "experimentalFeaturesNote": "Estas funcionalidades ainda estão em teste e podem mudar antes do lançamento oficial. Cada uma afeta apenas a sua conta e pode ser desligada a qualquer momento.",
@@ -1382,5 +1385,43 @@
     "goToProfile": "Ir para o Perfil",
     "invalidRequest": "Este pedido de ligação não é válido ou expirou. A ligação tem de ser iniciada de novo a partir da app.",
     "unavailable": "As ligações MCP não estão disponíveis neste servidor."
+  },
+  "whatsNew": {
+    "title": "Novidades",
+    "dialogTitle": "Novidades no MyFin",
+    "updatesSinceLastVisit_one": "{{count}} novidade desde a última visita",
+    "updatesSinceLastVisit_other": "{{count}} novidades desde a última visita",
+    "versionAndDate": "Versão {{version}}, {{date}}",
+    "markAllAsRead": "Marcar tudo como lido",
+    "unread": "Por ler",
+    "dontShowAfterLogin": "Não mostrar novidades ao iniciar sessão",
+    "back": "Anterior",
+    "gotIt": "Percebido",
+    "community": {
+      "title": "Junte-se à comunidade",
+      "description": "Sugestões, dúvidas e ideias no GitHub Discussions."
+    },
+    "tags": {
+      "new": "Novo",
+      "improved": "Melhorado",
+      "experimental": "Experimental"
+    }
+  },
+  "announcements": {
+    "themes": {
+      "title": "Três novos temas",
+      "body": "Midnight Teal, Carbon Ember e Plum Aurora juntam-se aos temas claro e escuro. Para mudar de tema, basta usar o botão da paleta na barra superior ou ir ao perfil.",
+      "cta": "Escolher um tema"
+    },
+    "yearPlanner": {
+      "title": "Planeador anual",
+      "body": "As categorias com gastos irregulares podem agora ter uma margem anual, além dos orçamentos mensais, e fica sempre à vista quanto ainda está disponível até dezembro. É uma funcionalidade experimental, que se ativa no perfil, em Funcionalidades experimentais.",
+      "cta": "Ir para o perfil"
+    },
+    "mcp": {
+      "title": "Usar o MyFin a partir do assistente de IA",
+      "body": "Basta ligar o assistente que já usa, como o Claude ou o ChatGPT, e perguntar, por exemplo, quanto gastou em restaurantes este ano. Cada ligação pode ter acesso só de leitura ou acesso total. Funciona através do MCP, ainda em versão beta, e ativa-se no perfil, se o servidor o permitir.",
+      "cta": "Configurar no perfil"
+    }
   }
 }

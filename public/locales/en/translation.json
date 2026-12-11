@@ -162,6 +162,9 @@
     "changeLanguageStrapLine": "Choose the language to be used on this platform",
     "changeCurrency": "Change Currency",
     "changeCurrencyStrapline": "Choose the currency to be used on this platform",
+    "whatsNew": "What's new",
+    "whatsNewStrapline": "Choose whether updates open after you log in",
+    "whatsNewSwitch": "Show what's new after login",
     "experimentalFeatures": "Experimental features",
     "experimentalFeaturesStrapline": "Try new features before they are officially released",
     "experimentalFeaturesNote": "These features are still being tested and may change before they are officially released. Each one only affects your account and can be turned off at any time.",
@@ -1382,5 +1385,43 @@
     "goToProfile": "Go to Profile",
     "invalidRequest": "This connection request isn't valid or has expired. Start the connection again from the app.",
     "unavailable": "MCP connections aren't available on this server."
+  },
+  "whatsNew": {
+    "title": "What's new",
+    "dialogTitle": "What's new in MyFin",
+    "updatesSinceLastVisit_one": "{{count}} update since your last visit",
+    "updatesSinceLastVisit_other": "{{count}} updates since your last visit",
+    "versionAndDate": "Version {{version}}, {{date}}",
+    "markAllAsRead": "Mark all as read",
+    "unread": "Unread",
+    "dontShowAfterLogin": "Don't show updates after login",
+    "back": "Back",
+    "gotIt": "Got it",
+    "community": {
+      "title": "Join the community",
+      "description": "Suggest features, ask questions and share ideas on GitHub Discussions."
+    },
+    "tags": {
+      "new": "New",
+      "improved": "Improved",
+      "experimental": "Experimental"
+    }
+  },
+  "announcements": {
+    "themes": {
+      "title": "Three new themes",
+      "body": "Midnight Teal, Carbon Ember and Plum Aurora join the light and dark themes. Switch between them with the palette button in the top bar or in your profile.",
+      "cta": "Choose a theme"
+    },
+    "yearPlanner": {
+      "title": "Year planner",
+      "body": "Give categories with irregular spending a yearly margin on top of their monthly budgets, and see how much is still available until December. It is an experimental feature: turn it on in your profile, under Experimental features.",
+      "cta": "Go to profile"
+    },
+    "mcp": {
+      "title": "Use MyFin from your AI assistant",
+      "body": "Connect the assistant you already use, such as Claude or ChatGPT, and ask things like how much you spent on restaurants this year. You choose read-only or full access for each connection. This works through MCP, now in beta: turn it on in your profile, if your server has it enabled.",
+      "cta": "Set it up in Profile"
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { queryClient } from '../../data/react-query.ts';
-import AuthServices from './authServices.ts';
+import AuthServices, { AnnouncementSettings } from './authServices.ts';
 import { QUERY_KEY_GET_ANNUAL_PLAN } from '../budget/budgetHooks.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useUserData } from '../../providers/UserProvider.tsx';
@@ -173,6 +173,20 @@ export function useSetAnnualPlanning() {
 
   return useMutation({
     mutationFn: setAnnualPlanning,
+  });
+}
+
+export function useUpdateAnnouncementSettings() {
+  const { partiallyUpdateUserSessionData } = useUserData();
+
+  async function updateAnnouncementSettings(settings: AnnouncementSettings) {
+    const resp = await AuthServices.updateAnnouncementSettings(settings);
+    return resp.data;
+  }
+
+  return useMutation({
+    mutationFn: updateAnnouncementSettings,
+    onSuccess: partiallyUpdateUserSessionData,
   });
 }
 

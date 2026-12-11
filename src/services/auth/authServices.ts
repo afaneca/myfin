@@ -38,7 +38,14 @@ export type UserSession = {
   apiVersion: string;
   is_demo?: boolean;
   annual_planning_enabled?: boolean;
+  last_seen_announcement_id?: number | null;
+  show_announcements_on_login?: boolean;
 };
+
+export type AnnouncementSettings = Pick<
+  UserSession,
+  'last_seen_announcement_id' | 'show_announcements_on_login'
+>;
 
 export type AttemptLoginDto = {
   username: string;
@@ -115,9 +122,14 @@ const setAnnualPlanning = (enabled: boolean) => {
   );
 };
 
+const updateAnnouncementSettings = (settings: AnnouncementSettings) => {
+  return axios.put<AnnouncementSettings>('/users/announcements', settings);
+};
+
 export default {
   attemptLogin,
   setAnnualPlanning,
+  updateAnnouncementSettings,
   register,
   validateSession,
   changePassword,
