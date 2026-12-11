@@ -1131,131 +1131,139 @@ function BudgetMatrix() {
     setAddMonthOpen(true);
   };
 
-  const renderMonthHeader = (budget: BudgetMatrixItem) => (
-    <Box
-      key={budget.budget_id.toString()}
-      sx={{
-        gridColumn: 'span 3',
-        minWidth: 0,
-        overflow: 'hidden',
-        position: 'sticky',
-        top: 0,
-        zIndex: 4,
-        height: 'var(--matrix-month-header-height)',
-        borderLeft: '1px solid',
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.default',
-      }}
-    >
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        gap={1}
-        px={1}
-        py={0.5}
-        minHeight={38}
-        bgcolor="action.hover"
-        borderBottom="1px solid"
-        borderColor="divider"
+  const renderMonthHeader = (budget: BudgetMatrixItem) => {
+    // Same rule as the budget details screen: open budgets are estimates, so
+    // they use the planned amounts; closed budgets use the actual ones.
+    const income = budget.is_open
+      ? budget.totals.planned_amount_credit
+      : budget.totals.current_amount_credit;
+    const expenses = budget.is_open
+      ? budget.totals.planned_amount_debit
+      : budget.totals.current_amount_debit;
+    const balance =
+      (Math.round(income * 100) - Math.round(expenses * 100)) / 100;
+    return (
+      <Box
+        key={budget.budget_id.toString()}
+        sx={{
+          gridColumn: 'span 3',
+          minWidth: 0,
+          overflow: 'hidden',
+          position: 'sticky',
+          top: 0,
+          zIndex: 4,
+          height: 'var(--matrix-month-header-height)',
+          borderLeft: '1px solid',
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.default',
+        }}
       >
-        <Stack direction="row" alignItems="center" gap={0.75} minWidth={0}>
-          <Typography variant="body2" fontWeight={700} noWrap>
-            {getMonthsFullName(budget.month)} {budget.year}
-          </Typography>
-          <Chip
-            size="small"
-            color={budget.is_open ? 'success' : 'default'}
-            label={
-              budget.is_open ? t('budgetMatrix.open') : t('budgetMatrix.closed')
-            }
-            sx={{
-              height: 20,
-              fontSize: '0.65rem',
-              '& .MuiChip-label': { px: 0.75 },
-            }}
-          />
-        </Stack>
-        <Stack direction="row" alignItems="center" gap={0.25}>
-          <Tooltip title={t('budgetMatrix.openDetails')} placement="top">
-            <IconButton
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          gap={1}
+          px={1}
+          py={0.5}
+          minHeight={38}
+          bgcolor="action.hover"
+          borderBottom="1px solid"
+          borderColor="divider"
+        >
+          <Stack direction="row" alignItems="center" gap={0.75} minWidth={0}>
+            <Typography variant="body2" fontWeight={700} noWrap>
+              {getMonthsFullName(budget.month)} {budget.year}
+            </Typography>
+            <Chip
               size="small"
-              aria-label={t('budgetMatrix.openDetails')}
-              onClick={() =>
-                navigate(
-                  ROUTE_BUDGET_DETAILS.replace(':id', budget.budget_id + ''),
-                )
+              color={budget.is_open ? 'success' : 'default'}
+              label={
+                budget.is_open
+                  ? t('budgetMatrix.open')
+                  : t('budgetMatrix.closed')
               }
-            >
-              <Visibility fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip
-            title={
-              budget.observations.trim() || t('budgetDetails.noDescription')
-            }
-            placement="top"
-          >
-            <IconButton
-              size="small"
-              aria-label={t('budgetMatrix.editDescription')}
-              onClick={(event) => openDescription(event, budget)}
-            >
-              <Edit fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        </Stack>
-      </Stack>
-      <Stack px={1} py={0.625} gap={0.25}>
-        {[
-          {
-            label: t('budgetMatrix.budgetedValue'),
-            value: formatCurrency.invoke(budget.totals.planned_amount_debit),
-          },
-          {
-            label: t('budgetMatrix.actualIncome'),
-            value: formatCurrency.invoke(budget.totals.current_amount_credit),
-          },
-          {
-            label: t('budgetMatrix.balance'),
-            value: formatCurrency.invoke(
-              budget.totals.current_amount_credit -
-                budget.totals.current_amount_debit,
-            ),
-            color:
-              budget.totals.current_amount_credit -
-                budget.totals.current_amount_debit <
-              0
-                ? 'error.main'
-                : 'success.main',
-          },
-        ].map((summary, index) => (
-          <Stack
-            key={summary.label}
-            direction="row"
-            alignItems="baseline"
-            justifyContent="space-between"
-            gap={1}
-            sx={index === 2 ? { pt: 0.25, mt: 0.125 } : undefined}
-          >
-            <Typography variant="caption" color="text.secondary" noWrap>
-              {summary.label}
-            </Typography>
-            <Typography
-              variant={index === 2 ? 'body1' : 'caption'}
-              fontWeight={700}
-              color={summary.color}
-              noWrap
-              sx={{ fontVariantNumeric: 'tabular-nums', lineHeight: 1.25 }}
-            >
-              {summary.value}
-            </Typography>
+              sx={{
+                height: 20,
+                fontSize: '0.65rem',
+                '& .MuiChip-label': { px: 0.75 },
+              }}
+            />
           </Stack>
-        ))}
-      </Stack>
-    </Box>
-  );
+          <Stack direction="row" alignItems="center" gap={0.25}>
+            <Tooltip title={t('budgetMatrix.openDetails')} placement="top">
+              <IconButton
+                size="small"
+                aria-label={t('budgetMatrix.openDetails')}
+                onClick={() =>
+                  navigate(
+                    ROUTE_BUDGET_DETAILS.replace(':id', budget.budget_id + ''),
+                  )
+                }
+              >
+                <Visibility fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            <Tooltip
+              title={
+                budget.observations.trim() || t('budgetDetails.noDescription')
+              }
+              placement="top"
+            >
+              <IconButton
+                size="small"
+                aria-label={t('budgetMatrix.editDescription')}
+                onClick={(event) => openDescription(event, budget)}
+              >
+                <Edit fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </Stack>
+        </Stack>
+        <Stack px={1} py={0.625} gap={0.25}>
+          {[
+            {
+              label: t('budgetMatrix.budgetedValue'),
+              value: formatCurrency.invoke(budget.totals.planned_amount_debit),
+            },
+            {
+              label: budget.is_open
+                ? t('budgetMatrix.estimatedIncome')
+                : t('budgetMatrix.actualIncome'),
+              value: formatCurrency.invoke(income),
+            },
+            {
+              label: t('budgetMatrix.balance'),
+              value: formatCurrency.invoke(balance),
+              color: balance < 0 ? 'error.main' : 'success.main',
+            },
+          ].map((summary, index) => (
+            <Stack
+              key={summary.label}
+              direction="row"
+              alignItems="baseline"
+              justifyContent="space-between"
+              gap={1}
+              sx={index === 2 ? { pt: 0.25, mt: 0.125 } : undefined}
+            >
+              <Typography variant="caption" color="text.secondary" noWrap>
+                {summary.label}
+              </Typography>
+              <Typography
+                variant={index === 2 ? 'body1' : 'caption'}
+                fontWeight={700}
+                color={summary.color}
+                noWrap
+                sx={{ fontVariantNumeric: 'tabular-nums', lineHeight: 1.25 }}
+              >
+                {summary.value}
+              </Typography>
+            </Stack>
+          ))}
+        </Stack>
+      </Box>
+    );
+  };
 
   const renderSection = (
     title: string,

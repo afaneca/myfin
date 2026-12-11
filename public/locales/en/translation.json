@@ -608,6 +608,7 @@
     "real": "Real",
     "viewTransactions": "Click to view all transactions for this category in {{month}}.",
     "actualIncome": "Actual income",
+    "estimatedIncome": "Estimated income",
     "spent": "Spent",
     "received": "Received",
     "balance": "Balance",
