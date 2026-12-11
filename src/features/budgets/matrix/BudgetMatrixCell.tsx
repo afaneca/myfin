@@ -133,6 +133,7 @@ const actualSx = {
   borderBottom: '1px solid',
   borderColor: 'divider',
   color: 'text.secondary',
+  whiteSpace: 'nowrap',
 } as const;
 
 const balanceSx = {
@@ -141,6 +142,7 @@ const balanceSx = {
   borderColor: 'divider',
   fontSize: '0.8125rem',
   fontVariantNumeric: 'tabular-nums',
+  whiteSpace: 'nowrap',
 } as const;
 
 const savedIconSx = {

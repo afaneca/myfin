@@ -608,6 +608,7 @@
     "real": "Real",
     "viewTransactions": "Clique para ver todas as transações desta categoria em {{month}}.",
     "actualIncome": "Receita real",
+    "estimatedIncome": "Receita estimada",
     "spent": "Gasto",
     "received": "Recebido",
     "balance": "Saldo",

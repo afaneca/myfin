@@ -604,6 +604,7 @@
     "real": "Réel",
     "viewTransactions": "Cliquez pour afficher toutes les transactions de cette catégorie en {{month}}.",
     "actualIncome": "Revenu réel",
+    "estimatedIncome": "Revenu estimé",
     "spent": "Dépensé",
     "received": "Reçu",
     "balance": "Solde",

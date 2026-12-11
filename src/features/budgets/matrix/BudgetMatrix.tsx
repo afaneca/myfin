@@ -87,6 +87,12 @@ import BudgetMatrixCell, {
   type MatrixCellBudget,
 } from './BudgetMatrixCell.tsx';
 
+const DEFAULT_BUDGET_COUNT = 5;
+// Keep in sync with the limit enforced by the API.
+const MAX_BUDGET_COUNT = 12;
+// Wide enough for bold negative amounts with five integer digits.
+const VALUE_COLUMN_MIN_WIDTH = 104;
+
 type SummaryBudget = {
   budget_id: bigint;
   month: number;
@@ -124,10 +130,10 @@ const getDefaultBudgetIds = (budgets: SummaryBudget[]) => {
   );
   const windowStart = Math.min(
     Math.max(0, anchorIndex - 2),
-    Math.max(0, budgets.length - 5),
+    Math.max(0, budgets.length - DEFAULT_BUDGET_COUNT),
   );
   return budgets
-    .slice(windowStart, windowStart + 5)
+    .slice(windowStart, windowStart + DEFAULT_BUDGET_COUNT)
     .map((budget) => budget.budget_id);
 };
 
@@ -179,7 +185,10 @@ function BudgetMatrixLoading(props: {
   monthCount: number;
 }) {
   const { t } = useTranslation();
-  const monthCount = Math.max(1, Math.min(5, props.monthCount));
+  const monthCount = Math.max(
+    1,
+    Math.min(DEFAULT_BUDGET_COUNT, props.monthCount),
+  );
   const valueColumnCount = monthCount * 3;
 
   return (
@@ -220,8 +229,8 @@ function BudgetMatrixLoading(props: {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: `200px repeat(${valueColumnCount}, minmax(84px, 1fr))`,
-            minWidth: 200 + valueColumnCount * 84,
+            gridTemplateColumns: `200px repeat(${valueColumnCount}, minmax(${VALUE_COLUMN_MIN_WIDTH}px, 1fr))`,
+            minWidth: 200 + valueColumnCount * VALUE_COLUMN_MIN_WIDTH,
             bgcolor: 'background.paper',
           }}
         >
@@ -576,6 +585,11 @@ function BudgetMatrix() {
   const updateDescription = useUpdateBudgetDescription();
   const updateStatus = useUpdateBudgetStatus();
   const [selectedBudgetIds, setSelectedBudgetIds] = useState<bigint[]>([]);
+  // Picks made while the selector is open. They are applied when it closes, so
+  // choosing several months loads the matrix once instead of once per month.
+  const [budgetSelectionDraft, setBudgetSelectionDraft] = useState<
+    string[] | null
+  >(null);
   const [matrix, setMatrix] = useState<BudgetMatrixResponse | null>(null);
   const [breakdownKey, setBreakdownKey] = useState<string | null>(null);
   const [cellDrafts, setCellDrafts] = useState<Record<string, string>>({});
@@ -638,7 +652,7 @@ function BudgetMatrix() {
       summaryById.has(id.toString()),
     );
     if (requested.length > 0) {
-      setSelectedBudgetIds(requested.slice(0, 5));
+      setSelectedBudgetIds(requested.slice(0, MAX_BUDGET_COUNT));
       return;
     }
     const anchor = parseBudgetIds(params.get('anchor'))[0];
@@ -651,10 +665,10 @@ function BudgetMatrix() {
           );
           const windowStart = Math.min(
             Math.max(0, anchorIndex - 2),
-            Math.max(0, chronologicalSummary.length - 5),
+            Math.max(0, chronologicalSummary.length - DEFAULT_BUDGET_COUNT),
           );
           return chronologicalSummary
-            .slice(windowStart, windowStart + 5)
+            .slice(windowStart, windowStart + DEFAULT_BUDGET_COUNT)
             .map((budget) => budget.budget_id);
         })()
       : getDefaultBudgetIds(chronologicalSummary);
@@ -1131,131 +1145,139 @@ function BudgetMatrix() {
     setAddMonthOpen(true);
   };
 
-  const renderMonthHeader = (budget: BudgetMatrixItem) => (
-    <Box
-      key={budget.budget_id.toString()}
-      sx={{
-        gridColumn: 'span 3',
-        minWidth: 0,
-        overflow: 'hidden',
-        position: 'sticky',
-        top: 0,
-        zIndex: 4,
-        height: 'var(--matrix-month-header-height)',
-        borderLeft: '1px solid',
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.default',
-      }}
-    >
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        gap={1}
-        px={1}
-        py={0.5}
-        minHeight={38}
-        bgcolor="action.hover"
-        borderBottom="1px solid"
-        borderColor="divider"
+  const renderMonthHeader = (budget: BudgetMatrixItem) => {
+    // Same rule as the budget details screen: open budgets are estimates, so
+    // they use the planned amounts; closed budgets use the actual ones.
+    const income = budget.is_open
+      ? budget.totals.planned_amount_credit
+      : budget.totals.current_amount_credit;
+    const expenses = budget.is_open
+      ? budget.totals.planned_amount_debit
+      : budget.totals.current_amount_debit;
+    const balance =
+      (Math.round(income * 100) - Math.round(expenses * 100)) / 100;
+    return (
+      <Box
+        key={budget.budget_id.toString()}
+        sx={{
+          gridColumn: 'span 3',
+          minWidth: 0,
+          overflow: 'hidden',
+          position: 'sticky',
+          top: 0,
+          zIndex: 4,
+          height: 'var(--matrix-month-header-height)',
+          borderLeft: '1px solid',
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.default',
+        }}
       >
-        <Stack direction="row" alignItems="center" gap={0.75} minWidth={0}>
-          <Typography variant="body2" fontWeight={700} noWrap>
-            {getMonthsFullName(budget.month)} {budget.year}
-          </Typography>
-          <Chip
-            size="small"
-            color={budget.is_open ? 'success' : 'default'}
-            label={
-              budget.is_open ? t('budgetMatrix.open') : t('budgetMatrix.closed')
-            }
-            sx={{
-              height: 20,
-              fontSize: '0.65rem',
-              '& .MuiChip-label': { px: 0.75 },
-            }}
-          />
-        </Stack>
-        <Stack direction="row" alignItems="center" gap={0.25}>
-          <Tooltip title={t('budgetMatrix.openDetails')} placement="top">
-            <IconButton
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          gap={1}
+          px={1}
+          py={0.5}
+          minHeight={38}
+          bgcolor="action.hover"
+          borderBottom="1px solid"
+          borderColor="divider"
+        >
+          <Stack direction="row" alignItems="center" gap={0.75} minWidth={0}>
+            <Typography variant="body2" fontWeight={700} noWrap>
+              {getMonthsFullName(budget.month)} {budget.year}
+            </Typography>
+            <Chip
               size="small"
-              aria-label={t('budgetMatrix.openDetails')}
-              onClick={() =>
-                navigate(
-                  ROUTE_BUDGET_DETAILS.replace(':id', budget.budget_id + ''),
-                )
+              color={budget.is_open ? 'success' : 'default'}
+              label={
+                budget.is_open
+                  ? t('budgetMatrix.open')
+                  : t('budgetMatrix.closed')
               }
-            >
-              <Visibility fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip
-            title={
-              budget.observations.trim() || t('budgetDetails.noDescription')
-            }
-            placement="top"
-          >
-            <IconButton
-              size="small"
-              aria-label={t('budgetMatrix.editDescription')}
-              onClick={(event) => openDescription(event, budget)}
-            >
-              <Edit fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        </Stack>
-      </Stack>
-      <Stack px={1} py={0.625} gap={0.25}>
-        {[
-          {
-            label: t('budgetMatrix.budgetedValue'),
-            value: formatCurrency.invoke(budget.totals.planned_amount_debit),
-          },
-          {
-            label: t('budgetMatrix.actualIncome'),
-            value: formatCurrency.invoke(budget.totals.current_amount_credit),
-          },
-          {
-            label: t('budgetMatrix.balance'),
-            value: formatCurrency.invoke(
-              budget.totals.current_amount_credit -
-                budget.totals.current_amount_debit,
-            ),
-            color:
-              budget.totals.current_amount_credit -
-                budget.totals.current_amount_debit <
-              0
-                ? 'error.main'
-                : 'success.main',
-          },
-        ].map((summary, index) => (
-          <Stack
-            key={summary.label}
-            direction="row"
-            alignItems="baseline"
-            justifyContent="space-between"
-            gap={1}
-            sx={index === 2 ? { pt: 0.25, mt: 0.125 } : undefined}
-          >
-            <Typography variant="caption" color="text.secondary" noWrap>
-              {summary.label}
-            </Typography>
-            <Typography
-              variant={index === 2 ? 'body1' : 'caption'}
-              fontWeight={700}
-              color={summary.color}
-              noWrap
-              sx={{ fontVariantNumeric: 'tabular-nums', lineHeight: 1.25 }}
-            >
-              {summary.value}
-            </Typography>
+              sx={{
+                height: 20,
+                fontSize: '0.65rem',
+                '& .MuiChip-label': { px: 0.75 },
+              }}
+            />
           </Stack>
-        ))}
-      </Stack>
-    </Box>
-  );
+          <Stack direction="row" alignItems="center" gap={0.25}>
+            <Tooltip title={t('budgetMatrix.openDetails')} placement="top">
+              <IconButton
+                size="small"
+                aria-label={t('budgetMatrix.openDetails')}
+                onClick={() =>
+                  navigate(
+                    ROUTE_BUDGET_DETAILS.replace(':id', budget.budget_id + ''),
+                  )
+                }
+              >
+                <Visibility fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            <Tooltip
+              title={
+                budget.observations.trim() || t('budgetDetails.noDescription')
+              }
+              placement="top"
+            >
+              <IconButton
+                size="small"
+                aria-label={t('budgetMatrix.editDescription')}
+                onClick={(event) => openDescription(event, budget)}
+              >
+                <Edit fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </Stack>
+        </Stack>
+        <Stack px={1} py={0.625} gap={0.25}>
+          {[
+            {
+              label: t('budgetMatrix.budgetedValue'),
+              value: formatCurrency.invoke(budget.totals.planned_amount_debit),
+            },
+            {
+              label: budget.is_open
+                ? t('budgetMatrix.estimatedIncome')
+                : t('budgetMatrix.actualIncome'),
+              value: formatCurrency.invoke(income),
+            },
+            {
+              label: t('budgetMatrix.balance'),
+              value: formatCurrency.invoke(balance),
+              color: balance < 0 ? 'error.main' : 'success.main',
+            },
+          ].map((summary, index) => (
+            <Stack
+              key={summary.label}
+              direction="row"
+              alignItems="baseline"
+              justifyContent="space-between"
+              gap={1}
+              sx={index === 2 ? { pt: 0.25, mt: 0.125 } : undefined}
+            >
+              <Typography variant="caption" color="text.secondary" noWrap>
+                {summary.label}
+              </Typography>
+              <Typography
+                variant={index === 2 ? 'body1' : 'caption'}
+                fontWeight={700}
+                color={summary.color}
+                noWrap
+                sx={{ fontVariantNumeric: 'tabular-nums', lineHeight: 1.25 }}
+              >
+                {summary.value}
+              </Typography>
+            </Stack>
+          ))}
+        </Stack>
+      </Box>
+    );
+  };
 
   const renderSection = (
     title: string,
@@ -1330,7 +1352,8 @@ function BudgetMatrix() {
                     top: 'calc(var(--matrix-month-header-height) + var(--matrix-column-header-height))',
                     zIndex: 4,
                     minHeight: 34,
-                    px: 1,
+                    pl: 0.5,
+                    pr: 1,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'flex-end',
@@ -1342,7 +1365,9 @@ function BudgetMatrix() {
                     bgcolor: 'background.paper',
                     backgroundImage: (theme) =>
                       `linear-gradient(${theme.palette.action.selected}, ${theme.palette.action.selected})`,
+                    fontSize: '0.8125rem',
                     fontVariantNumeric: 'tabular-nums',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   {formatCurrency.invoke(amount)}
@@ -1427,7 +1452,7 @@ function BudgetMatrix() {
       <BudgetMatrixLoading
         title={t('budgetMatrix.title')}
         subtitle={t('budgetMatrix.strapLine')}
-        monthCount={orderedSelectedBudgetIds.length || 5}
+        monthCount={orderedSelectedBudgetIds.length || DEFAULT_BUDGET_COUNT}
       />
     );
   }
@@ -1462,6 +1487,9 @@ function BudgetMatrix() {
       }
     : null;
 
+  const selectorValue =
+    budgetSelectionDraft ?? orderedSelectedBudgetIds.map((id) => id.toString());
+
   return (
     <Paper
       elevation={0}
@@ -1495,23 +1523,35 @@ function BudgetMatrix() {
             <InputLabel>{t('budgetMatrix.selectBudgets')}</InputLabel>
             <Select
               multiple
-              value={orderedSelectedBudgetIds.map((id) => id.toString())}
+              value={selectorValue}
               label={t('budgetMatrix.selectBudgets')}
               onChange={(event) => {
                 const values =
                   typeof event.target.value === 'string'
                     ? event.target.value.split(',')
                     : event.target.value;
-                if (values.length > 0 && values.length <= 5) {
-                  setSelectedBudgetIds(values.map((value) => BigInt(value)));
+                if (values.length > 0 && values.length <= MAX_BUDGET_COUNT) {
+                  setBudgetSelectionDraft(values);
                 }
               }}
-              renderValue={(values) => values.length + '/5'}
+              onClose={() => {
+                if (budgetSelectionDraft) {
+                  setSelectedBudgetIds(
+                    budgetSelectionDraft.map((value) => BigInt(value)),
+                  );
+                  setBudgetSelectionDraft(null);
+                }
+              }}
+              renderValue={(values) => `${values.length}/${MAX_BUDGET_COUNT}`}
             >
               {chronologicalSummary.map((budget) => (
                 <MenuItem
                   key={budget.budget_id.toString()}
                   value={budget.budget_id.toString()}
+                  disabled={
+                    selectorValue.length >= MAX_BUDGET_COUNT &&
+                    !selectorValue.includes(budget.budget_id.toString())
+                  }
                 >
                   {getMonthsFullName(budget.month)} {budget.year}
                 </MenuItem>
@@ -1574,8 +1614,10 @@ function BudgetMatrix() {
             '--matrix-month-header-height': '120px',
             '--matrix-column-header-height': '34px',
             display: 'grid',
-            gridTemplateColumns: `200px repeat(${orderedSelectedBudgetIds.length * 3}, minmax(84px, 1fr))`,
-            minWidth: 200 + orderedSelectedBudgetIds.length * 3 * 84,
+            gridTemplateColumns: `200px repeat(${orderedSelectedBudgetIds.length * 3}, minmax(${VALUE_COLUMN_MIN_WIDTH}px, 1fr))`,
+            minWidth:
+              200 +
+              orderedSelectedBudgetIds.length * 3 * VALUE_COLUMN_MIN_WIDTH,
             bgcolor: 'background.paper',
           }}
         >
@@ -1782,7 +1824,9 @@ function BudgetMatrix() {
         budgets={chronologicalSummary}
         onClose={() => setAddMonthOpen(false)}
         onCreated={(budgetId) => {
-          setSelectedBudgetIds((current) => [...current, budgetId].slice(-5));
+          setSelectedBudgetIds((current) =>
+            [...current, budgetId].slice(-MAX_BUDGET_COUNT),
+          );
         }}
       />
     </Paper>
