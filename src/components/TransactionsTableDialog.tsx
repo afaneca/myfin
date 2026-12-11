@@ -14,16 +14,17 @@ import {
   TableRow,
 } from '@mui/material';
 import Paper from '@mui/material/Paper';
-import {
-  getDayNumberFromUnixTimestamp,
-  getFullYearFromUnixTimestamp,
-  getMonthShortStringFromUnixTimestamp,
-} from '../utils/dateUtils.ts';
+import { getMonthsShortName, getTransactionDay } from '../utils/dateUtils.ts';
 import { useGetTransactionsForCategoryInMonth } from '../services/trx/trxHooks.ts';
 import { useEffect, useState } from 'react';
 import { useLoading } from '../providers/LoadingProvider.tsx';
 import { AlertSeverity, useSnackbar } from '../providers/SnackbarProvider.tsx';
 import { useFormatNumberAsCurrency } from '../utils/textHooks.ts';
+
+const formatDay = (unixTs: number) => {
+  const day = getTransactionDay(unixTs);
+  return `${day.date()}/${getMonthsShortName(day.month() + 1)}/${day.year()}`;
+};
 
 type Props = {
   isOpen: boolean;
@@ -112,7 +113,7 @@ function TransactionsTableDialog(props: Props) {
             <TableBody>
               {trxList.map((item: Transaction) => (
                 <TableRow key={encodeURI(item.transaction_id + '')}>
-                  <TableCell>{`${getDayNumberFromUnixTimestamp(item.date_timestamp || 0)}/${getMonthShortStringFromUnixTimestamp(item.date_timestamp || 0)}/${getFullYearFromUnixTimestamp(item.date_timestamp || 0)}`}</TableCell>
+                  <TableCell>{formatDay(item.date_timestamp || 0)}</TableCell>
                   <TableCell>{item.description}</TableCell>
                   <TableCell>
                     {item.account_from_name
