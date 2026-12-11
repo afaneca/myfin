@@ -87,6 +87,10 @@ import BudgetMatrixCell, {
   type MatrixCellBudget,
 } from './BudgetMatrixCell.tsx';
 
+const DEFAULT_BUDGET_COUNT = 5;
+// Keep in sync with the limit enforced by the API.
+const MAX_BUDGET_COUNT = 12;
+
 type SummaryBudget = {
   budget_id: bigint;
   month: number;
@@ -124,10 +128,10 @@ const getDefaultBudgetIds = (budgets: SummaryBudget[]) => {
   );
   const windowStart = Math.min(
     Math.max(0, anchorIndex - 2),
-    Math.max(0, budgets.length - 5),
+    Math.max(0, budgets.length - DEFAULT_BUDGET_COUNT),
   );
   return budgets
-    .slice(windowStart, windowStart + 5)
+    .slice(windowStart, windowStart + DEFAULT_BUDGET_COUNT)
     .map((budget) => budget.budget_id);
 };
 
@@ -179,7 +183,10 @@ function BudgetMatrixLoading(props: {
   monthCount: number;
 }) {
   const { t } = useTranslation();
-  const monthCount = Math.max(1, Math.min(5, props.monthCount));
+  const monthCount = Math.max(
+    1,
+    Math.min(DEFAULT_BUDGET_COUNT, props.monthCount),
+  );
   const valueColumnCount = monthCount * 3;
 
   return (
@@ -576,6 +583,11 @@ function BudgetMatrix() {
   const updateDescription = useUpdateBudgetDescription();
   const updateStatus = useUpdateBudgetStatus();
   const [selectedBudgetIds, setSelectedBudgetIds] = useState<bigint[]>([]);
+  // Picks made while the selector is open. They are applied when it closes, so
+  // choosing several months loads the matrix once instead of once per month.
+  const [budgetSelectionDraft, setBudgetSelectionDraft] = useState<
+    string[] | null
+  >(null);
   const [matrix, setMatrix] = useState<BudgetMatrixResponse | null>(null);
   const [breakdownKey, setBreakdownKey] = useState<string | null>(null);
   const [cellDrafts, setCellDrafts] = useState<Record<string, string>>({});
@@ -638,7 +650,7 @@ function BudgetMatrix() {
       summaryById.has(id.toString()),
     );
     if (requested.length > 0) {
-      setSelectedBudgetIds(requested.slice(0, 5));
+      setSelectedBudgetIds(requested.slice(0, MAX_BUDGET_COUNT));
       return;
     }
     const anchor = parseBudgetIds(params.get('anchor'))[0];
@@ -651,10 +663,10 @@ function BudgetMatrix() {
           );
           const windowStart = Math.min(
             Math.max(0, anchorIndex - 2),
-            Math.max(0, chronologicalSummary.length - 5),
+            Math.max(0, chronologicalSummary.length - DEFAULT_BUDGET_COUNT),
           );
           return chronologicalSummary
-            .slice(windowStart, windowStart + 5)
+            .slice(windowStart, windowStart + DEFAULT_BUDGET_COUNT)
             .map((budget) => budget.budget_id);
         })()
       : getDefaultBudgetIds(chronologicalSummary);
@@ -1435,7 +1447,7 @@ function BudgetMatrix() {
       <BudgetMatrixLoading
         title={t('budgetMatrix.title')}
         subtitle={t('budgetMatrix.strapLine')}
-        monthCount={orderedSelectedBudgetIds.length || 5}
+        monthCount={orderedSelectedBudgetIds.length || DEFAULT_BUDGET_COUNT}
       />
     );
   }
@@ -1470,6 +1482,9 @@ function BudgetMatrix() {
       }
     : null;
 
+  const selectorValue =
+    budgetSelectionDraft ?? orderedSelectedBudgetIds.map((id) => id.toString());
+
   return (
     <Paper
       elevation={0}
@@ -1503,23 +1518,35 @@ function BudgetMatrix() {
             <InputLabel>{t('budgetMatrix.selectBudgets')}</InputLabel>
             <Select
               multiple
-              value={orderedSelectedBudgetIds.map((id) => id.toString())}
+              value={selectorValue}
               label={t('budgetMatrix.selectBudgets')}
               onChange={(event) => {
                 const values =
                   typeof event.target.value === 'string'
                     ? event.target.value.split(',')
                     : event.target.value;
-                if (values.length > 0 && values.length <= 5) {
-                  setSelectedBudgetIds(values.map((value) => BigInt(value)));
+                if (values.length > 0 && values.length <= MAX_BUDGET_COUNT) {
+                  setBudgetSelectionDraft(values);
                 }
               }}
-              renderValue={(values) => values.length + '/5'}
+              onClose={() => {
+                if (budgetSelectionDraft) {
+                  setSelectedBudgetIds(
+                    budgetSelectionDraft.map((value) => BigInt(value)),
+                  );
+                  setBudgetSelectionDraft(null);
+                }
+              }}
+              renderValue={(values) => `${values.length}/${MAX_BUDGET_COUNT}`}
             >
               {chronologicalSummary.map((budget) => (
                 <MenuItem
                   key={budget.budget_id.toString()}
                   value={budget.budget_id.toString()}
+                  disabled={
+                    selectorValue.length >= MAX_BUDGET_COUNT &&
+                    !selectorValue.includes(budget.budget_id.toString())
+                  }
                 >
                   {getMonthsFullName(budget.month)} {budget.year}
                 </MenuItem>
@@ -1790,7 +1817,9 @@ function BudgetMatrix() {
         budgets={chronologicalSummary}
         onClose={() => setAddMonthOpen(false)}
         onCreated={(budgetId) => {
-          setSelectedBudgetIds((current) => [...current, budgetId].slice(-5));
+          setSelectedBudgetIds((current) =>
+            [...current, budgetId].slice(-MAX_BUDGET_COUNT),
+          );
         }}
       />
     </Paper>
