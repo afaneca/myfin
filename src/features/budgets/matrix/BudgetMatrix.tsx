@@ -90,6 +90,8 @@ import BudgetMatrixCell, {
 const DEFAULT_BUDGET_COUNT = 5;
 // Keep in sync with the limit enforced by the API.
 const MAX_BUDGET_COUNT = 12;
+// Wide enough for bold negative amounts with five integer digits.
+const VALUE_COLUMN_MIN_WIDTH = 104;
 
 type SummaryBudget = {
   budget_id: bigint;
@@ -227,8 +229,8 @@ function BudgetMatrixLoading(props: {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: `200px repeat(${valueColumnCount}, minmax(84px, 1fr))`,
-            minWidth: 200 + valueColumnCount * 84,
+            gridTemplateColumns: `200px repeat(${valueColumnCount}, minmax(${VALUE_COLUMN_MIN_WIDTH}px, 1fr))`,
+            minWidth: 200 + valueColumnCount * VALUE_COLUMN_MIN_WIDTH,
             bgcolor: 'background.paper',
           }}
         >
@@ -1350,7 +1352,8 @@ function BudgetMatrix() {
                     top: 'calc(var(--matrix-month-header-height) + var(--matrix-column-header-height))',
                     zIndex: 4,
                     minHeight: 34,
-                    px: 1,
+                    pl: 0.5,
+                    pr: 1,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'flex-end',
@@ -1362,7 +1365,9 @@ function BudgetMatrix() {
                     bgcolor: 'background.paper',
                     backgroundImage: (theme) =>
                       `linear-gradient(${theme.palette.action.selected}, ${theme.palette.action.selected})`,
+                    fontSize: '0.8125rem',
                     fontVariantNumeric: 'tabular-nums',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   {formatCurrency.invoke(amount)}
@@ -1609,8 +1614,10 @@ function BudgetMatrix() {
             '--matrix-month-header-height': '120px',
             '--matrix-column-header-height': '34px',
             display: 'grid',
-            gridTemplateColumns: `200px repeat(${orderedSelectedBudgetIds.length * 3}, minmax(84px, 1fr))`,
-            minWidth: 200 + orderedSelectedBudgetIds.length * 3 * 84,
+            gridTemplateColumns: `200px repeat(${orderedSelectedBudgetIds.length * 3}, minmax(${VALUE_COLUMN_MIN_WIDTH}px, 1fr))`,
+            minWidth:
+              200 +
+              orderedSelectedBudgetIds.length * 3 * VALUE_COLUMN_MIN_WIDTH,
             bgcolor: 'background.paper',
           }}
         >
