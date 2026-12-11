@@ -1037,6 +1037,7 @@ const YearPulse = ({
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
             alignItems={{ xs: 'stretch', sm: 'center' }}
+            flexWrap={{ sm: 'wrap' }}
             gap={2}
             sx={{
               mt: compact ? 2 : 3,
@@ -1047,19 +1048,19 @@ const YearPulse = ({
           >
             <Box
               sx={{
-                flex: 1,
-                minWidth: 0,
+                // Keeps the width of its figures, so the action wraps instead of covering them
+                flex: '1 0 auto',
                 display: 'grid',
                 gridTemplateColumns: {
                   xs: 'repeat(2, minmax(0, 1fr))',
-                  sm: `repeat(${stats.length}, max-content)`,
+                  md: `repeat(${stats.length}, max-content)`,
                 },
                 rowGap: 2,
-                columnGap: { xs: 2, sm: 3 },
+                columnGap: { xs: 2, md: 3 },
                 '& > * + *': {
-                  borderLeft: { sm: '1px solid' },
-                  borderColor: { sm: 'divider' },
-                  pl: { sm: 3 },
+                  borderLeft: { md: '1px solid' },
+                  borderColor: { md: 'divider' },
+                  pl: { md: 3 },
                 },
               }}
             >
