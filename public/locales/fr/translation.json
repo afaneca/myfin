@@ -161,6 +161,9 @@
     "changeLanguageStrapLine": "Choisissez la langue utilisée sur cette plateforme",
     "changeCurrency": "Changer de devise",
     "changeCurrencyStrapline": "Choisissez la devise utilisée sur cette plateforme",
+    "whatsNew": "Nouveautés",
+    "whatsNewStrapline": "Choisissez si les nouveautés s'affichent après la connexion",
+    "whatsNewSwitch": "Afficher les nouveautés après la connexion",
     "experimentalFeatures": "Fonctionnalités expérimentales",
     "experimentalFeaturesStrapline": "Essayez de nouvelles fonctionnalités avant leur sortie officielle",
     "experimentalFeaturesNote": "Ces fonctionnalités sont encore en test et peuvent changer avant leur sortie officielle. Chacune ne concerne que votre compte et peut être désactivée à tout moment.",
@@ -1341,5 +1344,43 @@
     "goToProfile": "Aller au Profil",
     "invalidRequest": "Cette demande de connexion n'est pas valide ou a expiré. Relancez la connexion depuis l'app.",
     "unavailable": "Les connexions MCP ne sont pas disponibles sur ce serveur."
+  },
+  "whatsNew": {
+    "title": "Nouveautés",
+    "dialogTitle": "Nouveautés dans MyFin",
+    "updatesSinceLastVisit_one": "{{count}} nouveauté depuis votre dernière visite",
+    "updatesSinceLastVisit_other": "{{count}} nouveautés depuis votre dernière visite",
+    "versionAndDate": "Version {{version}}, {{date}}",
+    "markAllAsRead": "Tout marquer comme lu",
+    "unread": "Non lu",
+    "dontShowAfterLogin": "Ne plus afficher les nouveautés après la connexion",
+    "back": "Retour",
+    "gotIt": "Compris",
+    "community": {
+      "title": "Rejoignez la communauté",
+      "description": "Proposez des fonctionnalités, posez vos questions et partagez vos idées sur GitHub Discussions."
+    },
+    "tags": {
+      "new": "Nouveau",
+      "improved": "Amélioré",
+      "experimental": "Expérimental"
+    }
+  },
+  "announcements": {
+    "themes": {
+      "title": "Trois nouveaux thèmes",
+      "body": "Midnight Teal, Carbon Ember et Plum Aurora rejoignent les thèmes clair et sombre. Changez de thème avec le bouton palette de la barre supérieure ou depuis votre profil.",
+      "cta": "Choisir un thème"
+    },
+    "yearPlanner": {
+      "title": "Planificateur annuel",
+      "body": "Donnez aux catégories aux dépenses irrégulières une marge annuelle en plus de leurs budgets mensuels, et voyez combien reste disponible jusqu'en décembre. C'est une fonctionnalité expérimentale : activez-la dans votre profil, sous Fonctionnalités expérimentales.",
+      "cta": "Aller au profil"
+    },
+    "mcp": {
+      "title": "Utilisez MyFin depuis votre assistant IA",
+      "body": "Connectez l'assistant que vous utilisez déjà, comme Claude ou ChatGPT, et demandez-lui par exemple combien vous avez dépensé en restaurants cette année. Vous choisissez un accès en lecture seule ou complet pour chaque connexion. Cela passe par le MCP, en version bêta : activez-le dans votre profil, si votre serveur le permet.",
+      "cta": "Configurer dans le profil"
+    }
   }
 }

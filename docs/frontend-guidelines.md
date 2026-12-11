@@ -29,3 +29,7 @@ Public translations live in `public/locales/<locale>/translation.json`.
 Whenever user-facing copy is added or changed, enumerate the locale directories currently present
 under `public/locales` and update the corresponding key in every `translation.json` file. Do not
 assume a fixed set of supported languages.
+
+## Announcements
+
+To announce a feature to users ("What's new"), follow [`docs/announcements.md`](announcements.md).

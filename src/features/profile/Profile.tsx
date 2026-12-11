@@ -27,6 +27,7 @@ import Utilities from './Utilities.tsx';
 import ChangePasswordForm from './ChangePasswordForm.tsx';
 import { useUserData } from '../../providers/UserProvider.tsx';
 import ExperimentalFeatures from './ExperimentalFeatures.tsx';
+import WhatsNewToggle from './WhatsNewToggle.tsx';
 import ChangeCurrencyForm from './ChangeCurrencyForm.tsx';
 import McpSettings, { McpSetupNote } from './McpSettings.tsx';
 import {
@@ -272,6 +273,37 @@ const Profile = () => {
             </AccordionSummary>
             <AccordionDetails>
               <ChangePasswordForm />
+            </AccordionDetails>
+          </Accordion>
+          {/* What's new */}
+          <Accordion
+            sx={{
+              width: '100%',
+              maxWidth: '700px',
+              backgroundColor:
+                theme.palette.mode === 'dark'
+                  ? 'background.paper'
+                  : 'background.default',
+            }}
+          >
+            <AccordionSummary
+              expandIcon={<ExpandMoreIcon />}
+              aria-controls="whats-new-content"
+              id="whats-new-header"
+            >
+              <Grid container size={12}>
+                <Grid spacing={1} size={6}>
+                  <Typography>{t('profile.whatsNew')}</Typography>
+                </Grid>
+                <Grid>
+                  <Typography sx={{ color: 'text.secondary' }}>
+                    {t('profile.whatsNewStrapline')}
+                  </Typography>
+                </Grid>
+              </Grid>
+            </AccordionSummary>
+            <AccordionDetails>
+              <WhatsNewToggle />
             </AccordionDetails>
           </Accordion>
           {/* Experimental features */}

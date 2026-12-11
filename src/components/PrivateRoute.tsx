@@ -32,6 +32,7 @@ import TopSummary from './TopSummary.tsx';
 import { ROUTE_PROFILE, ROUTE_AUTH } from '../providers/RoutesProvider.tsx';
 import { useTranslation } from 'react-i18next';
 import { useUserData } from '../providers/UserProvider.tsx';
+import WhatsNew from '../features/announcements/WhatsNew.tsx';
 
 const PrivateRoute = () => {
   const colorMode = useContext(ColorModeContext);
@@ -130,6 +131,7 @@ const PrivateRoute = () => {
                       }}
                     />
                   )}
+                  {authStatus.isAuthenticated && <WhatsNew />}
                   <IconButton
                     id="theme-menu-button"
                     size="large"
