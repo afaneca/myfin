@@ -13,6 +13,7 @@ const uiModeTag = 'uiMode';
 const lastTrxTag = 'lastTrxTag';
 const favoriteCategoriesTag = 'favoriteCategories';
 const yearCardCollapsedTag = 'yearCardCollapsed';
+const budgetMatrixSelectionTag = 'budgetMatrixSelection';
 
 export type CachedTransaction = {
   account_from_id?: bigint;
@@ -129,6 +130,34 @@ const localStore = {
         `${storagePrefix}.${yearCardCollapsedTag}`,
         String(collapsed),
       );
+    } catch {
+      // Only a display preference; ignore storage being unavailable.
+    }
+  },
+  /** Budgets last picked in the budget matrix, as id strings. */
+  getBudgetMatrixSelection: (userId: bigint | string): string[] => {
+    try {
+      const stored = JSON.parse(
+        window.localStorage.getItem(
+          `${storagePrefix}.${budgetMatrixSelectionTag}.${userId}`,
+        ) ?? '[]',
+      );
+      return Array.isArray(stored) ? stored.map(String) : [];
+    } catch {
+      return [];
+    }
+  },
+  setBudgetMatrixSelection: (
+    userId: bigint | string,
+    budgetIds: string[] | null,
+  ) => {
+    const key = `${storagePrefix}.${budgetMatrixSelectionTag}.${userId}`;
+    try {
+      if (budgetIds && budgetIds.length > 0) {
+        window.localStorage.setItem(key, JSON.stringify(budgetIds));
+      } else {
+        window.localStorage.removeItem(key);
+      }
     } catch {
       // Only a display preference; ignore storage being unavailable.
     }

@@ -49,6 +49,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import PageHeader from '../../../components/PageHeader.tsx';
 import TransactionsTableDialog from '../../../components/TransactionsTableDialog.tsx';
+import localStore from '../../../data/localStore.ts';
 import {
   ROUTE_BUDGET_DETAILS,
   ROUTE_BUDGET_MATRIX,
@@ -57,6 +58,7 @@ import {
   AlertSeverity,
   useSnackbar,
 } from '../../../providers/SnackbarProvider.tsx';
+import { useUserData } from '../../../providers/UserProvider.tsx';
 import {
   useCreateBudgetStep0,
   useCreateBudgetStep1,
@@ -584,6 +586,8 @@ function BudgetMatrix() {
   const updateCell = useUpdateBudgetMatrixCell();
   const updateDescription = useUpdateBudgetDescription();
   const updateStatus = useUpdateBudgetStatus();
+  const { userSessionData } = useUserData();
+  const userId = userSessionData?.user_id?.toString() ?? 'anonymous';
   const [selectedBudgetIds, setSelectedBudgetIds] = useState<bigint[]>([]);
   // Picks made while the selector is open. They are applied when it closes, so
   // choosing several months loads the matrix once instead of once per month.
@@ -656,6 +660,18 @@ function BudgetMatrix() {
       return;
     }
     const anchor = parseBudgetIds(params.get('anchor'))[0];
+    if (!anchor) {
+      // Reopen the months picked last time, leaving out any that were deleted.
+      const remembered = localStore
+        .getBudgetMatrixSelection(userId)
+        .filter((id) => summaryById.has(id))
+        .slice(0, MAX_BUDGET_COUNT)
+        .map((id) => BigInt(id));
+      if (remembered.length > 0) {
+        setSelectedBudgetIds(remembered);
+        return;
+      }
+    }
     const defaultBudgetIds = anchor
       ? (() => {
           const anchorBudget = summaryById.get(anchor.toString());
@@ -679,7 +695,20 @@ function BudgetMatrix() {
     location.search,
     summaryById,
     chronologicalSummary,
+    userId,
   ]);
+
+  // Remember the months the user picks, so reopening the page shows them again.
+  // Deleted budgets are left out when the selection is read back.
+  const rememberSelection = useCallback(
+    (budgetIds: bigint[]) => {
+      localStore.setBudgetMatrixSelection(
+        userId,
+        budgetIds.map((id) => id.toString()),
+      );
+    },
+    [userId],
+  );
 
   useEffect(() => {
     setMatrix(null);
@@ -1536,9 +1565,11 @@ function BudgetMatrix() {
               }}
               onClose={() => {
                 if (budgetSelectionDraft) {
-                  setSelectedBudgetIds(
-                    budgetSelectionDraft.map((value) => BigInt(value)),
+                  const nextBudgetIds = budgetSelectionDraft.map((value) =>
+                    BigInt(value),
                   );
+                  setSelectedBudgetIds(nextBudgetIds);
+                  rememberSelection(nextBudgetIds);
                   setBudgetSelectionDraft(null);
                 }
               }}
@@ -1565,6 +1596,7 @@ function BudgetMatrix() {
               aria-label={t('budgetMatrix.resetSelection')}
               onClick={() => {
                 setSelectedBudgetIds(getDefaultBudgetIds(chronologicalSummary));
+                localStore.setBudgetMatrixSelection(userId, null);
                 navigate(ROUTE_BUDGET_MATRIX, { replace: true });
               }}
               sx={{
@@ -1824,9 +1856,11 @@ function BudgetMatrix() {
         budgets={chronologicalSummary}
         onClose={() => setAddMonthOpen(false)}
         onCreated={(budgetId) => {
-          setSelectedBudgetIds((current) =>
-            [...current, budgetId].slice(-MAX_BUDGET_COUNT),
+          const nextBudgetIds = [...orderedSelectedBudgetIds, budgetId].slice(
+            -MAX_BUDGET_COUNT,
           );
+          setSelectedBudgetIds(nextBudgetIds);
+          rememberSelection(nextBudgetIds);
         }}
       />
     </Paper>
