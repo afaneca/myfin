@@ -6,10 +6,12 @@ import { SxProps, Theme } from '@mui/material';
 const PercentageChip = ({
   percentage,
   hideIcon,
+  labelSuffix,
   sx,
 }: {
   percentage: number;
   hideIcon?: boolean;
+  labelSuffix?: string;
   sx?: SxProps<Theme> | undefined;
 }) => {
   return (
@@ -38,7 +40,7 @@ const PercentageChip = ({
       label={
         percentage === 0 || !Number.isFinite(percentage)
           ? '-%'
-          : formatNumberAsPercentage(percentage, true)
+          : `${formatNumberAsPercentage(percentage, true)}${labelSuffix ?? ''}`
       }
     />
   );

@@ -39,6 +39,7 @@ export type ReturnDataIssue = {
   code:
     | 'before_first_activity'
     | 'cash_flow_timing_sensitivity'
+    | 'income_after_large_withdrawal'
     | 'missing_valuation'
     | 'possible_rollover_corruption'
     | 'missing_opening_valuation';

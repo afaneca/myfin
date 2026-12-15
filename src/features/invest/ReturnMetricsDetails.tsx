@@ -157,13 +157,19 @@ const statusMetadata = (
         },
       ];
 
+// Data issues that mean the time-weighted return may be distorted, not that data is missing.
+const STABILITY_ISSUES = [
+  'cash_flow_timing_sensitivity',
+  'income_after_large_withdrawal',
+];
+
 const issueMetadata = (
   t: TFunction<'translation', undefined>,
   issues: PeriodReturnMetrics['portfolio_return']['data_issues'],
 ) =>
   (issues ?? []).map((issue) => ({
     label: t(
-      issue.code === 'cash_flow_timing_sensitivity'
+      STABILITY_ISSUES.includes(issue.code)
         ? 'investments.returnMetrics.stabilityNotice'
         : 'investments.returnMetrics.dataIssue',
     ),
@@ -212,7 +218,7 @@ const ReturnMetricsDetails = (props: {
       : undefined;
   const stabilityIssues = (
     props.metrics.portfolio_return.data_issues ?? []
-  ).filter((issue) => issue.code === 'cash_flow_timing_sensitivity');
+  ).filter((issue) => STABILITY_ISSUES.includes(issue.code));
   const hasStabilityWarning = stabilityIssues.length > 0;
 
   return (
