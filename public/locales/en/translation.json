@@ -1060,7 +1060,11 @@
       "personalReturnChipPeriod": "Personal return for this period (XIRR): what your money earned, considering when you invested or withdrew. The time-weighted return is in the details.",
       "timeWeightedChipFallback": "Time-weighted return. There is no personal return because no money was paid in for these units, for example units received as a gift.",
       "moreMonths_one": "{{count}} more month",
-      "moreMonths_other": "{{count}} more months"
+      "moreMonths_other": "{{count}} more months",
+      "personalReturnXirr": "Personal return (XIRR)",
+      "perYear": "per year",
+      "forThisPeriod": "for this period",
+      "learnMore": "Learn more"
     },
     "snapshotStatusLabel": "Status",
     "snapshotStatus": {

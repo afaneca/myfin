@@ -410,6 +410,7 @@ const InvestAssets = () => {
               )}
               {params.value.metrics && (
                 <ReturnMetricsDetails
+                  primaryReturn="personal"
                   ariaLabel={t(
                     'investments.returnMetrics.assetDetailsAriaLabel',
                     {

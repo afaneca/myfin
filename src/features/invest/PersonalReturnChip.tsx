@@ -1,9 +1,11 @@
+import Link from '@mui/material/Link';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import PercentageChip from '../../components/PercentageChip.tsx';
 import { PeriodReturnMetrics } from '../../services/invest/investServices.ts';
 import { getPersonalReturn } from './personalReturn.ts';
+import { RETURN_WARNINGS_DOCS_URL } from './stabilityIssues.ts';
 
 /**
  * The main return figure for a single asset. The time-weighted return stays in the details, and
@@ -35,7 +37,26 @@ const PersonalReturnChip = (props: {
       : 'investments.returnMetrics.personalReturnChipPeriod';
 
   return (
-    <Tooltip arrow title={t(tooltip)}>
+    <Tooltip
+      arrow
+      title={
+        personalReturn ? (
+          t(tooltip)
+        ) : (
+          <>
+            {t(tooltip)}{' '}
+            <Link
+              color="inherit"
+              href={RETURN_WARNINGS_DOCS_URL}
+              rel="noopener"
+              target="_blank"
+            >
+              {t('investments.returnMetrics.learnMore')}
+            </Link>
+          </>
+        )
+      }
+    >
       <span>
         <PercentageChip
           hideIcon={props.hideIcon}

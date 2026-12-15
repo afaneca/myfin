@@ -171,6 +171,7 @@ const AssetRoiList = (props: Props) => {
             <Box>
               {formatNumberAsCurrency(metrics.absolute_return_value)}
               <ReturnMetricsDetails
+                primaryReturn="personal"
                 ariaLabel={t(
                   'investments.returnMetrics.assetDetailsAriaLabel',
                   {
@@ -219,6 +220,7 @@ const AssetRoiList = (props: Props) => {
               )}
               {params.value.metrics && (
                 <ReturnMetricsDetails
+                  primaryReturn="personal"
                   ariaLabel={t(
                     'investments.returnMetrics.assetDetailsAriaLabel',
                     {

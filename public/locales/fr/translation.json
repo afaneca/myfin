@@ -1089,7 +1089,11 @@
       "personalReturnChipPeriod": "Rendement personnel sur cette période (XIRR) : ce que votre argent a rapporté, compte tenu du moment où vous avez investi ou retiré. Le rendement pondéré dans le temps figure dans les détails.",
       "timeWeightedChipFallback": "Rendement pondéré dans le temps. Il n’y a pas de rendement personnel, car aucun argent n’a été versé pour ces unités, par exemple des unités reçues en cadeau.",
       "moreMonths_one": "{{count}} autre mois",
-      "moreMonths_other": "{{count}} autres mois"
+      "moreMonths_other": "{{count}} autres mois",
+      "personalReturnXirr": "Rendement personnel (XIRR)",
+      "perYear": "par an",
+      "forThisPeriod": "sur cette période",
+      "learnMore": "En savoir plus"
     },
     "snapshotStatusLabel": "Statut",
     "snapshotStatus": {

@@ -77,6 +77,7 @@ const AssetYearlyPerformanceDialog = (props: Props) => {
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
               {formatNumberAsCurrency(params.value.absolute_return_value)}
               <ReturnMetricsDetails
+                primaryReturn="personal"
                 ariaLabel={t(
                   'investments.returnMetrics.assetYearDetailsAriaLabel',
                   {

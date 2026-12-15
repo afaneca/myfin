@@ -9,6 +9,10 @@ export const STABILITY_ISSUES: ReturnDataIssue['code'][] = [
 
 const MAX_LISTED_MONTHS = 3;
 
+// One docs section explains every return warning.
+export const RETURN_WARNINGS_DOCS_URL =
+  'https://myfinbudget.com/goto/wiki-invest-return-warnings';
+
 const formatIssueDate = (issue: ReturnDataIssue) =>
   issue.month === undefined ? `${issue.year}` : `${issue.month}/${issue.year}`;
 
@@ -38,6 +42,7 @@ export const describeStabilityIssues = (
     return [
       {
         code,
+        docsUrl: RETURN_WARNINGS_DOCS_URL,
         text: t(`investments.snapshotIssues.${code}`, {
           count: months.length,
           date: new Intl.ListFormat(language, {

@@ -1060,7 +1060,11 @@
       "personalReturnChipPeriod": "Retorno pessoal neste período (XIRR): o que o seu dinheiro rendeu, tendo em conta quando investiu ou levantou. O retorno ponderado pelo tempo está nos detalhes.",
       "timeWeightedChipFallback": "Retorno ponderado pelo tempo. Não há retorno pessoal porque não foi pago dinheiro por estas unidades, por exemplo unidades recebidas como oferta.",
       "moreMonths_one": "mais {{count}} mês",
-      "moreMonths_other": "mais {{count}} meses"
+      "moreMonths_other": "mais {{count}} meses",
+      "personalReturnXirr": "Retorno pessoal (XIRR)",
+      "perYear": "por ano",
+      "forThisPeriod": "neste período",
+      "learnMore": "Saber mais"
     },
     "snapshotStatusLabel": "Estado",
     "snapshotStatus": {
