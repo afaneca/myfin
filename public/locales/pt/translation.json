@@ -1058,7 +1058,9 @@
       "perYearSuffix": "/ano",
       "personalReturnChipPerYear": "Retorno pessoal por ano (XIRR): o que o seu dinheiro rendeu, tendo em conta quando investiu ou levantou. O retorno ponderado pelo tempo está nos detalhes.",
       "personalReturnChipPeriod": "Retorno pessoal neste período (XIRR): o que o seu dinheiro rendeu, tendo em conta quando investiu ou levantou. O retorno ponderado pelo tempo está nos detalhes.",
-      "timeWeightedChipFallback": "Retorno ponderado pelo tempo. Não há retorno pessoal porque não foi pago dinheiro por estas unidades, por exemplo unidades recebidas como oferta."
+      "timeWeightedChipFallback": "Retorno ponderado pelo tempo. Não há retorno pessoal porque não foi pago dinheiro por estas unidades, por exemplo unidades recebidas como oferta.",
+      "moreMonths_one": "mais {{count}} mês",
+      "moreMonths_other": "mais {{count}} meses"
     },
     "snapshotStatusLabel": "Estado",
     "snapshotStatus": {
@@ -1070,7 +1072,11 @@
     "snapshotIssues": {
       "before_first_activity": "{{asset}} tem um valor em {{date}} anterior à primeira atividade registada.",
       "cash_flow_timing_sensitivity": "Ocorreu uma contribuição ou um levantamento elevado perto do início ou do fim de {{date}}. O MyFin só dispõe das valorizações mensais que registou, e não do valor do ativo no momento da transação, pelo que esta percentagem pode não representar corretamente o desempenho. Consulte também o retorno absoluto e o retorno pessoal.",
+      "cash_flow_timing_sensitivity_one": "Ocorreu uma contribuição ou um levantamento elevado perto do início ou do fim de {{date}}. O MyFin só dispõe das valorizações mensais que registou, e não do valor do ativo no momento da transação, pelo que esta percentagem pode não representar corretamente o desempenho. Consulte também o retorno absoluto e o retorno pessoal.",
+      "cash_flow_timing_sensitivity_other": "Ocorreram contribuições ou levantamentos elevados perto do início ou do fim de {{date}}. O MyFin só dispõe das valorizações mensais que registou, e não do valor do ativo no momento dessas transações, pelo que esta percentagem pode não representar corretamente o desempenho. Consulte também o retorno absoluto e o retorno pessoal.",
       "income_after_large_withdrawal": "O rendimento recebido em {{date}} entrou sobre o pequeno saldo que ficou após um levantamento elevado no mês anterior. Foi provavelmente gerado pelo dinheiro levantado, pelo que o retorno ponderado pelo tempo deste mês parece muito maior do que realmente foi. O retorno pessoal não é afetado.",
+      "income_after_large_withdrawal_one": "O rendimento recebido em {{date}} entrou sobre o pequeno saldo que ficou após um levantamento elevado no mês anterior. Foi provavelmente gerado pelo dinheiro levantado, pelo que o retorno ponderado pelo tempo deste mês parece muito maior do que realmente foi. O retorno pessoal não é afetado.",
+      "income_after_large_withdrawal_other": "Os rendimentos recebidos em {{date}} entraram sobre pequenos saldos que ficaram após levantamentos elevados no mês anterior. Foram provavelmente gerados pelo dinheiro levantado, pelo que o retorno ponderado pelo tempo desses meses parece muito maior do que realmente foi. O retorno pessoal não é afetado.",
       "missing_valuation": "{{asset}} tem unidades em {{date}}, mas não tem uma valorização observada.",
       "possible_rollover_corruption": "O valor de {{asset}} em {{date}} pode ter sido copiado de dezembro pelo erro histórico de transição do ano.",
       "missingOpeningAsset": "Verifique o valor de {{asset}} em dezembro de {{year}}. Falta uma avaliação fiável para calcular o retorno do ano seguinte.",

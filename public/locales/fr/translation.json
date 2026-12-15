@@ -1087,7 +1087,9 @@
       "perYearSuffix": "/an",
       "personalReturnChipPerYear": "Rendement personnel par an (XIRR) : ce que votre argent a rapporté, compte tenu du moment où vous avez investi ou retiré. Le rendement pondéré dans le temps figure dans les détails.",
       "personalReturnChipPeriod": "Rendement personnel sur cette période (XIRR) : ce que votre argent a rapporté, compte tenu du moment où vous avez investi ou retiré. Le rendement pondéré dans le temps figure dans les détails.",
-      "timeWeightedChipFallback": "Rendement pondéré dans le temps. Il n’y a pas de rendement personnel, car aucun argent n’a été versé pour ces unités, par exemple des unités reçues en cadeau."
+      "timeWeightedChipFallback": "Rendement pondéré dans le temps. Il n’y a pas de rendement personnel, car aucun argent n’a été versé pour ces unités, par exemple des unités reçues en cadeau.",
+      "moreMonths_one": "{{count}} autre mois",
+      "moreMonths_other": "{{count}} autres mois"
     },
     "snapshotStatusLabel": "Statut",
     "snapshotStatus": {
@@ -1099,7 +1101,11 @@
     "snapshotIssues": {
       "before_first_activity": "{{asset}} possède une valeur au {{date}} antérieure à sa première activité enregistrée.",
       "cash_flow_timing_sensitivity": "Un apport ou un retrait important a eu lieu près du début ou de la fin de {{date}}. MyFin ne dispose que des valorisations mensuelles que vous avez saisies, et non de la valeur de l’actif au moment de cette transaction ; ce pourcentage peut donc ne pas représenter fidèlement la performance. Consultez également le rendement absolu et le rendement personnel.",
+      "cash_flow_timing_sensitivity_one": "Un apport ou un retrait important a eu lieu près du début ou de la fin de {{date}}. MyFin ne dispose que des valorisations mensuelles que vous avez saisies, et non de la valeur de l’actif au moment de cette transaction ; ce pourcentage peut donc ne pas représenter fidèlement la performance. Consultez également le rendement absolu et le rendement personnel.",
+      "cash_flow_timing_sensitivity_other": "Des apports ou des retraits importants ont eu lieu près du début ou de la fin de {{date}}. MyFin ne dispose que des valorisations mensuelles que vous avez saisies, et non de la valeur de l’actif au moment de ces transactions ; ce pourcentage peut donc ne pas représenter fidèlement la performance. Consultez également le rendement absolu et le rendement personnel.",
       "income_after_large_withdrawal": "Le revenu reçu en {{date}} s’est ajouté au faible solde restant après un retrait important le mois précédent. Il a probablement été généré par l’argent retiré : le rendement pondéré dans le temps de ce mois paraît donc bien plus élevé qu’il ne l’était réellement. Le rendement personnel n’est pas affecté.",
+      "income_after_large_withdrawal_one": "Le revenu reçu en {{date}} s’est ajouté au faible solde restant après un retrait important le mois précédent. Il a probablement été généré par l’argent retiré : le rendement pondéré dans le temps de ce mois paraît donc bien plus élevé qu’il ne l’était réellement. Le rendement personnel n’est pas affecté.",
+      "income_after_large_withdrawal_other": "Les revenus reçus en {{date}} se sont ajoutés aux faibles soldes restants après des retraits importants le mois précédent. Ils ont probablement été générés par l’argent retiré : le rendement pondéré dans le temps de ces mois paraît donc bien plus élevé qu’il ne l’était réellement. Le rendement personnel n’est pas affecté.",
       "missing_valuation": "{{asset}} possède des unités au {{date}}, mais aucune valorisation confirmée.",
       "possible_rollover_corruption": "La valeur de {{asset}} au {{date}} a peut-être été copiée depuis décembre par l'ancien problème de changement d'année.",
       "missingOpeningAsset": "Vérifiez la valeur de {{asset}} en décembre {{year}}. Une évaluation fiable est nécessaire pour calculer le rendement de l’année suivante.",

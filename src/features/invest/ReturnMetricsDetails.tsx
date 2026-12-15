@@ -23,6 +23,10 @@ import {
   formatNumberAsCurrency,
   formatNumberAsPercentage,
 } from '../../utils/textUtils.ts';
+import {
+  STABILITY_ISSUES,
+  describeStabilityIssues,
+} from './stabilityIssues.ts';
 
 const formatPercentage = (value: number | null) => {
   if (value === null || !Number.isFinite(value)) return '-';
@@ -157,36 +161,34 @@ const statusMetadata = (
         },
       ];
 
-// Data issues that mean the time-weighted return may be distorted, not that data is missing.
-const STABILITY_ISSUES = [
-  'cash_flow_timing_sensitivity',
-  'income_after_large_withdrawal',
-];
-
 const issueMetadata = (
   t: TFunction<'translation', undefined>,
+  language: string,
   issues: PeriodReturnMetrics['portfolio_return']['data_issues'],
-) =>
-  (issues ?? []).map((issue) => ({
-    label: t(
-      STABILITY_ISSUES.includes(issue.code)
-        ? 'investments.returnMetrics.stabilityNotice'
-        : 'investments.returnMetrics.dataIssue',
-    ),
-    value:
-      issue.code === 'missing_opening_valuation' && issue.asset_name
-        ? t('investments.snapshotIssues.missingOpeningAsset', {
-            asset: issue.asset_name,
-            year: issue.year - 1,
-          })
-        : t(`investments.snapshotIssues.${issue.code}`, {
-            asset: issue.asset_name,
-            date:
-              issue.month === undefined
-                ? `${issue.year}`
-                : `${issue.month}/${issue.year}`,
-          }),
-  }));
+) => [
+  ...describeStabilityIssues(t, language, issues).map(({ text }) => ({
+    label: t('investments.returnMetrics.stabilityNotice'),
+    value: text,
+  })),
+  ...(issues ?? [])
+    .filter((issue) => !STABILITY_ISSUES.includes(issue.code))
+    .map((issue) => ({
+      label: t('investments.returnMetrics.dataIssue'),
+      value:
+        issue.code === 'missing_opening_valuation' && issue.asset_name
+          ? t('investments.snapshotIssues.missingOpeningAsset', {
+              asset: issue.asset_name,
+              year: issue.year - 1,
+            })
+          : t(`investments.snapshotIssues.${issue.code}`, {
+              asset: issue.asset_name,
+              date:
+                issue.month === undefined
+                  ? `${issue.year}`
+                  : `${issue.month}/${issue.year}`,
+            }),
+    })),
+];
 
 const ReturnMetricsDetails = (props: {
   ariaLabel: string;
@@ -195,7 +197,7 @@ const ReturnMetricsDetails = (props: {
   metrics: PeriodReturnMetrics;
   title?: string;
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const performanceReturnLabel =
     props.performanceReturnLabel ??
@@ -216,9 +218,11 @@ const ReturnMetricsDetails = (props: {
           ),
         })
       : undefined;
-  const stabilityIssues = (
-    props.metrics.portfolio_return.data_issues ?? []
-  ).filter((issue) => STABILITY_ISSUES.includes(issue.code));
+  const stabilityIssues = describeStabilityIssues(
+    t,
+    i18n.language,
+    props.metrics.portfolio_return.data_issues,
+  );
   const hasStabilityWarning = stabilityIssues.length > 0;
 
   return (
@@ -261,15 +265,10 @@ const ReturnMetricsDetails = (props: {
                 {stabilityIssues.map((issue) => (
                   <Typography
                     display="block"
-                    key={`${issue.year}-${issue.month}-${issue.code}`}
+                    key={issue.code}
                     variant="caption"
                   >
-                    {t(`investments.snapshotIssues.${issue.code}`, {
-                      date:
-                        issue.month === undefined
-                          ? `${issue.year}`
-                          : `${issue.month}/${issue.year}`,
-                    })}
+                    {issue.text}
                   </Typography>
                 ))}
               </Box>
@@ -361,6 +360,7 @@ const ReturnMetricsDetails = (props: {
                   ...statusMetadata(t, props.metrics.portfolio_return.status),
                   ...issueMetadata(
                     t,
+                    i18n.language,
                     props.metrics.portfolio_return.data_issues,
                   ),
                 ]}
