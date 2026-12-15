@@ -538,7 +538,16 @@ const SellFifoTable = (props: { sells: AnnualReportSell[] }) => {
                         variant="outlined"
                       />
                     )}
-                    <span>{match.holding_days}</span>
+                    <Box
+                      component="span"
+                      sx={{
+                        fontVariantNumeric: 'tabular-nums',
+                        minWidth: '5ch',
+                        textAlign: 'right',
+                      }}
+                    >
+                      {match.holding_days}
+                    </Box>
                   </Stack>
                 </TableCell>
                 <TableCell align="right">
