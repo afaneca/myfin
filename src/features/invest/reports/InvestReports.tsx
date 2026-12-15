@@ -1,4 +1,4 @@
-import { ExpandMore, HelpOutline, Print } from '@mui/icons-material';
+import { Download, ExpandMore, HelpOutline, Print } from '@mui/icons-material';
 import {
   Accordion,
   AccordionDetails,
@@ -25,6 +25,7 @@ import {
   Typography,
 } from '@mui/material';
 import Grid from '@mui/material/Grid';
+import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -40,20 +41,24 @@ import {
   AnnualReportAsset,
   AnnualReportBaseTransaction,
   AnnualReportSell,
+  AnnualReportSummaryTotals,
   AnnualReportWarning,
   AssetType,
+  InvestTransactionType,
   PeriodReturnMetrics,
 } from '../../../services/invest/investServices.ts';
 import {
   convertUnixTimestampToDateString,
   getCurrentYear,
 } from '../../../utils/dateUtils.ts';
+import { downloadCsvFile } from '../../../utils/fileUtils.ts';
 import {
   formatNumberAsCurrency,
   formatNumberAsPercentage,
 } from '../../../utils/textUtils.ts';
 import { useGetLocalizedAssetType } from '../InvestUtilHooks.ts';
 import ReturnMetricsDetails from '../ReturnMetricsDetails.tsx';
+import { buildInvestReportCsv } from './investReportCsv.ts';
 
 const MIN_REPORT_YEAR = 1900;
 
@@ -86,11 +91,12 @@ const getValueColor = (value: number) => {
 const SummaryCard = (props: {
   helpText: string;
   metrics?: PeriodReturnMetrics;
-  secondaryValue?: string;
+  secondaryValue?: string | string[];
   title: string;
   value: string;
   valueColor?: string;
 }) => {
+  const secondaryLines = [props.secondaryValue ?? []].flat();
   return (
     <Card variant="outlined" sx={{ height: '100%' }}>
       <CardContent>
@@ -124,11 +130,11 @@ const SummaryCard = (props: {
         >
           {props.value}
         </Typography>
-        {props.secondaryValue && (
-          <Typography color="text.secondary" variant="body2">
-            {props.secondaryValue}
+        {secondaryLines.map((line) => (
+          <Typography color="text.secondary" key={line} variant="body2">
+            {line}
           </Typography>
-        )}
+        ))}
       </CardContent>
     </Card>
   );
@@ -198,6 +204,16 @@ const WarningList = (props: { warnings: AnnualReportWarning[] }) => {
     switch (warning.code) {
       case 'INTERNAL_UNIT_FEES':
         return '';
+      case 'COST_UNITS_REMOVED':
+        return t('investments.annualReport.warningCostUnitsRemoved', {
+          transactionId: warning.transaction_id ?? '-',
+          units: formatUnits(warning.units ?? 0),
+        });
+      case 'ZERO_COST_INCOME_LOT':
+        return t('investments.annualReport.warningZeroCostIncomeLot', {
+          transactionId: warning.transaction_id ?? '-',
+          units: formatUnits(warning.units ?? 0),
+        });
       case 'UNMATCHED_SELL_UNITS':
         return t('investments.annualReport.warningUnmatchedSellUnits', {
           transactionId: warning.transaction_id ?? '-',
@@ -316,6 +332,31 @@ const BuyTable = (props: { buys: AnnualReportBaseTransaction[] }) => {
   );
 };
 
+const getRealizedGainLossLines = (
+  summary: AnnualReportSummaryTotals,
+  t: TFunction,
+) => [
+  t('investments.annualReport.underOneYearValue', {
+    value: formatNumberAsCurrency(summary.realized_gain_loss_under_one_year),
+  }),
+  t('investments.annualReport.overOneYearValue', {
+    value: formatNumberAsCurrency(summary.realized_gain_loss_over_one_year),
+  }),
+];
+
+const getFeesLines = (summary: AnnualReportSummaryTotals, t: TFunction) => [
+  t('investments.annualReport.otherCostsValue', {
+    value: formatNumberAsCurrency(summary.other_costs),
+  }),
+  ...(summary.internal_fee_units > 0
+    ? [
+        t('investments.annualReport.internalUnits', {
+          units: formatUnits(summary.internal_fee_units),
+        }),
+      ]
+    : []),
+];
+
 const SellFifoTable = (props: { sells: AnnualReportSell[] }) => {
   const { t } = useTranslation();
 
@@ -363,6 +404,13 @@ const SellFifoTable = (props: { sells: AnnualReportSell[] }) => {
             <TableCell align="right">
               <ColumnHeader
                 align="right"
+                helpText={t('investments.annualReport.columnHelp.holdingDays')}
+                label={t('investments.annualReport.holdingDays')}
+              />
+            </TableCell>
+            <TableCell align="right">
+              <ColumnHeader
+                align="right"
                 helpText={t('investments.annualReport.columnHelp.matchedUnits')}
                 label={t('investments.annualReport.matchedUnits')}
               />
@@ -404,7 +452,7 @@ const SellFifoTable = (props: { sells: AnnualReportSell[] }) => {
                   <TableCell align="right">
                     {formatNumberAsCurrency(sell.total_price)}
                   </TableCell>
-                  <TableCell colSpan={5}>
+                  <TableCell colSpan={6}>
                     {t('investments.annualReport.noFifoMatches')}
                   </TableCell>
                 </TableRow>
@@ -421,7 +469,37 @@ const SellFifoTable = (props: { sells: AnnualReportSell[] }) => {
                   {formatNumberAsCurrency(match.proceeds)}
                 </TableCell>
                 <TableCell>
-                  {formatDate(match.buy_transaction.date_timestamp)}
+                  <Stack alignItems="center" direction="row" spacing={1}>
+                    <span>
+                      {formatDate(match.buy_transaction.date_timestamp)}
+                    </span>
+                    {match.buy_transaction.trx_type ===
+                      InvestTransactionType.Income && (
+                      <Chip
+                        label={t('investments.income')}
+                        size="small"
+                        variant="outlined"
+                      />
+                    )}
+                  </Stack>
+                </TableCell>
+                <TableCell align="right">
+                  <Stack
+                    alignItems="center"
+                    direction="row"
+                    justifyContent="flex-end"
+                    spacing={1}
+                  >
+                    {match.held_under_one_year && (
+                      <Chip
+                        color="warning"
+                        label={t('investments.annualReport.underOneYear')}
+                        size="small"
+                        variant="outlined"
+                      />
+                    )}
+                    <span>{match.holding_days}</span>
+                  </Stack>
                 </TableCell>
                 <TableCell align="right">
                   {formatUnits(match.matched_units)}
@@ -480,7 +558,7 @@ const AssetReportSection = (props: { asset: AnnualReportAsset }) => {
             </Typography>
             <Typography color="text.secondary" variant="body2">
               {getLocalizedAssetType.invoke(props.asset.type as AssetType)}
-              {props.asset.broker ? ` · ${props.asset.broker}` : ''}
+              {props.asset.broker ? `, ${props.asset.broker}` : ''}
             </Typography>
           </Box>
           <Chip
@@ -522,6 +600,7 @@ const AssetReportSection = (props: { asset: AnnualReportAsset }) => {
               helpText={t(
                 'investments.annualReport.summaryHelp.assetRealizedGainLoss',
               )}
+              secondaryValue={getRealizedGainLossLines(props.asset.summary, t)}
               title={t('investments.annualReport.realizedGainLoss')}
               value={formatNumberAsCurrency(
                 props.asset.summary.realized_gain_loss,
@@ -532,17 +611,11 @@ const AssetReportSection = (props: { asset: AnnualReportAsset }) => {
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <SummaryCard
               helpText={t('investments.annualReport.summaryHelp.assetFees')}
-              secondaryValue={
-                props.asset.summary.internal_fee_units > 0
-                  ? t('investments.annualReport.internalUnits', {
-                      units: formatUnits(
-                        props.asset.summary.internal_fee_units,
-                      ),
-                    })
-                  : undefined
-              }
+              secondaryValue={getFeesLines(props.asset.summary, t)}
               title={t('investments.feesAndTaxes')}
-              value={formatNumberAsCurrency(props.asset.summary.fees)}
+              value={formatNumberAsCurrency(
+                props.asset.summary.transaction_fees,
+              )}
             />
           </Grid>
         </Grid>
@@ -604,13 +677,15 @@ const ReportContent = (props: { report: AnnualInvestmentReport }) => {
       {
         helpText: t('investments.annualReport.summaryHelp.realizedGainLoss'),
         title: t('investments.annualReport.realizedGainLoss'),
+        secondaryValue: getRealizedGainLossLines(props.report.summary, t),
         value: formatNumberAsCurrency(props.report.summary.realized_gain_loss),
         valueColor: getValueColor(props.report.summary.realized_gain_loss),
       },
       {
         helpText: t('investments.annualReport.summaryHelp.fees'),
         title: t('investments.feesAndTaxes'),
-        value: formatNumberAsCurrency(props.report.summary.fees),
+        secondaryValue: getFeesLines(props.report.summary, t),
+        value: formatNumberAsCurrency(props.report.summary.transaction_fees),
       },
       {
         helpText: t(
@@ -726,6 +801,30 @@ const InvestReports = () => {
     setReportYear(parsedYear);
   };
 
+  const handleExportCsv = () => {
+    const report = annualReportRequest.data;
+    if (!report) return;
+    const csv = buildInvestReportCsv(report, {
+      acquisitionCost: t('investments.annualReport.acquisitionCost'),
+      acquisitionFees: t('investments.annualReport.csv.acquisitionFees'),
+      asset: t('investments.asset'),
+      broker: t('investments.broker'),
+      buyDate: t('investments.annualReport.buyDate'),
+      gainLoss: t('investments.annualReport.gainLoss'),
+      heldUnderOneYear: t('investments.annualReport.csv.heldUnderOneYear'),
+      holdingDays: t('investments.annualReport.holdingDays'),
+      lotSource: t('investments.annualReport.csv.lotSource'),
+      lotSourceBuy: t('investments.buy'),
+      lotSourceIncome: t('investments.income'),
+      matchedUnits: t('investments.annualReport.matchedUnits'),
+      proceeds: t('investments.annualReport.proceeds'),
+      sellDate: t('investments.annualReport.sellDate'),
+      sellFees: t('investments.annualReport.csv.sellFees'),
+      ticker: t('investments.ticker'),
+    });
+    downloadCsvFile(csv, `myfin-fifo-report-${report.year}.csv`);
+  };
+
   const handlePrint = () => {
     const clearPrintMode = () => {
       document.body.classList.remove('invest-report-printing');
@@ -776,6 +875,14 @@ const InvestReports = () => {
           variant="outlined"
         >
           {t('investments.annualReport.print')}
+        </Button>
+        <Button
+          disabled={!annualReportRequest.data}
+          onClick={handleExportCsv}
+          startIcon={<Download />}
+          variant="outlined"
+        >
+          {t('investments.annualReport.exportCsv')}
         </Button>
       </Stack>
 
