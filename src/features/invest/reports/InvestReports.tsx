@@ -10,6 +10,7 @@ import {
   Card,
   CardContent,
   Chip,
+  Collapse,
   Divider,
   IconButton,
   Paper,
@@ -197,6 +198,7 @@ const StyledTableContainer = (props: { children: ReactNode }) => (
 
 const WarningList = (props: { warnings: AnnualReportWarning[] }) => {
   const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
 
   if (props.warnings.length === 0) return null;
 
@@ -235,28 +237,66 @@ const WarningList = (props: { warnings: AnnualReportWarning[] }) => {
     0,
   );
 
+  const warningCount =
+    groupedWarnings.length + (internalUnitFeeWarnings.length > 0 ? 1 : 0);
+
   return (
-    <Alert severity="warning" variant="outlined">
-      <AlertTitle>{t('investments.annualReport.warnings')}</AlertTitle>
-      <Stack component="ul" mb={0} mt={0.5} pl={2}>
-        {internalUnitFeeWarnings.length > 0 && (
-          <Typography component="li" variant="body2">
-            {t('investments.annualReport.warningInternalUnitFeesGeneric', {
-              count: internalUnitFeeWarnings.length,
-              units: formatUnits(internalFeeUnits),
-            })}
-          </Typography>
-        )}
-        {groupedWarnings.map((warning) => (
-          <Typography
-            component="li"
-            key={`${warning.code}-${warning.transaction_id}-${warning.units}`}
-            variant="body2"
-          >
-            {getWarningText(warning)}
-          </Typography>
-        ))}
+    <Alert
+      severity="warning"
+      sx={{ '& .MuiAlert-message': { flexGrow: 1 } }}
+      variant="outlined"
+    >
+      <Stack
+        alignItems="center"
+        direction="row"
+        justifyContent="space-between"
+        onClick={() => setExpanded((value) => !value)}
+        sx={{ cursor: 'pointer' }}
+      >
+        <AlertTitle sx={{ mb: 0 }}>
+          {t('investments.annualReport.warningsWithCount', {
+            count: warningCount,
+          })}
+        </AlertTitle>
+        <IconButton
+          aria-expanded={expanded}
+          aria-label={
+            expanded
+              ? t('investments.annualReport.hideWarnings')
+              : t('investments.annualReport.showWarnings')
+          }
+          className="invest-report-help-icon"
+          color="inherit"
+          size="small"
+          sx={{
+            transform: expanded ? 'rotate(180deg)' : 'none',
+            transition: (theme) => theme.transitions.create('transform'),
+          }}
+        >
+          <ExpandMore fontSize="small" />
+        </IconButton>
       </Stack>
+      <Collapse in={expanded}>
+        <Stack component="ul" mb={0} mt={0.5} pl={2}>
+          {internalUnitFeeWarnings.length > 0 && (
+            <Typography component="li" variant="body2">
+              {t('investments.annualReport.warningInternalUnitFeesGeneric', {
+                count: internalUnitFeeWarnings.length,
+                units: formatUnits(internalFeeUnits),
+              })}
+            </Typography>
+          )}
+          {groupedWarnings.map((warning) => (
+            <Typography
+              component="li"
+              key={`${warning.code}-${warning.transaction_id}-${warning.units}`}
+              variant="body2"
+            >
+              {getWarningText(warning)}
+            </Typography>
+          ))}
+        </Stack>
+      </Collapse>
     </Alert>
   );
 };
