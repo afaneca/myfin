@@ -988,7 +988,6 @@ const InvestReports = () => {
             isOptionEqualToValue={(option, value) =>
               option.asset_id === value.asset_id
             }
-            limitTags={1}
             multiple
             onChange={(_event, value) => {
               // Removing a chip with the picker closed applies straight away.
@@ -1018,6 +1017,32 @@ const InvestReports = () => {
                 }
               />
             )}
+            // One line, like the other controls: the first asset, shortened if needed, then "+N".
+            renderValue={(value, getItemProps) => {
+              if (value.length === 0) return null;
+              const { key, ...firstItemProps } = getItemProps({ index: 0 });
+              return (
+                <>
+                  <Chip
+                    key={key}
+                    {...firstItemProps}
+                    label={getAssetLabel(value[0])}
+                    size="small"
+                    sx={{ flexShrink: 1, minWidth: 0 }}
+                    title={getAssetLabel(value[0])}
+                  />
+                  {value.length > 1 && (
+                    <Typography
+                      color="text.secondary"
+                      sx={{ flexShrink: 0, px: 0.5 }}
+                      variant="body2"
+                    >
+                      +{value.length - 1}
+                    </Typography>
+                  )}
+                </>
+              );
+            }}
             renderOption={(optionProps, option, { selected }) => {
               const { key, ...rest } = optionProps;
               return (
@@ -1031,7 +1056,12 @@ const InvestReports = () => {
               );
             }}
             size="small"
-            sx={{ minWidth: 260, maxWidth: 480, flexGrow: 1 }}
+            sx={{
+              flexGrow: 1,
+              maxWidth: 480,
+              minWidth: 260,
+              '& .MuiAutocomplete-inputRoot': { flexWrap: 'nowrap' },
+            }}
             value={assetsValue}
           />
         )}
