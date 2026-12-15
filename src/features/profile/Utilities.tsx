@@ -12,12 +12,13 @@ import {
   useSnackbar,
 } from '../../providers/SnackbarProvider.tsx';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import {
   CalculateOutlined,
   CloudDownloadOutlined,
   Restore,
   RocketLaunchOutlined,
+  TrendingUpOutlined,
 } from '@mui/icons-material';
 import {
   useAutoPopulateWithDemoData,
@@ -30,6 +31,9 @@ import { downloadJsonFile } from '../../utils/fileUtils.ts';
 import dayjs from 'dayjs';
 import RestoreUserDialog from './RestoreUserDialog.tsx';
 import { useUserData } from '../../providers/UserProvider.tsx';
+import { useRecalculateInvestHoldings } from '../../services/invest/investHooks.ts';
+import { RecalculateHoldingsResponse } from '../../services/invest/investServices.ts';
+import RecalculateHoldingsResultDialog from './RecalculateHoldingsResultDialog.tsx';
 
 type UiState = {
   isLoading: boolean;
@@ -120,6 +124,9 @@ const Utilities = () => {
   const [state, dispatch] = useReducer(reduceState, null, createInitialState);
 
   const recalculateAllBalancesRequest = useRecalculateAllBalances();
+  const recalculateInvestHoldingsRequest = useRecalculateInvestHoldings();
+  const [holdingsResult, setHoldingsResult] =
+    useState<RecalculateHoldingsResponse | null>(null);
   const autoPopulateWithDemoData = useAutoPopulateWithDemoData();
   const backupUserData = useGetBackupData();
   const logout = useLogout();
@@ -184,8 +191,31 @@ const Utilities = () => {
     }
   }, [backupUserData.isSuccess]);
 
+  const recalculateInvestHoldings = () => {
+    dispatch({ type: StateActionType.RequestStarted });
+    recalculateInvestHoldingsRequest.mutate(undefined, {
+      onSuccess: (result) => {
+        dispatch({ type: StateActionType.RequestSuccess });
+        setHoldingsResult(result);
+      },
+      onError: () => {
+        dispatch({ type: StateActionType.RequestFailure });
+        snackbar.showSnackbar(
+          t('common.somethingWentWrongTryAgain'),
+          AlertSeverity.ERROR,
+        );
+      },
+    });
+  };
+
   return (
     <>
+      {holdingsResult && (
+        <RecalculateHoldingsResultDialog
+          result={holdingsResult}
+          onClose={() => setHoldingsResult(null)}
+        />
+      )}
       {state.isRestoreUserDialogOpen && (
         <RestoreUserDialog
           isOpen={state.isRestoreUserDialogOpen}
@@ -249,6 +279,17 @@ const Utilities = () => {
               secondary={t(
                 'profile.recalculateBalancesOfAllAccountsDescription',
               )}
+            />
+          </ListItemButton>
+        </ListItem>
+        <ListItem disablePadding>
+          <ListItemButton onClick={recalculateInvestHoldings}>
+            <ListItemIcon>
+              <TrendingUpOutlined />
+            </ListItemIcon>
+            <ListItemText
+              primary={t('profile.recalculateInvestHoldings')}
+              secondary={t('profile.recalculateInvestHoldingsDescription')}
             />
           </ListItemButton>
         </ListItem>

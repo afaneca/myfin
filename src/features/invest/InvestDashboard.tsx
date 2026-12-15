@@ -286,7 +286,8 @@ const reduceState = (prevState: UiState, action: StateAction): UiState => {
         ...prevState,
         currentValue: action.payload.total_current_value,
         totalInvestedFormatted: formatNumberAsCurrency(
-          action.payload.total_currently_invested_value,
+          action.payload.return_metrics.global.cash_flows.net -
+            action.payload.return_metrics.global.cash_flows.external_income,
         ),
         currentValueFormatted: formatNumberAsCurrency(
           action.payload.total_current_value,
@@ -438,10 +439,10 @@ const InvestDashboard = () => {
           }}
         >
           <SummaryCard
-            title={t('investments.totalInvested')}
+            title={t('investments.holdings.net')}
             absoluteValue={state.totalInvestedFormatted}
-            helpKey={t('investments.summaryHelp.totalInvested')}
-            helpAriaLabel={t('investments.summaryHelp.totalInvestedAriaLabel')}
+            helpKey={t('investments.holdings.netHelp')}
+            helpAriaLabel={t('investments.holdings.net')}
           />
         </Grid>
         <Grid

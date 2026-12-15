@@ -33,6 +33,7 @@ import { InvestAsset } from '../../../services/invest/investServices.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import { useGetLocalizedAssetType } from '../InvestUtilHooks.ts';
 import ReturnMetricsDetails from '../ReturnMetricsDetails.tsx';
+import ValuationStatus from '../ValuationStatus.tsx';
 import AddEditInvestAssetDialog from './AddEditInvestAssetDialog.tsx';
 import AssetValueHistoryDrawer from './AssetValueHistoryDrawer.tsx';
 import UpdateAssetValueDialog from './UpdateAssetValueDialog.tsx';
@@ -265,11 +266,15 @@ const InvestAssets = () => {
     () =>
       state?.filteredAssets?.map((asset: InvestAsset) => ({
         id: asset.asset_id,
-        name: { name: asset.name, broker: asset.broker, type: asset.type },
+        name: {
+          name: asset.name,
+          broker: asset.broker,
+          type: asset.type,
+        },
         units: { qty: asset.units, ticker: asset.ticker },
         investedValue: {
-          invested: asset.currently_invested_value,
-          pricePerUnit: asset.price_per_unit,
+          invested: asset.cost_basis,
+          pricePerUnit: asset.avg_cost_per_unit,
         },
         feesTaxes: asset.fees_taxes,
         currentValue: asset,
@@ -323,19 +328,22 @@ const InvestAssets = () => {
     },
     {
       field: 'investedValue',
-      headerName: t('investments.investedValue'),
+      headerName: t('investments.holdings.cost'),
       minWidth: 150,
       editable: false,
       sortable: false,
       renderCell: (params) => (
         <Stack>
           <Typography variant="body1" color={theme.palette.text.primary}>
-            {formatNumberAsCurrency.invoke(params.value.invested)}
+            {params.value.invested == null
+              ? '—'
+              : formatNumberAsCurrency.invoke(params.value.invested)}
           </Typography>
           <Typography variant="caption" color={theme.palette.text.secondary}>
-            {t('investments.perUnitPrice', {
-              price: formatNumberAsCurrency.invoke(params.value.pricePerUnit),
-            })}
+            {params.value.pricePerUnit != null &&
+              t('investments.perUnitPrice', {
+                price: formatNumberAsCurrency.invoke(params.value.pricePerUnit),
+              })}
           </Typography>
         </Stack>
       ),
@@ -353,30 +361,31 @@ const InvestAssets = () => {
     {
       field: 'currentValue',
       headerName: t('investments.currentValue'),
-      minWidth: 120,
+      minWidth: 175,
       editable: false,
       sortable: false,
       renderCell: (params) => (
-        <p>
-          {formatNumberAsCurrency.invoke(params.value.current_value)}
-          {
-            <Tooltip title={t('investments.updateValue')}>
-              <IconButton
-                size="small"
-                color="primary"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  dispatch({
-                    type: StateActionType.DialogUpdateAssetValueClick,
-                    payload: params.value,
-                  });
-                }}
-              >
-                <MonetizationOn />
-              </IconButton>
-            </Tooltip>
-          }
-        </p>
+        <Stack direction="row" alignItems="center" spacing={0.5}>
+          <ValuationStatus
+            asset={params.value}
+            amount={formatNumberAsCurrency.invoke(params.value.current_value)}
+          />
+          <Tooltip title={t('investments.updateValue')}>
+            <IconButton
+              size="small"
+              color="primary"
+              onClick={(event) => {
+                event.stopPropagation();
+                dispatch({
+                  type: StateActionType.DialogUpdateAssetValueClick,
+                  payload: params.value,
+                });
+              }}
+            >
+              <MonetizationOn />
+            </IconButton>
+          </Tooltip>
+        </Stack>
       ),
     },
     {
@@ -386,8 +395,8 @@ const InvestAssets = () => {
       editable: false,
       sortable: false,
       renderCell: (params) => {
-        const personalReturn =
-          params.value.metrics?.personal_return.annualized_percentage;
+        const periodReturn =
+          params.value.metrics?.portfolio_return.cumulative_percentage;
         return (
           <Box
             sx={{
@@ -422,9 +431,9 @@ const InvestAssets = () => {
                 />
               )}
             </Box>
-            {personalReturn !== null && personalReturn !== undefined && (
+            {periodReturn !== null && periodReturn !== undefined && (
               <PercentageChip
-                percentage={personalReturn}
+                percentage={periodReturn}
                 hideIcon
                 sx={{
                   '& .MuiChip-label': { fontSize: '0.9em' },
@@ -491,6 +500,9 @@ const InvestAssets = () => {
           onSuccess={() => dispatch({ type: StateActionType.DialogDismissed })}
           onCanceled={() => dispatch({ type: StateActionType.DialogDismissed })}
           assetId={state.actionableAsset?.asset_id || -1n}
+          soldOut={
+            state.actionableAsset?.valuation_warning === 'sold_out_with_value'
+          }
           currentValue={state.actionableAsset?.current_value || 0}
           assetName={state.actionableAsset?.name || ''}
           onViewHistory={() => {

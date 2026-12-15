@@ -1,60 +1,65 @@
-import { MonthlySnapshot } from '../../../services/invest/investServices.ts';
+import { useTheme } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import MyFinLineChart from '../../../components/MyFinLineChart.tsx';
+import { MonthlySnapshot } from '../../../services/invest/investServices.ts';
 
 type Props = {
   data: MonthlySnapshot[];
+  net?: Record<string, number>;
 };
 
-const PortfolioEvolutionChart = (props: Props) => {
-  type ChartData = {
-    [monthYear: string]: {
-      monthYear: string;
-      currentValue: number;
-      investedAmount: number;
-    };
-  };
-  // Step 1: Group and Accumulate monthly values
-  const accumulatedData: ChartData = props.data.reduce(
-    (acc: ChartData, snapshot) => {
-      const monthYear = `${snapshot.year}-${String(snapshot.month).padStart(2, '0')}`;
-
-      if (!acc[monthYear]) {
-        acc[monthYear] = {
-          monthYear,
-          investedAmount: 0,
-          currentValue: 0,
-        };
-      }
-
-      // Accumulate values
-      acc[monthYear].investedAmount +=
-        parseFloat(snapshot.invested_amount + '') || 0;
-      acc[monthYear].currentValue +=
-        parseFloat(snapshot.current_value + '') || 0;
-
-      return acc;
-    },
-    {},
-  );
-
-  // Step 2: Convert accumulated data to an array for charting
-  const chartData = Object.values(accumulatedData).map((entry) => ({
-    x: entry.monthYear,
-    invested: entry.investedAmount,
-    current: entry.currentValue,
-  }));
-
-  const monthlyData = [
+const PortfolioEvolutionChart = ({ data, net }: Props) => {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const values = new Map<string, number>();
+  for (const snapshot of data) {
+    const key = `${snapshot.year}-${String(snapshot.month).padStart(2, '0')}`;
+    values.set(key, (values.get(key) ?? 0) + Number(snapshot.current_value));
+  }
+  const series = [
     {
-      id: 'current_value',
-      data: chartData.map((snapshot) => ({
-        x: snapshot.x, // Format as YYYY-MM
-        y: snapshot.current, // Convert to number
-      })),
+      id: t('investments.currentValue'),
+      data: [...values].map(([x, y]) => ({ x, y })),
     },
   ];
-
-  return <MyFinLineChart chartData={monthlyData} />;
+  if (
+    net &&
+    values.size &&
+    [...values.keys()].every((key) => net[key] != null)
+  ) {
+    series.push({
+      id: t('investments.holdings.net'),
+      data: [...values.keys()].map((x) => ({ x, y: net[x] })),
+    });
+  }
+  const colors = [theme.palette.primary.main, theme.palette.warning.main];
+  return (
+    <MyFinLineChart
+      chartData={series}
+      customLineProps={{
+        colors,
+        margin: { top: 36, right: 5, bottom: 50, left: 50 },
+        legends: [
+          {
+            anchor: 'top',
+            direction: 'row',
+            translateY: -30,
+            itemWidth: 145,
+            itemHeight: 20,
+            symbolSize: 10,
+            symbolShape: 'circle',
+            itemTextColor: theme.palette.text.primary,
+          },
+        ],
+        enableArea: false,
+        yScale: {
+          type: 'linear',
+          min: 'auto',
+          max: 'auto',
+          stacked: false,
+        },
+      }}
+    />
+  );
 };
-
 export default PortfolioEvolutionChart;

@@ -167,13 +167,19 @@ const issueMetadata = (
         ? 'investments.returnMetrics.stabilityNotice'
         : 'investments.returnMetrics.dataIssue',
     ),
-    value: t(`investments.snapshotIssues.${issue.code}`, {
-      asset: issue.asset_name,
-      date:
-        issue.month === undefined
-          ? `${issue.year}`
-          : `${issue.month}/${issue.year}`,
-    }),
+    value:
+      issue.code === 'missing_opening_valuation' && issue.asset_name
+        ? t('investments.snapshotIssues.missingOpeningAsset', {
+            asset: issue.asset_name,
+            year: issue.year - 1,
+          })
+        : t(`investments.snapshotIssues.${issue.code}`, {
+            asset: issue.asset_name,
+            date:
+              issue.month === undefined
+                ? `${issue.year}`
+                : `${issue.month}/${issue.year}`,
+          }),
   }));
 
 const ReturnMetricsDetails = (props: {
@@ -191,7 +197,12 @@ const ReturnMetricsDetails = (props: {
   const performanceReturnHelp =
     props.performanceReturnHelp ??
     t('investments.returnMetrics.portfolioReturnHelp');
+  const shortPeriod = (props.metrics.duration_days ?? 0) < 365;
+  const personalRate = shortPeriod
+    ? t('investments.holdings.shortPeriod')
+    : formatPercentage(props.metrics.personal_return.annualized_percentage);
   const portfolioAnnualized =
+    !shortPeriod &&
     props.metrics.portfolio_return.annualized_percentage !== null
       ? t('investments.returnMetrics.annualizedValue', {
           value: formatPercentage(
@@ -260,9 +271,7 @@ const ReturnMetricsDetails = (props: {
             <MetricLine
               description={t('investments.returnMetrics.personalReturnHelp')}
               label={t('investments.returnMetrics.personalReturn')}
-              value={formatPercentage(
-                props.metrics.personal_return.annualized_percentage,
-              )}
+              value={personalRate}
             />
             <MetricLine
               description={t('investments.returnMetrics.simpleRoiHelp')}
@@ -364,9 +373,7 @@ const ReturnMetricsDetails = (props: {
                   },
                   ...statusMetadata(t, props.metrics.personal_return.status),
                 ]}
-                value={formatPercentage(
-                  props.metrics.personal_return.annualized_percentage,
-                )}
+                value={personalRate}
               />
               <DetailPanel
                 description={t('investments.returnMetrics.simpleRoiHelp')}

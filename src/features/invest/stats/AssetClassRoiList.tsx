@@ -75,7 +75,7 @@ const AssetClassRoiList = (props: Props) => {
           id: item.type,
           assetClass: localizedAssetType.invoke(item.type),
           assetCount: item.asset_count,
-          investedValue: item.invested_value,
+          investedValue: item.cost_basis,
           feesTaxes: item.fees_taxes,
           currentValue: item.current_value,
           allocation: item.allocation_percentage,
@@ -99,9 +99,10 @@ const AssetClassRoiList = (props: Props) => {
     },
     {
       field: 'investedValue',
-      headerName: t('investments.investedValue'),
+      headerName: t('investments.holdings.cost'),
       minWidth: 140,
-      renderCell: (params) => formatNumberAsCurrency(params.value),
+      renderCell: (params) =>
+        params.value == null ? '—' : formatNumberAsCurrency(params.value),
     },
     {
       field: 'feesTaxes',

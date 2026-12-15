@@ -495,6 +495,7 @@ const InvestTransactions = () => {
           onSuccess={() => dispatch({ type: StateActionType.DialogDismissed })}
           onCanceled={() => dispatch({ type: StateActionType.DialogDismissed })}
           assetId={state.actionableAsset?.asset_id || -1n}
+          soldOut={state.actionableAsset?.valuation_warning === 'sold_out_with_value'}
           currentValue={state.actionableAsset?.current_value || 0}
           assetName={state.actionableAsset?.name || ''}
         />

@@ -12,6 +12,7 @@ import { getCurrentYear } from '../../../utils/dateUtils.ts';
 import { formatNumberAsCurrency } from '../../../utils/textUtils.ts';
 import { useGetLocalizedAssetType } from '../InvestUtilHooks.ts';
 import ReturnMetricsDetails from '../ReturnMetricsDetails.tsx';
+import ValuationStatus from '../ValuationStatus.tsx';
 import AssetYearlyPerformanceDialog from './AssetYearlyPerformanceDialog.tsx';
 
 type Props = {
@@ -33,11 +34,18 @@ const AssetRoiList = (props: Props) => {
     () =>
       props.list.map((asset) => ({
         id: asset.asset_id,
-        name: { asset, name: asset.name, type: asset.type },
-        invested: {
-          invested: asset.invested_value,
-          pricePerUnit: asset.price_per_unit,
+        name: {
+          asset,
+          name: asset.name,
+          broker: asset.broker,
+          type: asset.type,
         },
+        invested: {
+          invested: asset.cost_basis,
+          pricePerUnit: asset.avg_cost_per_unit,
+        },
+        realized: asset.realized_gain,
+        unrealized: asset.unrealized_gain,
         feesTaxes: asset.fees_taxes,
         currentValue: asset.current_value,
         currentYearRoi: asset,
@@ -83,6 +91,7 @@ const AssetRoiList = (props: Props) => {
           </Box>
           <Typography variant="caption" color={theme.palette.text.secondary}>
             {getLocalizedAssetType.invoke(params.value.type)}
+            {params.value.broker && ' @ '}
             {params.value.broker}
           </Typography>
         </Stack>
@@ -90,23 +99,36 @@ const AssetRoiList = (props: Props) => {
     },
     {
       field: 'invested',
-      headerName: t('investments.investedValue'),
+      headerName: t('investments.holdings.cost'),
       minWidth: 150,
       editable: false,
       sortable: false,
       renderCell: (params) => (
         <Stack>
           <Typography variant="body1" color={theme.palette.text.primary}>
-            {formatNumberAsCurrency(params.value.invested)}
+            {params.value.invested == null
+              ? '—'
+              : formatNumberAsCurrency(params.value.invested)}
           </Typography>
           <Typography variant="caption" color={theme.palette.text.secondary}>
-            {t('investments.perUnitPrice', {
-              price: formatNumberAsCurrency(params.value.pricePerUnit),
-            })}
+            {params.value.pricePerUnit != null &&
+              t('investments.perUnitPrice', {
+                price: formatNumberAsCurrency(params.value.pricePerUnit),
+              })}
           </Typography>
         </Stack>
       ),
     },
+    ...(['realized', 'unrealized'] as const).map(
+      (field): GridColDef => ({
+        field,
+        headerName: t(`investments.holdings.${field}`),
+        minWidth: 150,
+        sortable: false,
+        renderCell: (params) =>
+          params.value == null ? '—' : formatNumberAsCurrency(params.value),
+      }),
+    ),
     {
       field: 'feesTaxes',
       headerName: t('investments.feesAndTaxes'),
@@ -118,10 +140,15 @@ const AssetRoiList = (props: Props) => {
     {
       field: 'currentValue',
       headerName: t('investments.currentValue'),
-      minWidth: 120,
+      minWidth: 145,
       editable: false,
       sortable: false,
-      renderCell: (params) => <p>{formatNumberAsCurrency(params.value)}</p>,
+      renderCell: (params) => (
+        <ValuationStatus
+          asset={params.row.name.asset}
+          amount={formatNumberAsCurrency(params.value)}
+        />
+      ),
     },
     {
       field: 'currentYearRoi',
@@ -133,7 +160,7 @@ const AssetRoiList = (props: Props) => {
       sortable: false,
       renderCell: (params) => {
         const metrics = params.value.return_metrics?.current_year;
-        const personalReturn = metrics?.personal_return.annualized_percentage;
+        const periodReturn = metrics?.portfolio_return.cumulative_percentage;
         return metrics ? (
           <Box
             sx={{
@@ -164,9 +191,9 @@ const AssetRoiList = (props: Props) => {
                 })}
               />
             </Box>
-            {personalReturn !== null && personalReturn !== undefined && (
+            {periodReturn !== null && periodReturn !== undefined && (
               <PercentageChip
-                percentage={personalReturn}
+                percentage={periodReturn}
                 sx={{ '& .MuiChip-label': { fontSize: '0.9em' } }}
               />
             )}
@@ -183,8 +210,8 @@ const AssetRoiList = (props: Props) => {
       editable: false,
       sortable: false,
       renderCell: (params) => {
-        const personalReturn =
-          params.value.metrics?.personal_return.annualized_percentage;
+        const periodReturn =
+          params.value.metrics?.portfolio_return.cumulative_percentage;
         return (
           <Box
             sx={{
@@ -219,9 +246,9 @@ const AssetRoiList = (props: Props) => {
                 />
               )}
             </Box>
-            {personalReturn !== null && personalReturn !== undefined && (
+            {periodReturn !== null && periodReturn !== undefined && (
               <PercentageChip
-                percentage={personalReturn}
+                percentage={periodReturn}
                 sx={{ '& .MuiChip-label': { fontSize: '0.9em' } }}
               />
             )}

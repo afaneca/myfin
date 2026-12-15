@@ -157,13 +157,21 @@ export function useGetInvestTransactions(
   });
 }
 
+const refreshInvestmentData = () =>
+  Promise.all(
+    [
+      QUERY_KEY_GET_INVEST_TRX,
+      QUERY_KEY_GET_ASSETS,
+      QUERY_KEY_GET_INVEST_STATS,
+      QUERY_KEY_GET_ANNUAL_INVESTMENT_REPORT,
+    ].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
+  );
+
 export function useAddInvestTransaction() {
   async function addTransaction(request: AddInvestTransactionRequest) {
     const result = await investServices.addTransaction(request);
 
-    void queryClient.invalidateQueries({
-      queryKey: [QUERY_KEY_GET_INVEST_TRX],
-    });
+    await refreshInvestmentData();
     return result;
   }
 
@@ -182,9 +190,7 @@ export function useEditInvestTransaction() {
       args.request,
     );
 
-    void queryClient.invalidateQueries({
-      queryKey: [QUERY_KEY_GET_INVEST_TRX],
-    });
+    await refreshInvestmentData();
     return result;
   }
 
@@ -197,9 +203,7 @@ export function useRemoveInvestTransaction() {
   async function removeTransaction(trxId: bigint) {
     const result = await investServices.removeTransaction(trxId);
 
-    void queryClient.invalidateQueries({
-      queryKey: [QUERY_KEY_GET_INVEST_TRX],
-    });
+    await refreshInvestmentData();
     return result;
   }
 
@@ -236,5 +240,17 @@ export function useGetAnnualInvestmentReport(
     queryFn: getAnnualInvestmentReport,
     enabled,
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useRecalculateInvestHoldings() {
+  async function recalculateHoldings() {
+    const result = await InvestServices.recalculateHoldings();
+    await refreshInvestmentData();
+    return result.data;
+  }
+
+  return useMutation({
+    mutationFn: recalculateHoldings,
   });
 }

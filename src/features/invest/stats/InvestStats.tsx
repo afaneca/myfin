@@ -1,7 +1,11 @@
-import { Divider } from '@mui/material';
-import { useTranslation } from 'react-i18next';
-import { useEffect, useReducer } from 'react';
+import { Alert, Divider } from '@mui/material';
 import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import { useEffect, useReducer } from 'react';
+import { useTranslation } from 'react-i18next';
+import DataCard from '../../../components/DataCard.tsx';
+import EmptyView from '../../../components/EmptyView.tsx';
+import { ColorGradient } from '../../../consts';
 import { useLoading } from '../../../providers/LoadingProvider.tsx';
 import {
   AlertSeverity,
@@ -15,7 +19,10 @@ import {
   InvestAsset,
   MonthlySnapshot,
 } from '../../../services/invest/investServices.ts';
-import Typography from '@mui/material/Typography';
+import {
+  formatNumberAsCurrency,
+  formatNumberAsPercentage,
+} from '../../../utils/textUtils.ts';
 import DashboardPieChart, {
   ChartDataItem,
 } from '../../dashboard/DashboardPieChart.tsx';
@@ -23,18 +30,12 @@ import {
   useGetGradientColorForAssetType,
   useGetLocalizedAssetType,
 } from '../InvestUtilHooks.ts';
-import { ColorGradient } from '../../../consts';
-import EmptyView from '../../../components/EmptyView.tsx';
-import {
-  formatNumberAsCurrency,
-  formatNumberAsPercentage,
-} from '../../../utils/textUtils.ts';
+import AssetClassRoiList from './AssetClassRoiList.tsx';
 import AssetRoiList from './AssetRoiList.tsx';
 import CombinedRoiByYearList, {
   CombinedRoiByYearData,
 } from './CombinedRoiByYearList.tsx';
 import PortfolioEvolutionChart from './PortfolioEvolutionChart.tsx';
-import AssetClassRoiList from './AssetClassRoiList.tsx';
 
 type UiState = {
   isLoading: boolean;
@@ -68,22 +69,26 @@ const createInitialState = (): UiState => {
 const reduceState = (prevState: UiState, action: StateAction): UiState => {
   switch (action.type) {
     case StateActionType.DataLoaded: {
-      const assetClassChartData =
-        action.payload.data.current_value_distribution
-          .filter((item) => item.percentage > 0)
-          .map((item) => {
-            return {
-              id: action.payload.getLocalizedAssetName(item.type as AssetType),
-              color: action.payload.getGradientColorForAssetType(
-                item.type as AssetType,
-              ),
-              value: item.percentage,
-              altValue: formatNumberAsCurrency(item.value),
-            };
-          });
+      const assetClassChartData = action.payload.data.current_value_distribution
+        .filter((item) => item.percentage > 0)
+        .map((item) => {
+          return {
+            id: action.payload.getLocalizedAssetName(item.type as AssetType),
+            color: action.payload.getGradientColorForAssetType(
+              item.type as AssetType,
+            ),
+            value: item.percentage,
+            altValue: formatNumberAsCurrency(item.value),
+          };
+        });
 
-      const assetChartData = action.payload.data.top_performing_assets.map(
-        (item) => {
+      const assetChartData = action.payload.data.top_performing_assets
+        .filter(
+          (item) =>
+            item.current_value > 0 &&
+            action.payload.data.total_current_value > 0,
+        )
+        .map((item) => {
           return {
             id: item.name,
             value:
@@ -92,8 +97,7 @@ const reduceState = (prevState: UiState, action: StateAction): UiState => {
             color: '',
             altValue: formatNumberAsCurrency(item.current_value),
           };
-        },
-      );
+        });
 
       const combinedRoiByYear = Object.entries(
         action.payload.data.combined_roi_by_year,
@@ -158,8 +162,64 @@ const InvestStats = () => {
     });
   }, [getInvestStatsRequest.data]);
 
+  const data = getInvestStatsRequest.data;
+  const summary = data?.return_metrics;
+  const percent = (n?: number | null) =>
+    n == null ? '—' : formatNumberAsPercentage(n, true);
+  const cards =
+    summary && data
+      ? [
+          [
+            t('investments.currentValue'),
+            formatNumberAsCurrency(data.total_current_value),
+          ],
+          [
+            t('investments.holdings.net'),
+            formatNumberAsCurrency(
+              summary.global.cash_flows.net -
+                summary.global.cash_flows.external_income,
+            ),
+          ],
+          [
+            t('investments.returnMetrics.absoluteReturn'),
+            formatNumberAsCurrency(summary.global.absolute_return_value),
+          ],
+          [
+            t('investments.holdings.ytd'),
+            percent(
+              summary.current_year.portfolio_return.cumulative_percentage,
+            ),
+          ],
+          [
+            t('investments.holdings.since'),
+            percent(summary.global.portfolio_return.cumulative_percentage),
+          ],
+        ]
+      : [];
+  const stale = data?.top_performing_assets
+    .filter((asset) => asset.valuation_warning)
+    .map((asset) => asset.name);
   return (
     <Grid container spacing={2} size={12}>
+      {!!stale?.length && (
+        <Grid size={12}>
+          <Alert severity="warning">
+            {t('investments.holdings.stale', { names: stale.join(', ') })}
+          </Alert>
+        </Grid>
+      )}
+      {cards.map(([label, value]) => (
+        <Grid key={label} size={{ xs: 6, md: 'grow' }}>
+          <DataCard sx={{ height: '100%' }}>
+            <Typography variant="body2" color="text.secondary">
+              {label}
+            </Typography>
+            <Typography variant="h6" sx={{ overflowWrap: 'anywhere' }}>
+              {value}
+            </Typography>
+          </DataCard>
+        </Grid>
+      ))}
       <SectionHeader title={t('investments.distribution')} />
       <Grid
         sx={{ minHeight: 10 }}
@@ -227,7 +287,10 @@ const InvestStats = () => {
       </Grid>
       <SectionHeader title={t('investments.portfolioEvolution')} />
       <Grid sx={{ height: 300 }} size={12}>
-        <PortfolioEvolutionChart data={state?.monthlySnapshots ?? []} />
+        <PortfolioEvolutionChart
+          net={data?.net_investment_by_month}
+          data={state?.monthlySnapshots ?? []}
+        />
       </Grid>
     </Grid>
   );
