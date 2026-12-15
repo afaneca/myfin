@@ -47,6 +47,7 @@ export type ReturnDataIssue = {
 };
 
 export type PeriodReturnMetrics = {
+  duration_days?: number;
   absolute_return_value: number;
   cash_flows: {
     contributions: number;
@@ -90,6 +91,7 @@ export type AssetClassReturnStats = {
   type: AssetType;
   asset_count: number;
   invested_value: number;
+  cost_basis?: number | null;
   fees_taxes: number;
   current_value: number;
   allocation_percentage: number;
@@ -121,10 +123,21 @@ export type InvestAsset = {
   broker: string;
   current_value: number;
   currently_invested_value: number;
+  avg_cost_per_unit?: number | null;
+  realized_gain?: number | null;
+  unrealized_gain?: number | null;
+  net_cash_invested?: number;
+  last_valuation_month?: string | null;
+  valuation_warning?:
+    | 'sold_out_with_value'
+    | 'units_changed_since_valuation'
+    | null;
+  mixed_transaction_count?: number;
   fees_taxes: number;
   fees_taxes_amount: number;
   fees_taxes_units: number;
   invested_value: number;
+  cost_basis?: number | null;
   name: string;
   price_per_unit: string;
   relative_roi_percentage: number | string;
@@ -150,6 +163,7 @@ export type GetInvestStatsResponse = {
   global_roi_percentage: number;
   global_roi_value: number;
   monthly_snapshots: MonthlySnapshot[];
+  net_investment_by_month?: Record<string, number>;
   return_metrics: {
     by_year: { [year: string]: PeriodReturnMetrics };
     current_year: PeriodReturnMetrics;

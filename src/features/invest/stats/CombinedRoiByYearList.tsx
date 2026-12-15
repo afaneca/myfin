@@ -36,6 +36,8 @@ const CombinedRoiByYearList = (props: Props) => {
             item.return_metrics?.cash_flows.withdrawals ??
             item.withdrawals ??
             item.total_outflow,
+          income: item.return_metrics?.cash_flows.external_income,
+          costs: item.return_metrics?.cash_flows.fees_and_costs,
           globalValue: item.ending_value,
           portfolioReturn: {
             percentage: item.return_metrics
@@ -84,6 +86,17 @@ const CombinedRoiByYearList = (props: Props) => {
       sortable: false,
       renderCell: (params) => `${formatNumberAsCurrency(params.value ?? 0)}`,
     },
+    ...(['income', 'costs'] as const).map(
+      (field): GridColDef => ({
+        field,
+        headerName: t(`investments.holdings.${field}`),
+        minWidth: 140,
+        flex: 1,
+        sortable: false,
+        renderCell: (params) =>
+          params.value == null ? '—' : formatNumberAsCurrency(params.value),
+      }),
+    ),
     {
       field: 'globalValue',
       headerName: t('investments.globalValue'),

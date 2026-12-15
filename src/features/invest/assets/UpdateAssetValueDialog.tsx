@@ -1,19 +1,23 @@
-import { useLoading } from '../../../providers/LoadingProvider.tsx';
-import { AlertSeverity, useSnackbar } from '../../../providers/SnackbarProvider.tsx';
-import { Trans, useTranslation } from 'react-i18next';
-import React, { useEffect, useReducer } from 'react';
-import Grid from '@mui/material/Grid';
-import Button from '@mui/material/Button';
 import { Send, Undo } from '@mui/icons-material';
-import { useUpdateAssetValue } from '../../../services/invest/investHooks.ts';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import TextField from '@mui/material/TextField';
 import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Grid from '@mui/material/Grid';
 import InputAdornment from '@mui/material/InputAdornment';
+import TextField from '@mui/material/TextField';
+import React, { useEffect, useReducer } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { NumericFormat } from 'react-number-format';
 import CurrencyIcon from '../../../components/CurrencyIcon.tsx';
+import { useLoading } from '../../../providers/LoadingProvider.tsx';
+import {
+  AlertSeverity,
+  useSnackbar,
+} from '../../../providers/SnackbarProvider.tsx';
+import { useUpdateAssetValue } from '../../../services/invest/investHooks.ts';
 
 type UiState = {
   isLoading: boolean;
@@ -67,6 +71,7 @@ const reduceState = (prevState: UiState, action: StateAction): UiState => {
 };
 
 type Props = {
+  soldOut?: boolean;
   isOpen: boolean;
   onSuccess: () => void;
   onCanceled: () => void;
@@ -170,6 +175,23 @@ const UpdateAssetValueDialog = (props: Props) => {
         />
       </DialogTitle>
       <DialogContent>
+        {props.soldOut && (
+          <Alert
+            severity="warning"
+            action={
+              <Button
+                color="inherit"
+                onClick={() =>
+                  dispatch({ type: StateActionType.AmountUpdated, payload: 0 })
+                }
+              >
+                {t('investments.holdings.setZero')}
+              </Button>
+            }
+          >
+            {t('investments.holdings.sold_out_with_value')}
+          </Alert>
+        )}
         <Grid
           size={{
             xs: 12,
@@ -194,7 +216,7 @@ const UpdateAssetValueDialog = (props: Props) => {
             decimalScale={2}
             fixedDecimalScale
             thousandSeparator
-            value={state.value || ''}
+            value={Number.isFinite(state.value) ? state.value : ''}
             label={t('common.value')}
             onFocus={(event) => {
               event.target.select();

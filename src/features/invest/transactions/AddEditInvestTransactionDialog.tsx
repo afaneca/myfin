@@ -15,6 +15,7 @@ import {
   ToggleButtonGroup,
   Tooltip,
 } from '@mui/material';
+import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -105,9 +106,9 @@ const createInitialState = (args: {
     isLoading: true,
     dateInput: convertUnixTimestampToDayJs(args.trx?.date_timestamp),
     typeInput: args.trx?.trx_type ?? InvestTransactionType.Buy,
-    valueInput: args.trx?.total_price ?? 0,
+    valueInput: Number(args.trx?.total_price ?? 0),
     observationsInput: args.trx?.note ?? '',
-    unitsInput: args.trx?.units ?? 0,
+    unitsInput: Number(args.trx?.units ?? 0),
     assetInput: args.trx
       ? { id: args.trx!.asset_id, label: args.trx!.name }
       : null,
@@ -115,7 +116,7 @@ const createInitialState = (args: {
     deductFeesInUnits: (args.trx?.fees_taxes_units ?? 0) > 0,
     feesUnitsInput: args.trx?.fees_taxes_units ?? 0,
     assets: [],
-    isFeesTaxesInputVisible: true,
+    isFeesTaxesInputVisible: args.trx?.trx_type !== InvestTransactionType.Cost,
     isEdit: args.trx != null,
   };
 };
@@ -142,9 +143,14 @@ const reduceState = (prevState: UiState, action: StateAction): UiState => {
       return {
         ...prevState,
         valueInput: action.payload,
-        // For income transactions, clear units when value is set
+        ...(prevState.typeInput === InvestTransactionType.Income &&
+        action.payload > 0
+          ? { deductFeesInUnits: false, feesUnitsInput: 0 }
+          : {}),
+        // For income and cost transactions, clear units when value is set
         unitsInput:
-          prevState.typeInput === InvestTransactionType.Income &&
+          (prevState.typeInput === InvestTransactionType.Income ||
+            prevState.typeInput === InvestTransactionType.Cost) &&
           action.payload > 0
             ? 0
             : prevState.unitsInput,
@@ -153,9 +159,10 @@ const reduceState = (prevState: UiState, action: StateAction): UiState => {
       return {
         ...prevState,
         unitsInput: action.payload,
-        // For income transactions, clear value when units is set
+        // For income and cost transactions, clear value when units is set
         valueInput:
-          prevState.typeInput === InvestTransactionType.Income &&
+          (prevState.typeInput === InvestTransactionType.Income ||
+            prevState.typeInput === InvestTransactionType.Cost) &&
           action.payload > 0
             ? 0
             : prevState.valueInput,
@@ -178,9 +185,10 @@ const reduceState = (prevState: UiState, action: StateAction): UiState => {
             : 0,
         deductFeesInUnits: false,
         feesUnitsInput: 0,
-        // For income transactions, clear units when value is set
+        // For income and cost transactions, clear units when value is set
         unitsInput:
-          action.payload === InvestTransactionType.Income &&
+          (action.payload === InvestTransactionType.Income ||
+            action.payload === InvestTransactionType.Cost) &&
           prevState.valueInput > 0
             ? 0
             : prevState.unitsInput,
@@ -297,7 +305,7 @@ const AddEditInvestTransactionDialog = (props: Props) => {
     });
 
     setTimeout(() => {
-      const asset = state.assets.find(
+      const asset = (getAssetsRequest.data ?? state.assets).find(
         (asset) => asset.asset_id == state.assetInput?.id,
       );
       const checkDate = convertDayJsToUnixTimestamp(state.dateInput ?? dayjs());
@@ -381,6 +389,13 @@ const AddEditInvestTransactionDialog = (props: Props) => {
     state.deductFeesInUnits,
   );
 
+  const invalidAmounts =
+    (state.typeInput === InvestTransactionType.Cost ||
+      state.typeInput === InvestTransactionType.Income) &&
+    !(
+      (state.unitsInput > 0 && state.valueInput === 0) ||
+      (state.unitsInput === 0 && state.valueInput > 0)
+    );
   return (
     <Dialog
       fullWidth
@@ -392,6 +407,7 @@ const AddEditInvestTransactionDialog = (props: Props) => {
           component: 'form',
           onSubmit: (event: React.FormEvent<HTMLFormElement>) => {
             event.preventDefault();
+            if (invalidAmounts) return;
             dispatch({ type: StateActionType.SubmitClick });
             // Process the form data as needed
             if (isEditForm) {
@@ -502,6 +518,9 @@ const AddEditInvestTransactionDialog = (props: Props) => {
         <Grid size={{ xs: 6 }}></Grid>
       </DialogTitle>
       <DialogContent>
+        {invalidAmounts && (
+          <Alert severity="info">{t('investments.holdings.exclusive')}</Alert>
+        )}
         <Grid container spacing={2} rowSpacing={2} mt={2}>
           {/* Value */}
           <Grid
@@ -848,7 +867,12 @@ const AddEditInvestTransactionDialog = (props: Props) => {
         <Button variant="outlined" startIcon={<Undo />} onClick={props.onClose}>
           {t('common.cancel')}
         </Button>
-        <Button variant="contained" startIcon={<Send />} type="submit">
+        <Button
+          disabled={invalidAmounts}
+          variant="contained"
+          startIcon={<Send />}
+          type="submit"
+        >
           {t(isEditForm ? 'common.edit' : 'common.add')}
         </Button>
       </DialogActions>
