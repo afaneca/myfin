@@ -956,12 +956,20 @@ const InvestReports = () => {
   return (
     <Stack spacing={2}>
       <Stack
-        alignItems={{ xs: 'stretch', sm: 'flex-start' }}
+        alignItems="flex-start"
         className="invest-report-controls"
-        direction={{ xs: 'column', sm: 'row' }}
+        direction="row"
+        flexWrap="wrap"
         spacing={1}
-        // Buttons match the 40px small inputs so the row's edges line up.
-        sx={{ '& > .MuiButton-root': { height: 40 } }}
+        sx={{
+          // Buttons match the 40px small inputs so the row's edges line up.
+          '& > .MuiButton-root': {
+            flexBasis: { xs: '100%', sm: 'auto' },
+            height: 40,
+          },
+        }}
+        // Controls that don't fit wrap to the next line; on phones each one gets its own.
+        useFlexGap
       >
         <TextField
           error={yearInput.length > 0 && !isYearValid}
@@ -979,6 +987,7 @@ const InvestReports = () => {
           label={t('investments.year')}
           onChange={(event) => setYearInput(event.target.value)}
           size="small"
+          sx={{ width: { xs: '100%', sm: 120 } }}
           type="number"
           value={yearInput}
         />
@@ -1059,9 +1068,9 @@ const InvestReports = () => {
             }}
             size="small"
             sx={{
-              flexGrow: 1,
-              maxWidth: 480,
-              minWidth: 260,
+              flex: { xs: '1 1 100%', sm: '1 1 260px' },
+              maxWidth: { sm: 480 },
+              minWidth: { xs: 0, sm: 260 },
               '& .MuiAutocomplete-inputRoot': { flexWrap: 'nowrap' },
             }}
             value={assetsValue}
