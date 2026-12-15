@@ -14,6 +14,7 @@ const lastTrxTag = 'lastTrxTag';
 const favoriteCategoriesTag = 'favoriteCategories';
 const yearCardCollapsedTag = 'yearCardCollapsed';
 const budgetMatrixSelectionTag = 'budgetMatrixSelection';
+const investReportAssetsTag = 'investReportAssets';
 
 export type CachedTransaction = {
   account_from_id?: bigint;
@@ -155,6 +156,34 @@ const localStore = {
     try {
       if (budgetIds && budgetIds.length > 0) {
         window.localStorage.setItem(key, JSON.stringify(budgetIds));
+      } else {
+        window.localStorage.removeItem(key);
+      }
+    } catch {
+      // Only a display preference; ignore storage being unavailable.
+    }
+  },
+  /** Asset ids last picked for the annual investment report, or null for all of them. */
+  getInvestReportAssets: (userId: bigint | string): string[] | null => {
+    try {
+      const stored = JSON.parse(
+        window.localStorage.getItem(
+          `${storagePrefix}.${investReportAssetsTag}.${userId}`,
+        ) ?? 'null',
+      );
+      return Array.isArray(stored) ? stored.map(String) : null;
+    } catch {
+      return null;
+    }
+  },
+  setInvestReportAssets: (
+    userId: bigint | string,
+    assetIds: string[] | null,
+  ) => {
+    const key = `${storagePrefix}.${investReportAssetsTag}.${userId}`;
+    try {
+      if (assetIds) {
+        window.localStorage.setItem(key, JSON.stringify(assetIds));
       } else {
         window.localStorage.removeItem(key);
       }

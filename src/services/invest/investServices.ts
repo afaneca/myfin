@@ -325,6 +325,7 @@ export type AnnualReportBaseTransaction = {
   note: string;
   total_price: number;
   transaction_id: number;
+  trx_type: InvestTransactionType;
   units: number;
 };
 
@@ -334,9 +335,23 @@ export type AnnualReportFifoMatch = {
   allocated_fees: number;
   buy_transaction: AnnualReportBaseTransaction;
   gain_loss: number;
+  held_under_one_year: boolean;
+  holding_days: number;
   matched_units: number;
   proceeds: number;
   sell_fees: number;
+};
+
+export type AnnualReportSummaryTotals = {
+  fees: number;
+  internal_fee_units: number;
+  other_costs: number;
+  realized_gain_loss: number;
+  realized_gain_loss_over_one_year: number;
+  realized_gain_loss_under_one_year: number;
+  total_invested: number;
+  total_withdrawn: number;
+  transaction_fees: number;
 };
 
 export type AnnualReportSell = AnnualReportBaseTransaction & {
@@ -351,13 +366,7 @@ export type AnnualReportAsset = {
   buys: AnnualReportBaseTransaction[];
   name: string;
   sells: AnnualReportSell[];
-  summary: {
-    fees: number;
-    internal_fee_units: number;
-    realized_gain_loss: number;
-    total_invested: number;
-    total_withdrawn: number;
-  };
+  summary: AnnualReportSummaryTotals;
   ticker: string;
   type: AssetType;
   warnings: AnnualReportWarning[];
@@ -366,23 +375,24 @@ export type AnnualReportAsset = {
 export type AnnualInvestmentReport = {
   assets: AnnualReportAsset[];
   generated_at: string;
-  summary: {
+  summary: AnnualReportSummaryTotals & {
     annual_roi_percentage: number;
     annual_roi_value: number;
     beginning_value: number;
     ending_value: number;
-    fees: number;
-    realized_gain_loss: number;
     return_metrics: PeriodReturnMetrics;
-    total_invested: number;
-    total_withdrawn: number;
   };
   warnings: AnnualReportWarning[];
   year: number;
 };
 
-const getAnnualInvestmentReport = (year: number) => {
-  return axios.get<AnnualInvestmentReport>(`/invest/reports/annual/${year}`);
+/** assetIds: only these assets; undefined for every asset. */
+const getAnnualInvestmentReport = (year: number, assetIds?: string[]) => {
+  return axios.get<AnnualInvestmentReport>(`/invest/reports/annual/${year}`, {
+    params: assetIds ? { assets: assetIds } : undefined,
+    // Repeat the key (assets=1&assets=2), which the API expects.
+    paramsSerializer: { indexes: null },
+  });
 };
 
 export default {
