@@ -6,12 +6,12 @@ import { GridColDef } from '@mui/x-data-grid';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import MyFinStaticTable from '../../../components/MyFinStaticTable.tsx';
-import PercentageChip from '../../../components/PercentageChip.tsx';
 import { InvestAsset } from '../../../services/invest/investServices.ts';
 import { getCurrentYear } from '../../../utils/dateUtils.ts';
 import { formatNumberAsCurrency } from '../../../utils/textUtils.ts';
 import { useGetLocalizedAssetType } from '../InvestUtilHooks.ts';
 import ReturnMetricsDetails from '../ReturnMetricsDetails.tsx';
+import PersonalReturnChip from '../PersonalReturnChip.tsx';
 import ValuationStatus from '../ValuationStatus.tsx';
 import AssetYearlyPerformanceDialog from './AssetYearlyPerformanceDialog.tsx';
 
@@ -160,7 +160,6 @@ const AssetRoiList = (props: Props) => {
       sortable: false,
       renderCell: (params) => {
         const metrics = params.value.return_metrics?.current_year;
-        const periodReturn = metrics?.portfolio_return.cumulative_percentage;
         return metrics ? (
           <Box
             sx={{
@@ -172,6 +171,7 @@ const AssetRoiList = (props: Props) => {
             <Box>
               {formatNumberAsCurrency(metrics.absolute_return_value)}
               <ReturnMetricsDetails
+                primaryReturn="personal"
                 ariaLabel={t(
                   'investments.returnMetrics.assetDetailsAriaLabel',
                   {
@@ -191,12 +191,7 @@ const AssetRoiList = (props: Props) => {
                 })}
               />
             </Box>
-            {periodReturn !== null && periodReturn !== undefined && (
-              <PercentageChip
-                percentage={periodReturn}
-                sx={{ '& .MuiChip-label': { fontSize: '0.9em' } }}
-              />
-            )}
+            <PersonalReturnChip metrics={metrics} />
           </Box>
         ) : (
           <i>{t('common.soon')}...</i>
@@ -210,8 +205,6 @@ const AssetRoiList = (props: Props) => {
       editable: false,
       sortable: false,
       renderCell: (params) => {
-        const periodReturn =
-          params.value.metrics?.portfolio_return.cumulative_percentage;
         return (
           <Box
             sx={{
@@ -227,6 +220,7 @@ const AssetRoiList = (props: Props) => {
               )}
               {params.value.metrics && (
                 <ReturnMetricsDetails
+                  primaryReturn="personal"
                   ariaLabel={t(
                     'investments.returnMetrics.assetDetailsAriaLabel',
                     {
@@ -246,12 +240,7 @@ const AssetRoiList = (props: Props) => {
                 />
               )}
             </Box>
-            {periodReturn !== null && periodReturn !== undefined && (
-              <PercentageChip
-                percentage={periodReturn}
-                sx={{ '& .MuiChip-label': { fontSize: '0.9em' } }}
-              />
-            )}
+            <PersonalReturnChip metrics={params.value.metrics} />
           </Box>
         );
       },

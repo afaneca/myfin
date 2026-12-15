@@ -1054,7 +1054,17 @@
       "statusInsufficientData": "Insufficient data",
       "statusNoSolution": "No solution",
       "dataIssue": "Data issue",
-      "xirr": "XIRR"
+      "xirr": "XIRR",
+      "perYearSuffix": "/yr",
+      "personalReturnChipPerYear": "Personal return per year (XIRR): what your money earned, considering when you invested or withdrew. The time-weighted return is in the details.",
+      "personalReturnChipPeriod": "Personal return for this period (XIRR): what your money earned, considering when you invested or withdrew. The time-weighted return is in the details.",
+      "timeWeightedChipFallback": "Time-weighted return. There is no personal return because no money was paid in for these units, for example units received as a gift.",
+      "moreMonths_one": "{{count}} more month",
+      "moreMonths_other": "{{count}} more months",
+      "personalReturnXirr": "Personal return (XIRR)",
+      "perYear": "per year",
+      "forThisPeriod": "for this period",
+      "learnMore": "Learn more"
     },
     "snapshotStatusLabel": "Status",
     "snapshotStatus": {
@@ -1066,6 +1076,11 @@
     "snapshotIssues": {
       "before_first_activity": "{{asset}} has a value at {{date}} before its first recorded activity.",
       "cash_flow_timing_sensitivity": "A large contribution or withdrawal occurred near the start or end of {{date}}. MyFin only has the monthly valuations you entered—not the asset value at the time of that transaction—so this percentage may not accurately represent performance. Check the absolute and personal returns for additional context.",
+      "cash_flow_timing_sensitivity_one": "A large contribution or withdrawal occurred near the start or end of {{date}}. MyFin only has the monthly valuations you entered—not the asset value at the time of that transaction—so this percentage may not accurately represent performance. Check the absolute and personal returns for additional context.",
+      "cash_flow_timing_sensitivity_other": "Large contributions or withdrawals occurred near the start or end of {{date}}. MyFin only has the monthly valuations you entered—not the asset value at the time of those transactions—so this percentage may not accurately represent performance. Check the absolute and personal returns for additional context.",
+      "income_after_large_withdrawal": "Income received in {{date}} landed on the small balance left after a large withdrawal the month before. It was probably earned on the money you withdrew, so this month's time-weighted return looks much bigger than it really was. Personal return is not affected.",
+      "income_after_large_withdrawal_one": "Income received in {{date}} landed on the small balance left after a large withdrawal the month before. It was probably earned on the money you withdrew, so this month's time-weighted return looks much bigger than it really was. Personal return is not affected.",
+      "income_after_large_withdrawal_other": "Income received in {{date}} landed on small balances left after large withdrawals the month before. It was probably earned on the money you withdrew, so the time-weighted return for those months looks much bigger than it really was. Personal return is not affected.",
       "missing_valuation": "{{asset}} has units at {{date}}, but no observed valuation.",
       "possible_rollover_corruption": "The value for {{asset}} at {{date}} may have been copied from December by the historical rollover bug.",
       "missingOpeningAsset": "Check the December {{year}} value for {{asset}}. A reliable valuation is needed to calculate the following year’s return.",

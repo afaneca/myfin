@@ -19,7 +19,6 @@ import React, { useEffect, useMemo, useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
 import GenericConfirmationDialog from '../../../components/GenericConfirmationDialog.tsx';
 import MyFinStaticTable from '../../../components/MyFinStaticTable.tsx';
-import PercentageChip from '../../../components/PercentageChip.tsx';
 import { useLoading } from '../../../providers/LoadingProvider.tsx';
 import {
   AlertSeverity,
@@ -33,6 +32,7 @@ import { InvestAsset } from '../../../services/invest/investServices.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import { useGetLocalizedAssetType } from '../InvestUtilHooks.ts';
 import ReturnMetricsDetails from '../ReturnMetricsDetails.tsx';
+import PersonalReturnChip from '../PersonalReturnChip.tsx';
 import ValuationStatus from '../ValuationStatus.tsx';
 import AddEditInvestAssetDialog from './AddEditInvestAssetDialog.tsx';
 import AssetValueHistoryDrawer from './AssetValueHistoryDrawer.tsx';
@@ -395,8 +395,6 @@ const InvestAssets = () => {
       editable: false,
       sortable: false,
       renderCell: (params) => {
-        const periodReturn =
-          params.value.metrics?.portfolio_return.cumulative_percentage;
         return (
           <Box
             sx={{
@@ -412,6 +410,7 @@ const InvestAssets = () => {
               )}
               {params.value.metrics && (
                 <ReturnMetricsDetails
+                  primaryReturn="personal"
                   ariaLabel={t(
                     'investments.returnMetrics.assetDetailsAriaLabel',
                     {
@@ -431,15 +430,7 @@ const InvestAssets = () => {
                 />
               )}
             </Box>
-            {periodReturn !== null && periodReturn !== undefined && (
-              <PercentageChip
-                percentage={periodReturn}
-                hideIcon
-                sx={{
-                  '& .MuiChip-label': { fontSize: '0.9em' },
-                }}
-              />
-            )}
+            <PersonalReturnChip hideIcon metrics={params.value.metrics} />
           </Box>
         );
       },

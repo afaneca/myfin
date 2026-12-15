@@ -6,16 +6,15 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  Typography,
 } from '@mui/material';
 import { GridColDef } from '@mui/x-data-grid';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import MyFinStaticTable from '../../../components/MyFinStaticTable.tsx';
-import PercentageChip from '../../../components/PercentageChip.tsx';
 import { InvestAsset } from '../../../services/invest/investServices.ts';
 import { formatNumberAsCurrency } from '../../../utils/textUtils.ts';
 import ReturnMetricsDetails from '../ReturnMetricsDetails.tsx';
+import PersonalReturnChip from '../PersonalReturnChip.tsx';
 
 type Props = {
   asset: InvestAsset | null;
@@ -73,13 +72,12 @@ const AssetYearlyPerformanceDialog = (props: Props) => {
       minWidth: 180,
       flex: 1,
       renderCell: (params) => {
-        const percentage =
-          params.value.portfolio_return.cumulative_percentage;
         return (
           <Box py={1}>
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
               {formatNumberAsCurrency(params.value.absolute_return_value)}
               <ReturnMetricsDetails
+                primaryReturn="personal"
                 ariaLabel={t(
                   'investments.returnMetrics.assetYearDetailsAriaLabel',
                   {
@@ -94,25 +92,13 @@ const AssetYearlyPerformanceDialog = (props: Props) => {
                 performanceReturnLabel={t(
                   'investments.returnMetrics.assetReturnTwr',
                 )}
-                title={t(
-                  'investments.returnMetrics.assetYearDetailsTitle',
-                  {
-                    name: props.asset?.name,
-                    year: params.row.year,
-                  },
-                )}
+                title={t('investments.returnMetrics.assetYearDetailsTitle', {
+                  name: props.asset?.name,
+                  year: params.row.year,
+                })}
               />
             </Box>
-            {percentage === null ? (
-              <Typography color="text.secondary" variant="caption">
-                -
-              </Typography>
-            ) : (
-              <PercentageChip
-                percentage={percentage}
-                sx={{ '& .MuiChip-label': { fontSize: '0.9em' } }}
-              />
-            )}
+            <PersonalReturnChip metrics={params.value} />
           </Box>
         );
       },
