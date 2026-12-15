@@ -386,8 +386,13 @@ export type AnnualInvestmentReport = {
   year: number;
 };
 
-const getAnnualInvestmentReport = (year: number) => {
-  return axios.get<AnnualInvestmentReport>(`/invest/reports/annual/${year}`);
+/** assetIds: only these assets; undefined for every asset. */
+const getAnnualInvestmentReport = (year: number, assetIds?: string[]) => {
+  return axios.get<AnnualInvestmentReport>(`/invest/reports/annual/${year}`, {
+    params: assetIds ? { assets: assetIds } : undefined,
+    // Repeat the key (assets=1&assets=2), which the API expects.
+    paramsSerializer: { indexes: null },
+  });
 };
 
 export default {

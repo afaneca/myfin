@@ -5,14 +5,17 @@ import {
   AccordionSummary,
   Alert,
   AlertTitle,
+  Autocomplete,
   Box,
   Button,
   Card,
   CardContent,
+  Checkbox,
   Chip,
   Collapse,
   Divider,
   IconButton,
+  ListItemText,
   Paper,
   Stack,
   Table,
@@ -25,18 +28,24 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import { createFilterOptions } from '@mui/material/Autocomplete';
 import Grid from '@mui/material/Grid';
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import EmptyView from '../../../components/EmptyView.tsx';
+import localStore from '../../../data/localStore.ts';
 import { useLoading } from '../../../providers/LoadingProvider.tsx';
 import {
   AlertSeverity,
   useSnackbar,
 } from '../../../providers/SnackbarProvider.tsx';
-import { useGetAnnualInvestmentReport } from '../../../services/invest/investHooks.ts';
+import { useUserData } from '../../../providers/UserProvider.tsx';
+import {
+  useGetAnnualInvestmentReport,
+  useGetAssets,
+} from '../../../services/invest/investHooks.ts';
 import {
   AnnualInvestmentReport,
   AnnualReportAsset,
@@ -45,6 +54,7 @@ import {
   AnnualReportSummaryTotals,
   AnnualReportWarning,
   AssetType,
+  InvestAsset,
   InvestTransactionType,
   PeriodReturnMetrics,
 } from '../../../services/invest/investServices.ts';
@@ -689,7 +699,10 @@ const AssetReportSection = (props: { asset: AnnualReportAsset }) => {
   );
 };
 
-const ReportContent = (props: { report: AnnualInvestmentReport }) => {
+const ReportContent = (props: {
+  includedAssets?: string;
+  report: AnnualInvestmentReport;
+}) => {
   const { t } = useTranslation();
 
   const summaryItems = useMemo(
@@ -771,6 +784,13 @@ const ReportContent = (props: { report: AnnualInvestmentReport }) => {
               date: formatGeneratedAt(props.report.generated_at),
             })}
           </Typography>
+          {props.includedAssets && (
+            <Typography color="text.secondary" variant="body2">
+              {t('investments.annualReport.includedAssets', {
+                assets: props.includedAssets,
+              })}
+            </Typography>
+          )}
         </Box>
       </Stack>
 
@@ -806,6 +826,12 @@ const ReportContent = (props: { report: AnnualInvestmentReport }) => {
   );
 };
 
+// Search by name, ticker or broker.
+const filterAssetOptions = createFilterOptions<InvestAsset>({
+  stringify: (asset) =>
+    `${asset.name} ${asset.ticker ?? ''} ${asset.broker ?? ''}`,
+});
+
 const InvestReports = () => {
   const loader = useLoading();
   const snackbar = useSnackbar();
@@ -819,10 +845,53 @@ const InvestReports = () => {
     parsedYear >= MIN_REPORT_YEAR &&
     parsedYear <= currentYear;
   const [reportYear, setReportYear] = useState(defaultYear);
+  const { userSessionData } = useUserData();
+  const userId = userSessionData?.user_id?.toString() ?? 'anonymous';
+  const assetsRequest = useGetAssets();
+  const assetOptions = useMemo(
+    () =>
+      [...(assetsRequest.data ?? [])].sort((a, b) =>
+        a.name.localeCompare(b.name),
+      ),
+    [assetsRequest.data],
+  );
+  // Asset ids as strings; null means every asset. Saved per user on this device.
+  const [savedAssetIds, setSavedAssetIds] = useState<string[] | null>(() =>
+    localStore.getInvestReportAssets(userId),
+  );
+  // Picks made while the selector is open, applied when it closes.
+  const [assetsDraft, setAssetsDraft] = useState<InvestAsset[] | null>(null);
+  const [isAssetPickerOpen, setAssetPickerOpen] = useState(false);
+  // Deleted assets are dropped; an empty pick is the same as no filter.
+  const selectedAssets = useMemo(() => {
+    if (!savedAssetIds || !assetsRequest.data) return null;
+    const existing = assetOptions.filter((asset) =>
+      savedAssetIds.includes(asset.asset_id.toString()),
+    );
+    return existing.length === 0 || existing.length === assetOptions.length
+      ? null
+      : existing;
+  }, [assetsRequest.data, assetOptions, savedAssetIds]);
+  const getAssetLabel = (asset: InvestAsset) =>
+    asset.ticker ? `${asset.name} (${asset.ticker})` : asset.name;
   const annualReportRequest = useGetAnnualInvestmentReport(
     reportYear,
-    reportYear >= MIN_REPORT_YEAR && reportYear <= currentYear,
+    reportYear >= MIN_REPORT_YEAR &&
+      reportYear <= currentYear &&
+      // Wait for the assets so a saved filter is applied from the first request.
+      (savedAssetIds === null || assetsRequest.isSuccess),
+    selectedAssets?.map((asset) => asset.asset_id.toString()),
   );
+
+  const applyAssetSelection = (assets: InvestAsset[]) => {
+    const next =
+      assets.length === 0 || assets.length === assetOptions.length
+        ? null
+        : assets.map((asset) => asset.asset_id.toString());
+    setSavedAssetIds(next);
+    localStore.setInvestReportAssets(userId, next);
+  };
+  const assetsValue = assetsDraft ?? selectedAssets ?? [];
 
   useEffect(() => {
     if (annualReportRequest.isFetching) {
@@ -887,6 +956,7 @@ const InvestReports = () => {
   return (
     <Stack spacing={2}>
       <Stack
+        alignItems={{ xs: 'stretch', sm: 'flex-start' }}
         className="invest-report-controls"
         direction={{ xs: 'column', sm: 'row' }}
         spacing={1}
@@ -910,6 +980,61 @@ const InvestReports = () => {
           type="number"
           value={yearInput}
         />
+        {assetOptions.length > 1 && (
+          <Autocomplete
+            disableCloseOnSelect
+            filterOptions={filterAssetOptions}
+            getOptionLabel={getAssetLabel}
+            isOptionEqualToValue={(option, value) =>
+              option.asset_id === value.asset_id
+            }
+            limitTags={1}
+            multiple
+            onChange={(_event, value) => {
+              // Removing a chip with the picker closed applies straight away.
+              if (isAssetPickerOpen) {
+                setAssetsDraft(value);
+              } else {
+                applyAssetSelection(value);
+              }
+            }}
+            onClose={() => {
+              setAssetPickerOpen(false);
+              if (assetsDraft) applyAssetSelection(assetsDraft);
+              setAssetsDraft(null);
+            }}
+            onOpen={() => setAssetPickerOpen(true)}
+            options={assetOptions}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label={t('investments.annualReport.assets')}
+                // Keep the label up so the "All assets" placeholder shows.
+                slotProps={{ inputLabel: { shrink: true } }}
+                placeholder={
+                  assetsValue.length === 0
+                    ? t('investments.annualReport.allAssets')
+                    : undefined
+                }
+              />
+            )}
+            renderOption={(optionProps, option, { selected }) => {
+              const { key, ...rest } = optionProps;
+              return (
+                <li key={key} {...rest}>
+                  <Checkbox checked={selected} size="small" sx={{ mr: 1 }} />
+                  <ListItemText
+                    primary={getAssetLabel(option)}
+                    secondary={option.broker || undefined}
+                  />
+                </li>
+              );
+            }}
+            size="small"
+            sx={{ minWidth: 260, maxWidth: 480, flexGrow: 1 }}
+            value={assetsValue}
+          />
+        )}
         <Button
           disabled={!isYearValid}
           onClick={handleGenerate}
@@ -936,7 +1061,10 @@ const InvestReports = () => {
       </Stack>
 
       {annualReportRequest.data && (
-        <ReportContent report={annualReportRequest.data} />
+        <ReportContent
+          includedAssets={selectedAssets?.map(getAssetLabel).join(', ')}
+          report={annualReportRequest.data}
+        />
       )}
     </Stack>
   );

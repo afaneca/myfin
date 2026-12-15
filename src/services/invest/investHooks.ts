@@ -221,14 +221,18 @@ export function useGetAssetsSummary() {
   });
 }
 
-export function useGetAnnualInvestmentReport(year: number, enabled = true) {
+export function useGetAnnualInvestmentReport(
+  year: number,
+  enabled = true,
+  assetIds?: string[],
+) {
   async function getAnnualInvestmentReport() {
-    const data = await InvestServices.getAnnualInvestmentReport(year);
+    const data = await InvestServices.getAnnualInvestmentReport(year, assetIds);
     return data.data;
   }
 
   return useQuery({
-    queryKey: [QUERY_KEY_GET_ANNUAL_INVESTMENT_REPORT, year],
+    queryKey: [QUERY_KEY_GET_ANNUAL_INVESTMENT_REPORT, year, assetIds ?? null],
     queryFn: getAnnualInvestmentReport,
     enabled,
     placeholderData: keepPreviousData,
