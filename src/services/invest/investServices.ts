@@ -409,8 +409,35 @@ const getAnnualInvestmentReport = (year: number, assetIds?: string[]) => {
   });
 };
 
+export type AssetValuationIssue = {
+  asset_id: bigint;
+  asset_name: string;
+  code:
+    | 'before_first_activity'
+    | 'missing_valuation'
+    | 'possible_rollover_corruption'
+    | 'sold_out_with_value'
+    | 'units_changed_since_valuation';
+  /** First and last month of the problem, when it is tied to monthly valuations. */
+  month?: number;
+  year?: number;
+  to_month?: number;
+  to_year?: number;
+};
+
+export type RecalculateHoldingsResponse = {
+  assets_recalculated: number;
+  snapshots_updated: number;
+  issues: AssetValuationIssue[];
+};
+
+const recalculateHoldings = () => {
+  return axios.post<RecalculateHoldingsResponse>(`/invest/assets/recalculate`);
+};
+
 export default {
   getInvestStats,
+  recalculateHoldings,
   getAssets,
   removeAsset,
   updateAssetValue,

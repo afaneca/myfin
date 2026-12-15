@@ -242,3 +242,15 @@ export function useGetAnnualInvestmentReport(
     placeholderData: keepPreviousData,
   });
 }
+
+export function useRecalculateInvestHoldings() {
+  async function recalculateHoldings() {
+    const result = await InvestServices.recalculateHoldings();
+    await refreshInvestmentData();
+    return result.data;
+  }
+
+  return useMutation({
+    mutationFn: recalculateHoldings,
+  });
+}
