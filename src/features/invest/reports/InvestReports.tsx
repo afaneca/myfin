@@ -960,6 +960,8 @@ const InvestReports = () => {
         className="invest-report-controls"
         direction={{ xs: 'column', sm: 'row' }}
         spacing={1}
+        // Buttons match the 40px small inputs so the row's edges line up.
+        sx={{ '& > .MuiButton-root': { height: 40 } }}
       >
         <TextField
           error={yearInput.length > 0 && !isYearValid}
