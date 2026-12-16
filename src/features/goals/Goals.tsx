@@ -799,7 +799,7 @@ const Goals = () => {
             <Tooltip title={t('goals.betaAlertTitle')}>
               <Chip
                 component="a"
-                href="https://myfinbudget.com/goto/wiki-goals"
+                href="http://go.myfinbudget.com/wiki-goals"
                 target="_blank"
                 rel="noopener"
                 label="Beta"

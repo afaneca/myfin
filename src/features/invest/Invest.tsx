@@ -98,7 +98,7 @@ const Invest = ({ defaultTab }: { defaultTab?: InvestTab }) => {
           <AlertTitle>{t('investments.betaAlertTitle')}</AlertTitle>
           {t('investments.betaAlertIntro')}{' '}
           <Link
-            href="https://myfinbudget.com/goto/wiki-investments"
+            href="http://go.myfinbudget.com/wiki-investments"
             target="_blank"
             rel="noopener"
           >
@@ -106,7 +106,7 @@ const Invest = ({ defaultTab }: { defaultTab?: InvestTab }) => {
           </Link>{' '}
           {t('investments.betaAlertPostDoc')}{' '}
           <Link
-            href="https://myfinbudget.com/goto/gh-discussions"
+            href="http://go.myfinbudget.com/gh-discussions"
             target="_blank"
             rel="noopener"
           >

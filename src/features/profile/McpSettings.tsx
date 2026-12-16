@@ -330,7 +330,7 @@ const NewTokenDialog = ({
   );
 };
 
-export const MCP_SETUP_GUIDE_URL = 'https://myfinbudget.com/goto/wiki-mcp';
+export const MCP_SETUP_GUIDE_URL = 'http://go.myfinbudget.com/wiki-mcp';
 
 /** Link to the wiki page on MCP: setup, the tools apps get and troubleshooting. */
 const McpGuideLink = () => {

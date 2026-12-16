@@ -85,7 +85,7 @@ Password: demo
 ````
 
 ## Initial setup
-[Here](https://myfinbudget.com/goto/wiki-initial-setup) you can find the full documentation on the
+[Here](http://go.myfinbudget.com/wiki-initial-setup) you can find the full documentation on the
 first steps to get started.
 
 # 🙋‍♂️ Contributing
