@@ -11,7 +11,7 @@ const MAX_LISTED_MONTHS = 3;
 
 // One docs section explains every return warning.
 export const RETURN_WARNINGS_DOCS_URL =
-  'https://myfinbudget.com/goto/wiki-invest-return-warnings';
+  'http://go.myfinbudget.com/wiki-invest-return-warnings';
 
 const formatIssueDate = (issue: ReturnDataIssue) =>
   issue.month === undefined ? `${issue.year}` : `${issue.month}/${issue.year}`;
