@@ -1,4 +1,5 @@
 import {
+  Calculate,
   CheckCircleOutline,
   Close,
   Delete,
@@ -31,6 +32,7 @@ import {
   useGetCashValuationPreview,
   useGetInvestStats,
   useRemoveAssetValueSnapshot,
+  useRestoreCalculatedAssetValue,
   useUpdateAssetValue,
 } from '../../../services/invest/investHooks.ts';
 import { MonthlySnapshot } from '../../../services/invest/investServices.ts';
@@ -98,6 +100,7 @@ const AssetValueHistoryDrawer = ({
   const [issuesOnly, setIssuesOnly] = useState(false);
   const updateAssetValueRequest = useUpdateAssetValue();
   const removeAssetValueSnapshotRequest = useRemoveAssetValueSnapshot();
+  const restoreCalculatedValueRequest = useRestoreCalculatedAssetValue();
 
   const { history, targetId, targetPage } = useMemo<{
     history: HistoryRow[];
@@ -169,6 +172,24 @@ const AssetValueHistoryDrawer = ({
         onSuccess: () =>
           snackbar.showSnackbar(
             t('investments.snapshotValueConfirmed'),
+            AlertSeverity.SUCCESS,
+          ),
+      },
+    );
+  };
+
+  const handleRestoreCalculatedValue = (snapshot: MonthlySnapshot) => {
+    restoreCalculatedValueRequest.mutate(
+      { assetId, month: snapshot.month, year: snapshot.year },
+      {
+        onError: () =>
+          snackbar.showSnackbar(
+            t('common.somethingWentWrongTryAgain'),
+            AlertSeverity.ERROR,
+          ),
+        onSuccess: () =>
+          snackbar.showSnackbar(
+            t('investments.cashValuation.useCalculatedSuccess'),
             AlertSeverity.SUCCESS,
           ),
       },
@@ -328,6 +349,20 @@ const AssetValueHistoryDrawer = ({
                 </IconButton>
               </span>
             </Tooltip>
+            {isCashLike && isTypedSource(snapshot.valuation_source) && (
+              <Tooltip title={t('investments.cashValuation.useCalculated')}>
+                <span>
+                  <IconButton
+                    aria-label={t('investments.cashValuation.useCalculated')}
+                    color="primary"
+                    disabled={restoreCalculatedValueRequest.isPending}
+                    onClick={() => handleRestoreCalculatedValue(snapshot)}
+                  >
+                    <Calculate />
+                  </IconButton>
+                </span>
+              </Tooltip>
+            )}
             {snapshot.validation_status !== 'valid' && !isInvalid && (
               <Button
                 disabled={updateAssetValueRequest.isPending}

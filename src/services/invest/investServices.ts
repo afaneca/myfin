@@ -283,6 +283,16 @@ const getCashValuationPreview = (assetId: bigint, replaceTyped = false) => {
   );
 };
 
+const restoreCalculatedAssetValue = (
+  assetId: bigint,
+  month: number,
+  year: number,
+) => {
+  return axios.post<string>(
+    `invest/assets/${assetId}/value/${year}/${month}/use-calculated`,
+  );
+};
+
 const applyCashValuation = (assetId: bigint, replaceTyped = false) => {
   return axios.post<CashValuationPreview & { months_written: number }>(
     `invest/assets/${assetId}/cash-valuation/apply`,
@@ -502,6 +512,7 @@ export default {
   editAsset,
   getCashValuationPreview,
   applyCashValuation,
+  restoreCalculatedAssetValue,
   getTransactions,
   addTransaction,
   editTransaction,

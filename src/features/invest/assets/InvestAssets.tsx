@@ -2,6 +2,7 @@ import {
   AddCircleOutline,
   Delete,
   Edit,
+  History,
   MonetizationOn,
   Search,
 } from '@mui/icons-material';
@@ -373,21 +374,43 @@ const InvestAssets = () => {
             asset={params.value}
             amount={formatNumberAsCurrency.invoke(params.value.current_value)}
           />
-          <Tooltip title={t('investments.updateValue')}>
-            <IconButton
-              size="small"
-              color="primary"
-              onClick={(event) => {
-                event.stopPropagation();
-                dispatch({
-                  type: StateActionType.DialogUpdateAssetValueClick,
-                  payload: params.value,
-                });
-              }}
-            >
-              <MonetizationOn />
-            </IconButton>
-          </Tooltip>
+          {params.value.valuation_mode === 'cash' ? (
+            <Tooltip title={t('investments.viewHistory')}>
+              <IconButton
+                aria-label={t('investments.viewHistory')}
+                size="small"
+                color="primary"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  dispatch({
+                    type: StateActionType.OpenHistoryDrawer,
+                    payload: {
+                      assetId: params.value.asset_id,
+                      assetName: params.value.name,
+                    },
+                  });
+                }}
+              >
+                <History />
+              </IconButton>
+            </Tooltip>
+          ) : (
+            <Tooltip title={t('investments.updateValue')}>
+              <IconButton
+                size="small"
+                color="primary"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  dispatch({
+                    type: StateActionType.DialogUpdateAssetValueClick,
+                    payload: params.value,
+                  });
+                }}
+              >
+                <MonetizationOn />
+              </IconButton>
+            </Tooltip>
+          )}
         </Stack>
       ),
     },

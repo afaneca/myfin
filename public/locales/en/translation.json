@@ -1291,15 +1291,17 @@
       "applySuccess": "Past months updated.",
       "updatePastMonths": "Update past months",
       "fromTransactions": "Value from transactions",
-      "drawerAlert": "Worked out from this asset's transactions. Values you type yourself are kept, and later months carry on from them.",
+      "drawerAlert": "Worked out from this asset's transactions. A value you type for a month is kept, and later months carry on from it. Use the calculator button on that month to go back to the calculated value.",
       "sourceColumn": "Source",
       "manualTooltip": "You entered this value. MyFin keeps it, and later months carry on from it.",
       "updateValueNote": "Your value will be kept for this month, and later months carry on from it.",
+      "useCalculated": "Use calculated value",
+      "useCalculatedSuccess": "Back to the value from transactions.",
       "noteInterest": "+{{amount}} interest",
       "noteIn": "+{{amount}} in",
       "noteOut": "−{{amount}} out",
       "noteFees": "−{{amount}} fees",
-      "typedWinsNote": "A value you enter yourself always wins."
+      "typedWinsNote": "A value you enter for a month in the value history always wins."
     }
   },
   "stats": {

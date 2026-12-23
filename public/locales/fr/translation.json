@@ -1251,15 +1251,17 @@
       "applySuccess": "Mois passés mis à jour.",
       "updatePastMonths": "Mettre à jour les mois passés",
       "fromTransactions": "Valeur calculée d'après les transactions",
-      "drawerAlert": "Calculée à partir des transactions de cet actif. Les valeurs que vous saisissez sont gardées, et les mois suivants repartent d'elles.",
+      "drawerAlert": "Calculée à partir des transactions de cet actif. Une valeur saisie pour un mois est gardée, et les mois suivants repartent d'elle. Utilisez le bouton calculatrice de ce mois pour revenir à la valeur calculée.",
       "sourceColumn": "Source",
       "manualTooltip": "Vous avez saisi cette valeur. MyFin la garde, et les mois suivants repartent d'elle.",
       "updateValueNote": "Votre valeur sera gardée pour ce mois, et les mois suivants repartiront d'elle.",
+      "useCalculated": "Utiliser la valeur calculée",
+      "useCalculatedSuccess": "Valeur calculée depuis les transactions rétablie.",
       "noteInterest": "+{{amount}} d'intérêts",
       "noteIn": "+{{amount}} versés",
       "noteOut": "−{{amount}} retirés",
       "noteFees": "−{{amount}} de frais",
-      "typedWinsNote": "Une valeur saisie manuellement a toujours la priorité."
+      "typedWinsNote": "Une valeur saisie pour un mois dans l'historique des valeurs a toujours la priorité."
     }
   },
   "stats": {

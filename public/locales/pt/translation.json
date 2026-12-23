@@ -1291,15 +1291,17 @@
       "applySuccess": "Meses anteriores atualizados.",
       "updatePastMonths": "Atualizar meses anteriores",
       "fromTransactions": "Valor calculado pelas transações",
-      "drawerAlert": "Calculado a partir das transações deste ativo. Os valores inseridos manualmente são mantidos, e os meses seguintes partem deles.",
+      "drawerAlert": "Calculado a partir das transações deste ativo. Um valor inserido manualmente num mês é mantido, e os meses seguintes partem dele. Use o botão da calculadora nesse mês para voltar ao valor calculado.",
       "sourceColumn": "Origem",
       "manualTooltip": "Valor inserido manualmente. O MyFin mantém-no, e os meses seguintes partem dele.",
       "updateValueNote": "Este valor será mantido para este mês, e os meses seguintes partem dele.",
+      "useCalculated": "Usar valor calculado",
+      "useCalculatedSuccess": "Voltou ao valor calculado pelas transações.",
       "noteInterest": "+{{amount}} juros",
       "noteIn": "+{{amount}} entrada",
       "noteOut": "−{{amount}} saída",
       "noteFees": "−{{amount}} taxas",
-      "typedWinsNote": "Um valor que indique manualmente prevalece sempre."
+      "typedWinsNote": "Um valor que indique num mês, no histórico de valor, prevalece sempre."
     }
   },
   "stats": {

@@ -118,6 +118,35 @@ export function useRemoveAssetValueSnapshot() {
   });
 }
 
+export function useRestoreCalculatedAssetValue() {
+  async function restoreCalculatedAssetValue(request: {
+    assetId: bigint;
+    month: number;
+    year: number;
+  }) {
+    const result = await InvestServices.restoreCalculatedAssetValue(
+      request.assetId,
+      request.month,
+      request.year,
+    );
+
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_ASSETS],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_CASH_VALUATION_PREVIEW],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_INVEST_STATS],
+    });
+    return result;
+  }
+
+  return useMutation({
+    mutationFn: restoreCalculatedAssetValue,
+  });
+}
+
 export function useAddAsset() {
   async function addAsset(request: AddAssetRequest) {
     const result = await investServices.addAsset(request);
