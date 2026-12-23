@@ -1262,9 +1262,9 @@
     "cashValuation": {
       "valuationTitle": "Valuation",
       "modeManual": "Manual",
-      "modeCash": "Cash-like",
-      "modeManualHelp": "You update the value yourself, as today.",
-      "modeCashHelp": "MyFin works out the value from this asset's transactions: money in, plus interest, minus money out and fees. Good for savings accounts and term deposits. You can still type a value for any month, and your value wins.",
+      "modeCash": "From transactions",
+      "modeManualHelp": "You enter each month's value.",
+      "modeCashHelp": "Worked out from money in, interest, money out and costs. For savings accounts and deposits.",
       "valueTodayAlert": "From your transactions, the value today is {{value}}. After saving, you can choose which past months to update.",
       "pastMonthsTitle": "Update past months for {{name}}",
       "pastMonthsIntro": "These are the values MyFin works out from this asset's transactions, from {{month}}, the month of your first transaction. Nothing changes until you apply.",
@@ -1280,8 +1280,8 @@
       "resultAdd": "Add",
       "resultReplace": "Replace",
       "resultKeep": "Keep yours",
-      "replaceTyped_one": "Also replace the month you entered yourself",
-      "replaceTyped_other": "Also replace the {{count}} months you entered yourself",
+      "replaceTyped_one": "Also replace the value you entered manually",
+      "replaceTyped_other": "Also replace the {{count}} values you entered manually",
       "summary_one": "{{count}} month added, {{replaced}} replaced, {{kept}} kept.",
       "summary_other": "{{count}} months added, {{replaced}} replaced, {{kept}} kept.",
       "carryOnNote": "After a month you entered yourself, the next months carry on from your value.",
@@ -1298,7 +1298,8 @@
       "noteInterest": "+{{amount}} interest",
       "noteIn": "+{{amount}} in",
       "noteOut": "−{{amount}} out",
-      "noteFees": "−{{amount}} fees"
+      "noteFees": "−{{amount}} fees",
+      "typedWinsNote": "A value you enter yourself always wins."
     }
   },
   "stats": {

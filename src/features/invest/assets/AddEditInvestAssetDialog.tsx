@@ -1,13 +1,17 @@
 import {
   Alert,
+  Avatar,
+  Box,
+  Card,
+  CardActionArea,
   DialogContent,
-  Divider,
-  FormControlLabel,
   MenuItem,
   Radio,
   RadioGroup,
   Stack,
   Typography,
+  alpha,
+  useTheme,
 } from '@mui/material';
 import { useLoading } from '../../../providers/LoadingProvider.tsx';
 import {
@@ -149,6 +153,7 @@ const AddEditInvestAssetDialog = (props: Props) => {
   const loader = useLoading();
   const snackbar = useSnackbar();
   const { t } = useTranslation();
+  const theme = useTheme();
 
   const addAssetRequest = useAddAsset();
   const editAssetRequest = useEditAsset();
@@ -407,12 +412,14 @@ const AddEditInvestAssetDialog = (props: Props) => {
           </Grid>
           {/* Valuation */}
           <Grid size={12}>
-            <Divider sx={{ mb: 2 }} />
-            <Typography variant="subtitle1" id="valuation-mode-label">
+            <Typography
+              variant="subtitle1"
+              id="valuation-mode-label"
+              sx={{ mt: 1, fontWeight: 500 }}
+            >
               {t('investments.cashValuation.valuationTitle')}
             </Typography>
             <RadioGroup
-              row
               aria-labelledby="valuation-mode-label"
               name="valuation_mode"
               value={state.valuationModeInput}
@@ -423,32 +430,114 @@ const AddEditInvestAssetDialog = (props: Props) => {
                 })
               }
             >
-              <FormControlLabel
-                value="manual"
-                control={<Radio />}
-                label={
-                  <Stack direction="row" alignItems="center" spacing={0.75}>
-                    <Edit fontSize="small" color="action" />
-                    <span>{t('investments.cashValuation.modeManual')}</span>
-                  </Stack>
-                }
-              />
-              <FormControlLabel
-                value="cash"
-                control={<Radio />}
-                label={
-                  <Stack direction="row" alignItems="center" spacing={0.75}>
-                    <ReceiptLong fontSize="small" color="action" />
-                    <span>{t('investments.cashValuation.modeCash')}</span>
-                  </Stack>
-                }
-              />
+              <Grid container spacing={2} sx={{ mt: 1 }}>
+                {(
+                  [
+                    {
+                      mode: 'manual',
+                      icon: <Edit />,
+                      title: t('investments.cashValuation.modeManual'),
+                      description: t(
+                        'investments.cashValuation.modeManualHelp',
+                      ),
+                    },
+                    {
+                      mode: 'cash',
+                      icon: <ReceiptLong />,
+                      title: t('investments.cashValuation.modeCash'),
+                      description: t('investments.cashValuation.modeCashHelp'),
+                    },
+                  ] as const
+                ).map((option) => {
+                  const selected = state.valuationModeInput === option.mode;
+                  return (
+                    <Grid key={option.mode} size={{ xs: 12, sm: 6 }}>
+                      <Card
+                        variant="outlined"
+                        sx={{
+                          height: '100%',
+                          borderColor: selected ? 'primary.main' : 'divider',
+                          bgcolor: selected
+                            ? alpha(theme.palette.primary.main, 0.08)
+                            : 'transparent',
+                          transition:
+                            'border-color 120ms, background-color 120ms',
+                        }}
+                      >
+                        <CardActionArea
+                          sx={{
+                            height: '100%',
+                            p: 2,
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            justifyContent: 'flex-start',
+                          }}
+                          onClick={() =>
+                            dispatch({
+                              type: StateActionType.ValuationModeUpdated,
+                              payload: option.mode,
+                            })
+                          }
+                        >
+                          <Stack
+                            direction="row"
+                            spacing={1.5}
+                            alignItems="flex-start"
+                            sx={{ width: '100%' }}
+                          >
+                            <Avatar
+                              sx={{
+                                width: 36,
+                                height: 36,
+                                bgcolor: selected
+                                  ? 'primary.main'
+                                  : 'action.selected',
+                                color: selected
+                                  ? 'primary.contrastText'
+                                  : 'text.secondary',
+                              }}
+                            >
+                              {option.icon}
+                            </Avatar>
+                            <Box sx={{ flex: 1 }}>
+                              <Typography
+                                variant="subtitle2"
+                                sx={{ fontWeight: 700 }}
+                              >
+                                {option.title}
+                              </Typography>
+                              <Typography
+                                variant="body2"
+                                color="text.secondary"
+                              >
+                                {option.description}
+                              </Typography>
+                            </Box>
+                            <Radio
+                              value={option.mode}
+                              checked={selected}
+                              size="small"
+                              sx={{ p: 0 }}
+                              inputProps={{ 'aria-label': option.title }}
+                            />
+                          </Stack>
+                        </CardActionArea>
+                      </Card>
+                    </Grid>
+                  );
+                })}
+              </Grid>
             </RadioGroup>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              {state.valuationModeInput === 'cash'
-                ? t('investments.cashValuation.modeCashHelp')
-                : t('investments.cashValuation.modeManualHelp')}
-            </Typography>
+            {state.valuationModeInput === 'cash' && (
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                component="p"
+                sx={{ mt: 1 }}
+              >
+                {t('investments.cashValuation.typedWinsNote')}
+              </Typography>
+            )}
             {cashValueToday != null && (
               <Alert severity="info" variant="outlined" sx={{ mt: 2 }}>
                 {t('investments.cashValuation.valueTodayAlert', {

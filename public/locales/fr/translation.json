@@ -1222,9 +1222,9 @@
     "cashValuation": {
       "valuationTitle": "Valorisation",
       "modeManual": "Manuelle",
-      "modeCash": "Type liquidités",
-      "modeManualHelp": "Vous mettez la valeur à jour vous-même, comme aujourd'hui.",
-      "modeCashHelp": "MyFin calcule la valeur à partir des transactions de cet actif : versements, plus intérêts, moins retraits et frais. Idéal pour les comptes d'épargne et les dépôts à terme. Vous pouvez toujours saisir une valeur pour n'importe quel mois, et votre valeur l'emporte.",
+      "modeCash": "Depuis les transactions",
+      "modeManualHelp": "Vous saisissez la valeur de chaque mois.",
+      "modeCashHelp": "Calculée à partir des entrées, intérêts, sorties et frais. Pour l'épargne et les dépôts.",
       "valueTodayAlert": "D'après vos transactions, la valeur aujourd'hui est de {{value}}. Après l'enregistrement, vous pourrez choisir les mois passés à mettre à jour.",
       "pastMonthsTitle": "Mettre à jour les mois passés de {{name}}",
       "pastMonthsIntro": "Voici les valeurs que MyFin calcule à partir des transactions de cet actif, depuis {{month}}, le mois de votre première transaction. Rien ne change tant que vous n'appliquez pas.",
@@ -1240,8 +1240,8 @@
       "resultAdd": "Ajouter",
       "resultReplace": "Remplacer",
       "resultKeep": "Garder la vôtre",
-      "replaceTyped_one": "Remplacer aussi le mois que vous avez saisi",
-      "replaceTyped_other": "Remplacer aussi les {{count}} mois que vous avez saisis",
+      "replaceTyped_one": "Remplacer aussi la valeur saisie manuellement",
+      "replaceTyped_other": "Remplacer aussi les {{count}} valeurs saisies manuellement",
       "summary_one": "{{count}} mois ajouté, {{replaced}} remplacés, {{kept}} gardés.",
       "summary_other": "{{count}} mois ajoutés, {{replaced}} remplacés, {{kept}} gardés.",
       "carryOnNote": "Après un mois que vous avez saisi, les mois suivants repartent de votre valeur.",
@@ -1258,7 +1258,8 @@
       "noteInterest": "+{{amount}} d'intérêts",
       "noteIn": "+{{amount}} versés",
       "noteOut": "−{{amount}} retirés",
-      "noteFees": "−{{amount}} de frais"
+      "noteFees": "−{{amount}} de frais",
+      "typedWinsNote": "Une valeur saisie manuellement a toujours la priorité."
     }
   },
   "stats": {
