@@ -1,15 +1,46 @@
-import { DialogContent, MenuItem } from '@mui/material';
+import {
+  Alert,
+  DialogContent,
+  Divider,
+  FormControlLabel,
+  MenuItem,
+  Radio,
+  RadioGroup,
+  Stack,
+  Typography,
+} from '@mui/material';
 import { useLoading } from '../../../providers/LoadingProvider.tsx';
-import { AlertSeverity, useSnackbar } from '../../../providers/SnackbarProvider.tsx';
+import {
+  AlertSeverity,
+  useSnackbar,
+} from '../../../providers/SnackbarProvider.tsx';
 import { Trans, useTranslation } from 'react-i18next';
 import React, { useEffect, useReducer } from 'react';
-import { AssetType, InvestAsset } from '../../../services/invest/investServices.ts';
-import { useAddAsset, useEditAsset } from '../../../services/invest/investHooks.ts';
+import {
+  AssetType,
+  AssetValuationMode,
+  InvestAsset,
+} from '../../../services/invest/investServices.ts';
+import {
+  useAddAsset,
+  useEditAsset,
+  useGetCashValuationPreview,
+} from '../../../services/invest/investHooks.ts';
+import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import Grid from '@mui/material/Grid';
 import InputAdornment from '@mui/material/InputAdornment';
-import { AccountBalanceWalletOutlined, Business, ConfirmationNumber, Folder, Send, Undo } from '@mui/icons-material';
+import {
+  AccountBalanceWalletOutlined,
+  Business,
+  ConfirmationNumber,
+  Edit,
+  Folder,
+  ReceiptLong,
+  Send,
+  Undo,
+} from '@mui/icons-material';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import DialogActions from '@mui/material/DialogActions';
@@ -21,6 +52,7 @@ type UiState = {
   brokerInput: string;
   tickerInput: string;
   typeInput?: AssetType;
+  valuationModeInput: AssetValuationMode;
 };
 
 const enum StateActionType {
@@ -31,6 +63,7 @@ const enum StateActionType {
   BrokerUpdated,
   TickerUpdated,
   TypeUpdated,
+  ValuationModeUpdated,
 }
 
 type StateAction =
@@ -40,7 +73,11 @@ type StateAction =
   | { type: StateActionType.NameUpdated; payload: string }
   | { type: StateActionType.BrokerUpdated; payload: string }
   | { type: StateActionType.TickerUpdated; payload: string }
-  | { type: StateActionType.TypeUpdated; payload: AssetType };
+  | { type: StateActionType.TypeUpdated; payload: AssetType }
+  | {
+      type: StateActionType.ValuationModeUpdated;
+      payload: AssetValuationMode;
+    };
 
 const createInitialState = (args: {
   asset: InvestAsset | undefined;
@@ -51,6 +88,7 @@ const createInitialState = (args: {
     brokerInput: args.asset?.broker ?? '',
     tickerInput: args.asset?.ticker ?? '',
     typeInput: args.asset?.type,
+    valuationModeInput: args.asset?.valuation_mode ?? 'manual',
   };
 };
 
@@ -87,6 +125,11 @@ const reduceState = (prevState: UiState, action: StateAction): UiState => {
         ...prevState,
         typeInput: action.payload,
       };
+    case StateActionType.ValuationModeUpdated:
+      return {
+        ...prevState,
+        valuationModeInput: action.payload,
+      };
   }
 };
 
@@ -96,6 +139,8 @@ type Props = {
   onSuccess: () => void;
   onNegativeClick: () => void;
   asset: InvestAsset | undefined;
+  /** Called instead of onSuccess when an existing asset with transactions was switched to cash-like. */
+  onCashModeEnabled?: (asset: InvestAsset) => void;
 };
 
 const AddEditInvestAssetDialog = (props: Props) => {
@@ -108,6 +153,7 @@ const AddEditInvestAssetDialog = (props: Props) => {
   const addAssetRequest = useAddAsset();
   const editAssetRequest = useEditAsset();
   const getLocalizedAssetType = useGetLocalizedAssetType();
+  const formatCurrency = useFormatNumberAsCurrency();
 
   const [state, dispatch] = useReducer(
     reduceState,
@@ -116,6 +162,19 @@ const AddEditInvestAssetDialog = (props: Props) => {
     },
     createInitialState,
   );
+
+  const isSwitchingToCash =
+    props.asset != null &&
+    props.asset.valuation_mode !== 'cash' &&
+    state.valuationModeInput === 'cash';
+  const cashPreview = useGetCashValuationPreview(
+    props.asset?.asset_id,
+    false,
+    isSwitchingToCash,
+  );
+  const cashValueToday = isSwitchingToCash
+    ? cashPreview.data?.current_value
+    : null;
 
   // Loading
   useEffect(() => {
@@ -143,8 +202,18 @@ const AddEditInvestAssetDialog = (props: Props) => {
     dispatch({
       type: StateActionType.RequestSuccess,
     });
+    const hasHistory = (cashPreview.data?.months.length ?? 0) > 0;
     setTimeout(() => {
-      props.onSuccess();
+      if (
+        isSwitchingToCash &&
+        hasHistory &&
+        props.asset &&
+        props.onCashModeEnabled
+      ) {
+        props.onCashModeEnabled(props.asset);
+      } else {
+        props.onSuccess();
+      }
     }, 0);
   }, [addAssetRequest.data, editAssetRequest.data]);
 
@@ -167,6 +236,7 @@ const AddEditInvestAssetDialog = (props: Props) => {
                 broker: state.brokerInput,
                 ticker: state.tickerInput,
                 type: state.typeInput as AssetType,
+                valuation_mode: state.valuationModeInput,
                 asset_id: props.asset!.asset_id,
               });
             } else {
@@ -176,6 +246,7 @@ const AddEditInvestAssetDialog = (props: Props) => {
                 broker: state.brokerInput,
                 ticker: state.tickerInput,
                 type: state.typeInput as AssetType,
+                valuation_mode: state.valuationModeInput,
               });
             }
           },
@@ -333,6 +404,58 @@ const AddEditInvestAssetDialog = (props: Props) => {
                 ),
               }}
             />
+          </Grid>
+          {/* Valuation */}
+          <Grid size={12}>
+            <Divider sx={{ mb: 2 }} />
+            <Typography variant="subtitle1" id="valuation-mode-label">
+              {t('investments.cashValuation.valuationTitle')}
+            </Typography>
+            <RadioGroup
+              row
+              aria-labelledby="valuation-mode-label"
+              name="valuation_mode"
+              value={state.valuationModeInput}
+              onChange={(e) =>
+                dispatch({
+                  type: StateActionType.ValuationModeUpdated,
+                  payload: e.target.value as AssetValuationMode,
+                })
+              }
+            >
+              <FormControlLabel
+                value="manual"
+                control={<Radio />}
+                label={
+                  <Stack direction="row" alignItems="center" spacing={0.75}>
+                    <Edit fontSize="small" color="action" />
+                    <span>{t('investments.cashValuation.modeManual')}</span>
+                  </Stack>
+                }
+              />
+              <FormControlLabel
+                value="cash"
+                control={<Radio />}
+                label={
+                  <Stack direction="row" alignItems="center" spacing={0.75}>
+                    <ReceiptLong fontSize="small" color="action" />
+                    <span>{t('investments.cashValuation.modeCash')}</span>
+                  </Stack>
+                }
+              />
+            </RadioGroup>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              {state.valuationModeInput === 'cash'
+                ? t('investments.cashValuation.modeCashHelp')
+                : t('investments.cashValuation.modeManualHelp')}
+            </Typography>
+            {cashValueToday != null && (
+              <Alert severity="info" variant="outlined" sx={{ mt: 2 }}>
+                {t('investments.cashValuation.valueTodayAlert', {
+                  value: formatCurrency.invoke(cashValueToday),
+                })}
+              </Alert>
+            )}
           </Grid>
         </Grid>
       </DialogContent>
