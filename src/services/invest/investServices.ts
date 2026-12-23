@@ -226,7 +226,7 @@ export type AddAssetRequest = {
   type: AssetType;
   ticker: string;
   broker: string;
-  valuation_mode: AssetValuationMode;
+  valuation_mode?: AssetValuationMode;
 };
 
 const addAsset = (request: AddAssetRequest) => {

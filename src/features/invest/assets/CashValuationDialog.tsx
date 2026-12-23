@@ -18,6 +18,8 @@ import {
   TableHead,
   TableRow,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -85,12 +87,14 @@ const CashValuationDialog = ({
   const snackbar = useSnackbar();
   const formatCurrency = useFormatNumberAsCurrency();
   const [replaceTyped, setReplaceTyped] = useState(false);
+  const theme = useTheme();
+  const isSmall = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const { data: preview, isLoading } = useGetCashValuationPreview(
-    assetId,
-    replaceTyped,
-    isOpen,
-  );
+  const {
+    data: preview,
+    isLoading,
+    isError,
+  } = useGetCashValuationPreview(assetId, replaceTyped, isOpen);
   const applyRequest = useApplyCashValuation();
 
   const applyCount = (preview?.add_count ?? 0) + (preview?.replace_count ?? 0);
@@ -125,7 +129,11 @@ const CashValuationDialog = ({
         {t('investments.cashValuation.pastMonthsTitle', { name: assetName })}
       </DialogTitle>
       <DialogContent>
-        {isLoading || !preview ? (
+        {isError ? (
+          <Alert severity="error" variant="outlined">
+            {t('common.somethingWentWrongTryAgain')}
+          </Alert>
+        ) : isLoading || !preview ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
             <CircularProgress />
           </Box>
@@ -154,20 +162,32 @@ const CashValuationDialog = ({
                     <TableCell>
                       {t('investments.cashValuation.colMonth')}
                     </TableCell>
-                    <TableCell align="right">
-                      {t('investments.cashValuation.colValueNow')}
-                    </TableCell>
+                    {!isSmall && (
+                      <TableCell align="right">
+                        {t('investments.cashValuation.colValueNow')}
+                      </TableCell>
+                    )}
                     <TableCell align="right">
                       {t('investments.cashValuation.colFromTransactions')}
                     </TableCell>
-                    <TableCell>
-                      {t('investments.cashValuation.colResult')}
-                    </TableCell>
+                    {!isSmall && (
+                      <TableCell>
+                        {t('investments.cashValuation.colResult')}
+                      </TableCell>
+                    )}
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {preview.months.map((month) => {
                     const kept = month.result === 'keep';
+                    const currentValueText =
+                      month.current_value == null
+                        ? '–'
+                        : formatCurrency.invoke(month.current_value);
+                    const sourceText = getValuationSourceLabel(
+                      t,
+                      month.current_source,
+                    );
                     const noteParts = getCashValuationNoteParts(
                       t,
                       formatCurrency.invoke,
@@ -177,21 +197,32 @@ const CashValuationDialog = ({
                       <TableRow key={`${month.year}-${month.month}`} hover>
                         <TableCell sx={{ whiteSpace: 'nowrap' }}>
                           {`${getMonthsShortName(month.month)} ${month.year}`}
+                          {isSmall && (
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                              component="div"
+                            >
+                              {currentValueText}
+                              <br />
+                              {sourceText}
+                            </Typography>
+                          )}
                         </TableCell>
-                        <TableCell align="right">
-                          <Typography variant="body2">
-                            {month.current_value == null
-                              ? '–'
-                              : formatCurrency.invoke(month.current_value)}
-                          </Typography>
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            component="div"
-                          >
-                            {getValuationSourceLabel(t, month.current_source)}
-                          </Typography>
-                        </TableCell>
+                        {!isSmall && (
+                          <TableCell align="right">
+                            <Typography variant="body2">
+                              {currentValueText}
+                            </Typography>
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                              component="div"
+                            >
+                              {sourceText}
+                            </Typography>
+                          </TableCell>
+                        )}
                         <TableCell align="right">
                           <Typography
                             variant="body2"
@@ -204,10 +235,17 @@ const CashValuationDialog = ({
                             {formatCurrency.invoke(month.computed_value)}
                           </Typography>
                           <CashValuationNoteText parts={noteParts} />
+                          {isSmall && (
+                            <Box sx={{ mt: 0.5 }}>
+                              <ResultChip result={month.result} />
+                            </Box>
+                          )}
                         </TableCell>
-                        <TableCell>
-                          <ResultChip result={month.result} />
-                        </TableCell>
+                        {!isSmall && (
+                          <TableCell>
+                            <ResultChip result={month.result} />
+                          </TableCell>
+                        )}
                       </TableRow>
                     );
                   })}
@@ -244,14 +282,16 @@ const CashValuationDialog = ({
         <Button variant="outlined" startIcon={<Undo />} onClick={onClose}>
           {t('investments.cashValuation.skip')}
         </Button>
-        <Button
-          variant="contained"
-          startIcon={<ReceiptLong />}
-          onClick={handleApply}
-          disabled={applyCount === 0 || applyRequest.isPending}
-        >
-          {t('investments.cashValuation.apply', { count: applyCount })}
-        </Button>
+        {!!preview?.months.length && !isError && (
+          <Button
+            variant="contained"
+            startIcon={<ReceiptLong />}
+            onClick={handleApply}
+            disabled={applyCount === 0 || applyRequest.isPending}
+          >
+            {t('investments.cashValuation.apply', { count: applyCount })}
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
   );

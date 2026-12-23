@@ -6,8 +6,6 @@ import {
   CardActionArea,
   DialogContent,
   MenuItem,
-  Radio,
-  RadioGroup,
   Stack,
   Typography,
   alpha,
@@ -41,6 +39,8 @@ import {
   ConfirmationNumber,
   Edit,
   Folder,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
   ReceiptLong,
   Send,
   Undo,
@@ -241,7 +241,12 @@ const AddEditInvestAssetDialog = (props: Props) => {
                 broker: state.brokerInput,
                 ticker: state.tickerInput,
                 type: state.typeInput as AssetType,
-                valuation_mode: state.valuationModeInput,
+                // Left out for an API that doesn't know about valuation modes yet.
+                valuation_mode:
+                  props.asset.valuation_mode !== undefined ||
+                  state.valuationModeInput !== 'manual'
+                    ? state.valuationModeInput
+                    : undefined,
                 asset_id: props.asset!.asset_id,
               });
             } else {
@@ -251,7 +256,10 @@ const AddEditInvestAssetDialog = (props: Props) => {
                 broker: state.brokerInput,
                 ticker: state.tickerInput,
                 type: state.typeInput as AssetType,
-                valuation_mode: state.valuationModeInput,
+                valuation_mode:
+                  state.valuationModeInput !== 'manual'
+                    ? state.valuationModeInput
+                    : undefined,
               });
             }
           },
@@ -419,17 +427,7 @@ const AddEditInvestAssetDialog = (props: Props) => {
             >
               {t('investments.cashValuation.valuationTitle')}
             </Typography>
-            <RadioGroup
-              aria-labelledby="valuation-mode-label"
-              name="valuation_mode"
-              value={state.valuationModeInput}
-              onChange={(e) =>
-                dispatch({
-                  type: StateActionType.ValuationModeUpdated,
-                  payload: e.target.value as AssetValuationMode,
-                })
-              }
-            >
+            <Box role="radiogroup" aria-labelledby="valuation-mode-label">
               <Grid container spacing={2} sx={{ mt: 1 }}>
                 {(
                   [
@@ -465,6 +463,8 @@ const AddEditInvestAssetDialog = (props: Props) => {
                         }}
                       >
                         <CardActionArea
+                          role="radio"
+                          aria-checked={selected}
                           sx={{
                             height: '100%',
                             p: 2,
@@ -513,13 +513,17 @@ const AddEditInvestAssetDialog = (props: Props) => {
                                 {option.description}
                               </Typography>
                             </Box>
-                            <Radio
-                              value={option.mode}
-                              checked={selected}
-                              size="small"
-                              sx={{ p: 0 }}
-                              inputProps={{ 'aria-label': option.title }}
-                            />
+                            {selected ? (
+                              <RadioButtonChecked
+                                color="primary"
+                                fontSize="small"
+                              />
+                            ) : (
+                              <RadioButtonUnchecked
+                                color="action"
+                                fontSize="small"
+                              />
+                            )}
                           </Stack>
                         </CardActionArea>
                       </Card>
@@ -527,7 +531,7 @@ const AddEditInvestAssetDialog = (props: Props) => {
                   );
                 })}
               </Grid>
-            </RadioGroup>
+            </Box>
             {state.valuationModeInput === 'cash' && (
               <Typography
                 variant="caption"
