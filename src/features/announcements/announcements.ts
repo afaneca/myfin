@@ -43,6 +43,14 @@ const entries: Announcement[] = [
     image: '/announcements/mcp.webp',
     route: '/profile',
   },
+  {
+    id: 4,
+    key: 'cashLikeAssets',
+    date: '2026-12-23',
+    version: '10.12.0',
+    tag: 'new',
+    route: '/invest/assets',
+  },
 ];
 
 /** Every announcement, newest first. */

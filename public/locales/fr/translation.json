@@ -1218,6 +1218,50 @@
         "lotSource": "Origine du lot",
         "heldUnderOneYear": "Détenues moins d'1 an"
       }
+    },
+    "cashValuation": {
+      "valuationTitle": "Valorisation",
+      "modeManual": "Manuelle",
+      "modeCash": "Depuis les transactions",
+      "modeManualHelp": "Vous saisissez la valeur de chaque mois.",
+      "modeCashHelp": "Calculée à partir des entrées, intérêts, sorties et frais. Pour l'épargne et les dépôts.",
+      "valueTodayAlert": "D'après vos transactions, la valeur aujourd'hui est de {{value}}. Après l'enregistrement, vous pourrez choisir les mois passés à mettre à jour.",
+      "pastMonthsTitle": "Mettre à jour les mois passés de {{name}}",
+      "pastMonthsIntro": "Voici les valeurs que MyFin calcule à partir des transactions de cet actif, depuis {{month}}, le mois de votre première transaction. Rien ne change tant que vous n'appliquez pas.",
+      "noTransactions": "Cet actif n'a pas encore de transactions, il n'y a donc aucun mois passé à mettre à jour.",
+      "colMonth": "Mois",
+      "colValueNow": "Valeur actuelle",
+      "colFromTransactions": "D'après les transactions",
+      "colResult": "Résultat",
+      "sourceCarried": "Reportée",
+      "sourceManual": "Manuelle",
+      "sourceTransactions": "Transactions",
+      "sourceNone": "Aucune",
+      "resultAdd": "Ajouter",
+      "resultReplace": "Remplacer",
+      "resultKeep": "Garder la vôtre",
+      "replaceTyped_one": "Remplacer aussi la valeur saisie manuellement",
+      "replaceTyped_other": "Remplacer aussi les {{count}} valeurs saisies manuellement",
+      "summary_one": "{{count}} mois ajouté, {{replaced}} remplacés, {{kept}} gardés.",
+      "summary_other": "{{count}} mois ajoutés, {{replaced}} remplacés, {{kept}} gardés.",
+      "carryOnNote": "Après un mois que vous avez saisi, les mois suivants repartent de votre valeur.",
+      "skip": "Passer",
+      "apply_one": "Appliquer {{count}} mois",
+      "apply_other": "Appliquer {{count}} mois",
+      "applySuccess": "Mois passés mis à jour.",
+      "updatePastMonths": "Mettre à jour les mois passés",
+      "fromTransactions": "Valeur calculée d'après les transactions",
+      "drawerAlert": "Calculée à partir des transactions de cet actif. Une valeur saisie pour un mois est gardée, et les mois suivants repartent d'elle. Utilisez le bouton calculatrice de ce mois pour revenir à la valeur calculée.",
+      "sourceColumn": "Source",
+      "manualTooltip": "Vous avez saisi cette valeur. MyFin la garde, et les mois suivants repartent d'elle.",
+      "updateValueNote": "Votre valeur sera gardée pour ce mois, et les mois suivants repartiront d'elle.",
+      "useCalculated": "Utiliser la valeur calculée",
+      "useCalculatedSuccess": "Valeur calculée depuis les transactions rétablie.",
+      "noteInterest": "+{{amount}} d'intérêts",
+      "noteIn": "+{{amount}} versés",
+      "noteOut": "−{{amount}} retirés",
+      "noteFees": "−{{amount}} de frais",
+      "typedWinsNote": "Une valeur saisie pour un mois dans l'historique des valeurs a toujours la priorité."
     }
   },
   "stats": {
@@ -1446,6 +1490,11 @@
       "title": "Utilisez MyFin depuis votre assistant IA",
       "body": "Connectez l'assistant que vous utilisez déjà, comme Claude ou ChatGPT, et demandez-lui par exemple combien vous avez dépensé en restaurants cette année. Vous choisissez un accès en lecture seule ou complet pour chaque connexion. Cela passe par le MCP, en version bêta : activez-le dans votre profil, si votre serveur le permet.",
       "cta": "Configurer dans le profil"
+    },
+    "cashLikeAssets": {
+      "title": "Des comptes d'épargne qui se valorisent seuls",
+      "body": "Réglez un compte d'épargne ou un dépôt à terme pour qu'il soit valorisé depuis les transactions, et MyFin calcule la valeur de chaque mois à partir des entrées, intérêts, sorties et frais. Plus besoin de saisir une valeur chaque mois. Une valeur saisie manuellement a toujours la priorité. Modifiez un actif pour l'activer.",
+      "cta": "Voir les actifs"
     }
   }
 }

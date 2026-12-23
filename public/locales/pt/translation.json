@@ -1258,6 +1258,50 @@
         "lotSource": "Origem do lote",
         "heldUnderOneYear": "Detidas menos de 1 ano"
       }
+    },
+    "cashValuation": {
+      "valuationTitle": "Valorização",
+      "modeManual": "Manual",
+      "modeCash": "Pelas transações",
+      "modeManualHelp": "Indica o valor de cada mês.",
+      "modeCashHelp": "Calculado a partir de entradas, juros, saídas e custos. Para contas poupança e depósitos.",
+      "valueTodayAlert": "Pelas suas transações, o valor hoje é {{value}}. Depois de guardar, pode escolher que meses anteriores atualizar.",
+      "pastMonthsTitle": "Atualizar meses anteriores de {{name}}",
+      "pastMonthsIntro": "Estes são os valores que o MyFin calcula a partir das transações deste ativo, desde {{month}}, o mês da primeira transação. Nada muda até aplicar.",
+      "noTransactions": "Este ativo ainda não tem transações, por isso não há meses anteriores para atualizar.",
+      "colMonth": "Mês",
+      "colValueNow": "Valor atual",
+      "colFromTransactions": "Pelas transações",
+      "colResult": "Resultado",
+      "sourceCarried": "Transportado",
+      "sourceManual": "Manual",
+      "sourceTransactions": "Transações",
+      "sourceNone": "Nenhum",
+      "resultAdd": "Adicionar",
+      "resultReplace": "Substituir",
+      "resultKeep": "Manter",
+      "replaceTyped_one": "Substituir também o valor inserido manualmente",
+      "replaceTyped_other": "Substituir também os {{count}} valores inseridos manualmente",
+      "summary_one": "{{count}} mês adicionado, {{replaced}} substituídos, {{kept}} mantidos.",
+      "summary_other": "{{count}} meses adicionados, {{replaced}} substituídos, {{kept}} mantidos.",
+      "carryOnNote": "A seguir a um valor inserido manualmente, os meses seguintes partem desse valor.",
+      "skip": "Saltar",
+      "apply_one": "Aplicar {{count}} mês",
+      "apply_other": "Aplicar {{count}} meses",
+      "applySuccess": "Meses anteriores atualizados.",
+      "updatePastMonths": "Atualizar meses anteriores",
+      "fromTransactions": "Valor calculado pelas transações",
+      "drawerAlert": "Calculado a partir das transações deste ativo. Um valor inserido manualmente num mês é mantido, e os meses seguintes partem dele. Use o botão da calculadora nesse mês para voltar ao valor calculado.",
+      "sourceColumn": "Origem",
+      "manualTooltip": "Valor inserido manualmente. O MyFin mantém-no, e os meses seguintes partem dele.",
+      "updateValueNote": "Este valor será mantido para este mês, e os meses seguintes partem dele.",
+      "useCalculated": "Usar valor calculado",
+      "useCalculatedSuccess": "Voltou ao valor calculado pelas transações.",
+      "noteInterest": "+{{amount}} juros",
+      "noteIn": "+{{amount}} entrada",
+      "noteOut": "−{{amount}} saída",
+      "noteFees": "−{{amount}} taxas",
+      "typedWinsNote": "Um valor que indique num mês, no histórico de valor, prevalece sempre."
     }
   },
   "stats": {
@@ -1486,6 +1530,11 @@
       "title": "Usar o MyFin a partir do assistente de IA",
       "body": "Basta ligar o assistente que já usa, como o Claude ou o ChatGPT, e perguntar, por exemplo, quanto gastou em restaurantes este ano. Cada ligação pode ter acesso só de leitura ou acesso total. Funciona através do MCP, ainda em versão beta, e ativa-se no perfil, se o servidor o permitir.",
       "cta": "Configurar no perfil"
+    },
+    "cashLikeAssets": {
+      "title": "Contas poupança que se valorizam sozinhas",
+      "body": "Configure uma conta poupança ou depósito a prazo para ser valorizado pelas transações, e o MyFin calcula o valor de cada mês a partir de entradas, juros, saídas e custos. Deixa de ser preciso indicar um valor todos os meses. Um valor inserido manualmente prevalece sempre. Edite um ativo para ativar.",
+      "cta": "Ir para ativos"
     }
   }
 }

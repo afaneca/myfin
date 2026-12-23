@@ -81,6 +81,8 @@ type Props = {
   month?: number;
   year?: number;
   onViewHistory?: () => void;
+  /** The asset's value comes from its transactions. */
+  isCashLike?: boolean;
 };
 
 const UpdateAssetValueDialog = (props: Props) => {
@@ -190,6 +192,11 @@ const UpdateAssetValueDialog = (props: Props) => {
             }
           >
             {t('investments.holdings.sold_out_with_value')}
+          </Alert>
+        )}
+        {props.isCashLike && (
+          <Alert severity="info" variant="outlined" sx={{ mb: 1 }}>
+            {t('investments.cashValuation.updateValueNote')}
           </Alert>
         )}
         <Grid

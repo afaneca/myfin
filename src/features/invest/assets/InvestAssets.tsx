@@ -2,6 +2,7 @@ import {
   AddCircleOutline,
   Delete,
   Edit,
+  History,
   MonetizationOn,
   Search,
 } from '@mui/icons-material';
@@ -15,7 +16,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { GridColDef } from '@mui/x-data-grid';
-import React, { useEffect, useMemo, useReducer } from 'react';
+import React, { useEffect, useMemo, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import GenericConfirmationDialog from '../../../components/GenericConfirmationDialog.tsx';
 import MyFinStaticTable from '../../../components/MyFinStaticTable.tsx';
@@ -36,6 +37,7 @@ import PersonalReturnChip from '../PersonalReturnChip.tsx';
 import ValuationStatus from '../ValuationStatus.tsx';
 import AddEditInvestAssetDialog from './AddEditInvestAssetDialog.tsx';
 import AssetValueHistoryDrawer from './AssetValueHistoryDrawer.tsx';
+import CashValuationDialog from './CashValuationDialog.tsx';
 import UpdateAssetValueDialog from './UpdateAssetValueDialog.tsx';
 
 type UiState = {
@@ -233,6 +235,8 @@ const InvestAssets = () => {
   const getLocalizedAssetTypeText = useGetLocalizedAssetType();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
   const [state, dispatch] = useReducer(reduceState, null, createInitialState);
+  const [cashValuationAsset, setCashValuationAsset] =
+    useState<InvestAsset | null>(null);
 
   // Loading
   useEffect(() => {
@@ -370,21 +374,43 @@ const InvestAssets = () => {
             asset={params.value}
             amount={formatNumberAsCurrency.invoke(params.value.current_value)}
           />
-          <Tooltip title={t('investments.updateValue')}>
-            <IconButton
-              size="small"
-              color="primary"
-              onClick={(event) => {
-                event.stopPropagation();
-                dispatch({
-                  type: StateActionType.DialogUpdateAssetValueClick,
-                  payload: params.value,
-                });
-              }}
-            >
-              <MonetizationOn />
-            </IconButton>
-          </Tooltip>
+          {params.value.valuation_mode === 'cash' ? (
+            <Tooltip title={t('investments.viewHistory')}>
+              <IconButton
+                aria-label={t('investments.viewHistory')}
+                size="small"
+                color="primary"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  dispatch({
+                    type: StateActionType.OpenHistoryDrawer,
+                    payload: {
+                      assetId: params.value.asset_id,
+                      assetName: params.value.name,
+                    },
+                  });
+                }}
+              >
+                <History />
+              </IconButton>
+            </Tooltip>
+          ) : (
+            <Tooltip title={t('investments.updateValue')}>
+              <IconButton
+                size="small"
+                color="primary"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  dispatch({
+                    type: StateActionType.DialogUpdateAssetValueClick,
+                    payload: params.value,
+                  });
+                }}
+              >
+                <MonetizationOn />
+              </IconButton>
+            </Tooltip>
+          )}
         </Stack>
       ),
     },
@@ -482,7 +508,19 @@ const InvestAssets = () => {
           onNegativeClick={() =>
             dispatch({ type: StateActionType.DialogDismissed })
           }
+          onCashModeEnabled={(asset) => {
+            dispatch({ type: StateActionType.DialogDismissed });
+            setCashValuationAsset(asset);
+          }}
           asset={state.actionableAsset}
+        />
+      )}
+      {cashValuationAsset && (
+        <CashValuationDialog
+          isOpen={true}
+          onClose={() => setCashValuationAsset(null)}
+          assetId={cashValuationAsset.asset_id}
+          assetName={cashValuationAsset.name}
         />
       )}
       {state.isUpdateAssetValueDialogOpen && (
@@ -496,6 +534,7 @@ const InvestAssets = () => {
           }
           currentValue={state.actionableAsset?.current_value || 0}
           assetName={state.actionableAsset?.name || ''}
+          isCashLike={state.actionableAsset?.valuation_mode === 'cash'}
           onViewHistory={() => {
             if (state.actionableAsset) {
               dispatch({

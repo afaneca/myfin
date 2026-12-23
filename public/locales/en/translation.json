@@ -1258,6 +1258,50 @@
         "lotSource": "Lot source",
         "heldUnderOneYear": "Held under 1 year"
       }
+    },
+    "cashValuation": {
+      "valuationTitle": "Valuation",
+      "modeManual": "Manual",
+      "modeCash": "From transactions",
+      "modeManualHelp": "You enter each month's value.",
+      "modeCashHelp": "Worked out from money in, interest, money out and costs. For savings accounts and deposits.",
+      "valueTodayAlert": "From your transactions, the value today is {{value}}. After saving, you can choose which past months to update.",
+      "pastMonthsTitle": "Update past months for {{name}}",
+      "pastMonthsIntro": "These are the values MyFin works out from this asset's transactions, from {{month}}, the month of your first transaction. Nothing changes until you apply.",
+      "noTransactions": "This asset has no transactions yet, so there are no past months to update.",
+      "colMonth": "Month",
+      "colValueNow": "Value now",
+      "colFromTransactions": "From transactions",
+      "colResult": "Result",
+      "sourceCarried": "Carried",
+      "sourceManual": "Manual",
+      "sourceTransactions": "Transactions",
+      "sourceNone": "None",
+      "resultAdd": "Add",
+      "resultReplace": "Replace",
+      "resultKeep": "Keep yours",
+      "replaceTyped_one": "Also replace the value you entered manually",
+      "replaceTyped_other": "Also replace the {{count}} values you entered manually",
+      "summary_one": "{{count}} month added, {{replaced}} replaced, {{kept}} kept.",
+      "summary_other": "{{count}} months added, {{replaced}} replaced, {{kept}} kept.",
+      "carryOnNote": "After a month you entered yourself, the next months carry on from your value.",
+      "skip": "Skip",
+      "apply_one": "Apply {{count}} month",
+      "apply_other": "Apply {{count}} months",
+      "applySuccess": "Past months updated.",
+      "updatePastMonths": "Update past months",
+      "fromTransactions": "Value from transactions",
+      "drawerAlert": "Worked out from this asset's transactions. A value you type for a month is kept, and later months carry on from it. Use the calculator button on that month to go back to the calculated value.",
+      "sourceColumn": "Source",
+      "manualTooltip": "You entered this value. MyFin keeps it, and later months carry on from it.",
+      "updateValueNote": "Your value will be kept for this month, and later months carry on from it.",
+      "useCalculated": "Use calculated value",
+      "useCalculatedSuccess": "Back to the value from transactions.",
+      "noteInterest": "+{{amount}} interest",
+      "noteIn": "+{{amount}} in",
+      "noteOut": "−{{amount}} out",
+      "noteFees": "−{{amount}} fees",
+      "typedWinsNote": "A value you enter for a month in the value history always wins."
     }
   },
   "stats": {
@@ -1486,6 +1530,11 @@
       "title": "Use MyFin from your AI assistant",
       "body": "Connect the assistant you already use, such as Claude or ChatGPT, and ask things like how much you spent on restaurants this year. You choose read-only or full access for each connection. This works through MCP, now in beta: turn it on in your profile, if your server has it enabled.",
       "cta": "Set it up in Profile"
+    },
+    "cashLikeAssets": {
+      "title": "Savings accounts that value themselves",
+      "body": "Set a savings account or term deposit to get its value from transactions, and MyFin works out each month's value from money in, interest, money out and costs. No more typing a value every month. A value you enter yourself always wins. Edit an asset to turn it on.",
+      "cta": "Go to assets"
     }
   }
 }

@@ -1,4 +1,4 @@
-import { WarningAmber } from '@mui/icons-material';
+import { ReceiptLong, WarningAmber } from '@mui/icons-material';
 import { Stack, Tooltip, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import type { InvestAsset } from '../../services/invest/investServices.ts';
@@ -14,6 +14,7 @@ export default function ValuationStatus({
   const { t } = useTranslation();
   const [year, month] = asset.last_valuation_month?.split('-') ?? [];
   const date = month ? `${getMonthsShortName(Number(month))} ${year}` : null;
+  const isCashLike = asset.valuation_mode === 'cash';
   const warning = [
     asset.valuation_warning &&
       t(`investments.holdings.${asset.valuation_warning}`),
@@ -37,17 +38,31 @@ export default function ValuationStatus({
           </Tooltip>
         )}
       </Stack>
-      {date && (
-        <Tooltip title={t('investments.holdings.asOf', { month: date })}>
-          <Typography
-            component="time"
-            dateTime={asset.last_valuation_month ?? undefined}
-            variant="caption"
-            color="text.secondary"
-          >
-            {date}
-          </Typography>
-        </Tooltip>
+      {(date || isCashLike) && (
+        <Stack direction="row" alignItems="center" spacing={0.5}>
+          {date && (
+            <Tooltip title={t('investments.holdings.asOf', { month: date })}>
+              <Typography
+                component="time"
+                dateTime={asset.last_valuation_month ?? undefined}
+                variant="caption"
+                color="text.secondary"
+              >
+                {date}
+              </Typography>
+            </Tooltip>
+          )}
+          {isCashLike && (
+            <Tooltip title={t('investments.cashValuation.fromTransactions')}>
+              <ReceiptLong
+                tabIndex={0}
+                role="img"
+                aria-label={t('investments.cashValuation.fromTransactions')}
+                sx={{ fontSize: 13, color: 'text.secondary' }}
+              />
+            </Tooltip>
+          )}
+        </Stack>
       )}
     </Stack>
   );

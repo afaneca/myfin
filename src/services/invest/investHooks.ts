@@ -12,6 +12,8 @@ const QUERY_KEY_GET_INVEST_STATS = 'QUERY_KEY_GET_INVEST_STATS';
 const QUERY_KEY_GET_ASSETS = 'QUERY_KEY_GET_ASSETS';
 const QUERY_KEY_GET_INVEST_TRX = 'QUERY_KEY_GET_INVEST_TRX';
 const QUERY_KEY_GET_ASSETS_SUMMARY = 'QUERY_KEY_GET_ASSETS_SUMMARY';
+const QUERY_KEY_GET_CASH_VALUATION_PREVIEW =
+  'QUERY_KEY_GET_CASH_VALUATION_PREVIEW';
 const QUERY_KEY_GET_ANNUAL_INVESTMENT_REPORT =
   'QUERY_KEY_GET_ANNUAL_INVESTMENT_REPORT';
 
@@ -74,6 +76,9 @@ export function useUpdateAssetValue() {
       queryKey: [QUERY_KEY_GET_ASSETS],
     });
     void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_CASH_VALUATION_PREVIEW],
+    });
+    void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_INVEST_STATS],
     });
     return result;
@@ -100,6 +105,9 @@ export function useRemoveAssetValueSnapshot() {
       queryKey: [QUERY_KEY_GET_ASSETS],
     });
     void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_CASH_VALUATION_PREVIEW],
+    });
+    void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_INVEST_STATS],
     });
     return result;
@@ -107,6 +115,35 @@ export function useRemoveAssetValueSnapshot() {
 
   return useMutation({
     mutationFn: removeAssetValueSnapshot,
+  });
+}
+
+export function useRestoreCalculatedAssetValue() {
+  async function restoreCalculatedAssetValue(request: {
+    assetId: bigint;
+    month: number;
+    year: number;
+  }) {
+    const result = await InvestServices.restoreCalculatedAssetValue(
+      request.assetId,
+      request.month,
+      request.year,
+    );
+
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_ASSETS],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_CASH_VALUATION_PREVIEW],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_INVEST_STATS],
+    });
+    return result;
+  }
+
+  return useMutation({
+    mutationFn: restoreCalculatedAssetValue,
   });
 }
 
@@ -125,12 +162,67 @@ export function useAddAsset() {
   });
 }
 
+export function useGetCashValuationPreview(
+  assetId: bigint | undefined,
+  replaceTyped = false,
+  enabled = true,
+) {
+  async function getCashValuationPreview() {
+    const data = await investServices.getCashValuationPreview(
+      assetId as bigint,
+      replaceTyped,
+    );
+    return data.data;
+  }
+
+  return useQuery({
+    queryKey: [
+      QUERY_KEY_GET_CASH_VALUATION_PREVIEW,
+      String(assetId),
+      replaceTyped,
+    ],
+    queryFn: getCashValuationPreview,
+    enabled: enabled && assetId != null,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useApplyCashValuation() {
+  async function applyCashValuation(request: {
+    assetId: bigint;
+    replaceTyped: boolean;
+  }) {
+    const result = await investServices.applyCashValuation(
+      request.assetId,
+      request.replaceTyped,
+    );
+
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_ASSETS],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_INVEST_STATS],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_CASH_VALUATION_PREVIEW],
+    });
+    return result;
+  }
+
+  return useMutation({
+    mutationFn: applyCashValuation,
+  });
+}
+
 export function useEditAsset() {
   async function editAsset(request: EditAssetRequest) {
     const result = await investServices.editAsset(request);
 
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_ASSETS],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_CASH_VALUATION_PREVIEW],
     });
     return result;
   }
@@ -164,6 +256,7 @@ const refreshInvestmentData = () =>
       QUERY_KEY_GET_ASSETS,
       QUERY_KEY_GET_INVEST_STATS,
       QUERY_KEY_GET_ANNUAL_INVESTMENT_REPORT,
+      QUERY_KEY_GET_CASH_VALUATION_PREVIEW,
     ].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
   );
 

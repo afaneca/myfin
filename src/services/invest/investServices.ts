@@ -99,6 +99,15 @@ export type AssetClassReturnStats = {
   return_metrics: Pick<AssetReturnMetrics, 'current_year' | 'global'>;
 };
 
+export type ValuationSource =
+  | 'observed'
+  | 'carried'
+  | 'generated'
+  | 'legacy'
+  | 'auto';
+
+export type AssetValuationMode = 'manual' | 'cash';
+
 export type MonthlySnapshot = {
   asset_broker: string;
   asset_id: bigint;
@@ -109,7 +118,7 @@ export type MonthlySnapshot = {
   month: number;
   units: number;
   year: number;
-  valuation_source: 'observed' | 'carried' | 'generated' | 'legacy';
+  valuation_source: ValuationSource;
   validation_status: 'valid' | 'invalid' | 'needs_valuation' | 'suspicious';
   validation_reasons: Array<
     | 'before_first_activity'
@@ -129,6 +138,7 @@ export type InvestAsset = {
   unrealized_gain?: number | null;
   net_cash_invested?: number;
   last_valuation_month?: string | null;
+  valuation_mode?: AssetValuationMode;
   valuation_warning?:
     | 'sold_out_with_value'
     | 'units_changed_since_valuation'
@@ -216,6 +226,7 @@ export type AddAssetRequest = {
   type: AssetType;
   ticker: string;
   broker: string;
+  valuation_mode?: AssetValuationMode;
 };
 
 const addAsset = (request: AddAssetRequest) => {
@@ -232,7 +243,61 @@ const editAsset = (request: EditAssetRequest) => {
     type: request.type,
     ticker: request.ticker,
     broker: request.broker,
+    valuation_mode: request.valuation_mode,
   });
+};
+
+export type CashValuationNote = {
+  interest: number;
+  money_in: number;
+  money_out: number;
+  fees: number;
+};
+
+export type CashValuationMonth = {
+  month: number;
+  year: number;
+  current_value: number | null;
+  current_source: ValuationSource | null;
+  computed_value: number;
+  result: 'add' | 'replace' | 'keep';
+  note: CashValuationNote;
+};
+
+export type CashValuationPreview = {
+  asset_id: bigint;
+  first_month: number | null;
+  first_year: number | null;
+  months: CashValuationMonth[];
+  add_count: number;
+  replace_count: number;
+  keep_count: number;
+  typed_count: number;
+  current_value: number | null;
+};
+
+const getCashValuationPreview = (assetId: bigint, replaceTyped = false) => {
+  return axios.post<CashValuationPreview>(
+    `invest/assets/${assetId}/cash-valuation/preview`,
+    { replace_typed: replaceTyped },
+  );
+};
+
+const restoreCalculatedAssetValue = (
+  assetId: bigint,
+  month: number,
+  year: number,
+) => {
+  return axios.post<string>(
+    `invest/assets/${assetId}/value/${year}/${month}/use-calculated`,
+  );
+};
+
+const applyCashValuation = (assetId: bigint, replaceTyped = false) => {
+  return axios.post<CashValuationPreview & { months_written: number }>(
+    `invest/assets/${assetId}/cash-valuation/apply`,
+    { replace_typed: replaceTyped },
+  );
 };
 
 export enum InvestTransactionType {
@@ -445,6 +510,9 @@ export default {
   removeAssetValueSnapshot,
   addAsset,
   editAsset,
+  getCashValuationPreview,
+  applyCashValuation,
+  restoreCalculatedAssetValue,
   getTransactions,
   addTransaction,
   editTransaction,

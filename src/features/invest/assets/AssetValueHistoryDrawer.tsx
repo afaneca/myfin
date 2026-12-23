@@ -1,5 +1,13 @@
-import { CheckCircleOutline, Close, Delete, Edit } from '@mui/icons-material';
 import {
+  Calculate,
+  CheckCircleOutline,
+  Close,
+  Delete,
+  Edit,
+  ReceiptLong,
+} from '@mui/icons-material';
+import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -20,12 +28,18 @@ import {
   useSnackbar,
 } from '../../../providers/SnackbarProvider.tsx';
 import {
+  useGetAssets,
+  useGetCashValuationPreview,
   useGetInvestStats,
   useRemoveAssetValueSnapshot,
+  useRestoreCalculatedAssetValue,
   useUpdateAssetValue,
 } from '../../../services/invest/investHooks.ts';
 import { MonthlySnapshot } from '../../../services/invest/investServices.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
+import CashValuationDialog from './CashValuationDialog.tsx';
+import CashValuationNoteText from './CashValuationNoteText.tsx';
+import { getCashValuationNoteParts, isTypedSource } from './cashValuation.ts';
 import UpdateAssetValueDialog from './UpdateAssetValueDialog.tsx';
 
 type Props = {
@@ -54,6 +68,26 @@ const AssetValueHistoryDrawer = ({
   const snackbar = useSnackbar();
 
   const { data: statsData, isFetching } = useGetInvestStats();
+  const { data: assets } = useGetAssets();
+  const isCashLike =
+    assets?.find((asset) => String(asset.asset_id) === String(assetId))
+      ?.valuation_mode === 'cash';
+  const { data: cashPreview } = useGetCashValuationPreview(
+    assetId,
+    false,
+    isOpen && isCashLike,
+  );
+  const notesByMonth = useMemo(
+    () =>
+      new Map(
+        (cashPreview?.months ?? []).map((month) => [
+          `${month.year}-${month.month}`,
+          getCashValuationNoteParts(t, formatCurrency.invoke, month.note),
+        ]),
+      ),
+    [cashPreview, t],
+  );
+  const [isCashValuationOpen, setIsCashValuationOpen] = useState(false);
 
   const [editingSnapshot, setEditingSnapshot] =
     useState<MonthlySnapshot | null>(null);
@@ -66,6 +100,7 @@ const AssetValueHistoryDrawer = ({
   const [issuesOnly, setIssuesOnly] = useState(false);
   const updateAssetValueRequest = useUpdateAssetValue();
   const removeAssetValueSnapshotRequest = useRemoveAssetValueSnapshot();
+  const restoreCalculatedValueRequest = useRestoreCalculatedAssetValue();
 
   const { history, targetId, targetPage } = useMemo<{
     history: HistoryRow[];
@@ -143,6 +178,24 @@ const AssetValueHistoryDrawer = ({
     );
   };
 
+  const handleRestoreCalculatedValue = (snapshot: MonthlySnapshot) => {
+    restoreCalculatedValueRequest.mutate(
+      { assetId, month: snapshot.month, year: snapshot.year },
+      {
+        onError: () =>
+          snackbar.showSnackbar(
+            t('common.somethingWentWrongTryAgain'),
+            AlertSeverity.ERROR,
+          ),
+        onSuccess: () =>
+          snackbar.showSnackbar(
+            t('investments.cashValuation.useCalculatedSuccess'),
+            AlertSeverity.SUCCESS,
+          ),
+      },
+    );
+  };
+
   const handleDeleteSnapshot = () => {
     if (!deletingSnapshot) return;
 
@@ -179,23 +232,74 @@ const AssetValueHistoryDrawer = ({
       )
       .join(' ');
 
+  const sourceColumn: GridColDef = {
+    field: 'source',
+    headerName: t('investments.cashValuation.sourceColumn'),
+    minWidth: 150,
+    flex: 1,
+    renderCell: (params) => {
+      const snapshot = params.row as MonthlySnapshot;
+      if (snapshot.valuation_source === 'auto') {
+        return (
+          <Chip
+            size="small"
+            variant="outlined"
+            color="primary"
+            icon={<ReceiptLong />}
+            label={t('investments.cashValuation.sourceTransactions')}
+          />
+        );
+      }
+      if (isTypedSource(snapshot.valuation_source)) {
+        return (
+          <Tooltip title={t('investments.cashValuation.manualTooltip')}>
+            <Chip
+              size="small"
+              icon={<Edit />}
+              label={t('investments.cashValuation.sourceManual')}
+            />
+          </Tooltip>
+        );
+      }
+      return (
+        <Typography variant="body2" color="text.secondary">
+          {t('investments.cashValuation.sourceCarried')}
+        </Typography>
+      );
+    },
+  };
+
   const columns: GridColDef[] = [
     {
       field: 'date',
       headerName: t('common.date'),
-      flex: 1,
+      ...(isCashLike ? { width: 90 } : { flex: 1 }),
       renderCell: (params) => `${params.row.month}/${params.row.year}`,
     },
     {
       field: 'value',
       headerName: t('common.value'),
       flex: 1,
-      renderCell: (params) => formatCurrency.invoke(params.row.current_value),
+      ...(isCashLike ? { minWidth: 210 } : {}),
+      renderCell: (params) => {
+        const value = formatCurrency.invoke(params.row.current_value);
+        const noteParts = isCashLike
+          ? notesByMonth.get(`${params.row.year}-${params.row.month}`)
+          : undefined;
+        if (!noteParts?.length) return value;
+        return (
+          <Box>
+            <Typography variant="body2">{value}</Typography>
+            <CashValuationNoteText parts={noteParts} />
+          </Box>
+        );
+      },
     },
+    ...(isCashLike ? [sourceColumn] : []),
     {
       field: 'validationStatus',
       headerName: t('investments.snapshotStatusLabel'),
-      minWidth: 150,
+      minWidth: isCashLike ? 110 : 150,
       flex: 1,
       renderCell: (params) => {
         const snapshot = params.row as MonthlySnapshot;
@@ -221,7 +325,7 @@ const AssetValueHistoryDrawer = ({
     {
       field: 'actions',
       headerName: t('common.actions'),
-      width: 180,
+      width: isCashLike ? 128 : 180,
       renderCell: (params) => {
         const snapshot = params.row as MonthlySnapshot;
         const isInvalid = snapshot.validation_status === 'invalid';
@@ -245,6 +349,20 @@ const AssetValueHistoryDrawer = ({
                 </IconButton>
               </span>
             </Tooltip>
+            {isCashLike && isTypedSource(snapshot.valuation_source) && (
+              <Tooltip title={t('investments.cashValuation.useCalculated')}>
+                <span>
+                  <IconButton
+                    aria-label={t('investments.cashValuation.useCalculated')}
+                    color="primary"
+                    disabled={restoreCalculatedValueRequest.isPending}
+                    onClick={() => handleRestoreCalculatedValue(snapshot)}
+                  >
+                    <Calculate />
+                  </IconButton>
+                </span>
+              </Tooltip>
+            )}
             {snapshot.validation_status !== 'valid' && !isInvalid && (
               <Button
                 disabled={updateAssetValueRequest.isPending}
@@ -276,7 +394,7 @@ const AssetValueHistoryDrawer = ({
   return (
     <>
       <Drawer anchor="right" open={isOpen} onClose={onClose}>
-        <Box sx={{ width: { xs: '100vw', sm: 540 }, p: 2 }}>
+        <Box sx={{ width: { xs: '100vw', sm: isCashLike ? 720 : 540 }, p: 2 }}>
           <Box
             sx={{
               display: 'flex',
@@ -296,6 +414,27 @@ const AssetValueHistoryDrawer = ({
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             {t('investments.valueHistoryDescription')}
           </Typography>
+
+          {isCashLike && (
+            <Alert
+              severity="info"
+              variant="outlined"
+              icon={<ReceiptLong />}
+              sx={{ mb: 2 }}
+              action={
+                <Button
+                  color="inherit"
+                  size="small"
+                  sx={{ whiteSpace: 'nowrap' }}
+                  onClick={() => setIsCashValuationOpen(true)}
+                >
+                  {t('investments.cashValuation.updatePastMonths')}
+                </Button>
+              }
+            >
+              {t('investments.cashValuation.drawerAlert')}
+            </Alert>
+          )}
 
           <FormControlLabel
             control={
@@ -329,6 +468,15 @@ const AssetValueHistoryDrawer = ({
           currentValue={editingSnapshot.current_value}
           month={editingSnapshot.month}
           year={editingSnapshot.year}
+          isCashLike={isCashLike}
+        />
+      )}
+      {isCashValuationOpen && (
+        <CashValuationDialog
+          isOpen={isCashValuationOpen}
+          onClose={() => setIsCashValuationOpen(false)}
+          assetId={assetId}
+          assetName={assetName}
         />
       )}
       {deletingSnapshot && (
