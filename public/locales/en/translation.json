@@ -1528,6 +1528,11 @@
       "title": "Use MyFin from your AI assistant",
       "body": "Connect the assistant you already use, such as Claude or ChatGPT, and ask things like how much you spent on restaurants this year. You choose read-only or full access for each connection. This works through MCP, now in beta: turn it on in your profile, if your server has it enabled.",
       "cta": "Set it up in Profile"
+    },
+    "cashLikeAssets": {
+      "title": "Savings accounts that value themselves",
+      "body": "Set a savings account or term deposit to get its value from transactions, and MyFin works out each month's value from money in, interest, money out and costs. No more typing a value every month. A value you enter yourself always wins. Edit an asset to turn it on.",
+      "cta": "Go to assets"
     }
   }
 }

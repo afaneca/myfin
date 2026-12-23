@@ -1528,6 +1528,11 @@
       "title": "Usar o MyFin a partir do assistente de IA",
       "body": "Basta ligar o assistente que já usa, como o Claude ou o ChatGPT, e perguntar, por exemplo, quanto gastou em restaurantes este ano. Cada ligação pode ter acesso só de leitura ou acesso total. Funciona através do MCP, ainda em versão beta, e ativa-se no perfil, se o servidor o permitir.",
       "cta": "Configurar no perfil"
+    },
+    "cashLikeAssets": {
+      "title": "Contas poupança que se valorizam sozinhas",
+      "body": "Configure uma conta poupança ou depósito a prazo para ser valorizado pelas transações, e o MyFin calcula o valor de cada mês a partir de entradas, juros, saídas e custos. Deixa de ser preciso indicar um valor todos os meses. Um valor inserido manualmente prevalece sempre. Edite um ativo para ativar.",
+      "cta": "Ir para ativos"
     }
   }
 }

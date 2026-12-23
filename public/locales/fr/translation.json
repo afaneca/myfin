@@ -1488,6 +1488,11 @@
       "title": "Utilisez MyFin depuis votre assistant IA",
       "body": "Connectez l'assistant que vous utilisez déjà, comme Claude ou ChatGPT, et demandez-lui par exemple combien vous avez dépensé en restaurants cette année. Vous choisissez un accès en lecture seule ou complet pour chaque connexion. Cela passe par le MCP, en version bêta : activez-le dans votre profil, si votre serveur le permet.",
       "cta": "Configurer dans le profil"
+    },
+    "cashLikeAssets": {
+      "title": "Des comptes d'épargne qui se valorisent seuls",
+      "body": "Réglez un compte d'épargne ou un dépôt à terme pour qu'il soit valorisé depuis les transactions, et MyFin calcule la valeur de chaque mois à partir des entrées, intérêts, sorties et frais. Plus besoin de saisir une valeur chaque mois. Une valeur saisie manuellement a toujours la priorité. Modifiez un actif pour l'activer.",
+      "cta": "Voir les actifs"
     }
   }
 }
