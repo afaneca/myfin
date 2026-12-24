@@ -1,51 +1,39 @@
-# Development Guide
+# Development guide
 
-## Runtime environment
+## Setup
 
-This repository is developed inside WSL, not the Windows PowerShell runtime. Automation launched
-from Windows may start in PowerShell or from a UNC path; run Node.js, npm, Vite, TypeScript, Biome,
-and Git commands through WSL in that situation:
+The app is developed on Linux or WSL with Node.js 22. On Windows, run the commands inside WSL, because PowerShell usually doesn't have this project's Node tools. If `rg` inside WSL fails with a permission error, it is a Windows binary: use `find` and `grep`.
 
-```powershell
-wsl -d Ubuntu-26.04 -- bash -lc "cd ~/projects/myfin-web && <command>"
-```
+1. `npm install` (the project uses npm and commits `package-lock.json`).
+2. Copy `.env.example` to `.env` and set `VITE_MYFIN_BASE_API_URL` to your API.
 
-Do not spend time checking whether PowerShell has `npm` available. It does not for this project
-context; use WSL immediately.
+## Commands
 
-If `rg` in WSL resolves to a Windows-injected binary and fails with a permission error, use a
-native `/usr/bin/rg` when available or fall back to `find` and `grep`.
+| Command | What it does |
+| --- | --- |
+| `npm run dev -- --host 0.0.0.0` | Development server with the API from `.env` |
+| `npm run dev:sandbox` | Development server on port 5180 against the API sandbox on port 3011 |
+| `npm run lint` | Biome lint |
+| `npm run build` | Type check and production build |
+| `npm run preview -- --host 0.0.0.0` | Build and serve the production build |
 
-## Project commands
+### Sandbox
 
-Run commands from the repository root. The project uses npm and commits `package-lock.json`.
-
-- Install dependencies only when needed: `npm install`
-- Start the development server: `npm run dev -- --host 0.0.0.0`
-- Run lint checks: `npm run lint`
-- Run the production build and TypeScript checks: `npm run build`
-- Preview the production build: `npm run preview -- --host 0.0.0.0`
+`npm run dev:sandbox` uses `.env.sandbox`, which points the app at `http://localhost:3011`. Start the API sandbox first with `npm run dev:sandbox` in myfin-api. It has a throwaway database and the demo account `demo` / `demo1234`.
 
 ## Verification
 
-After meaningful code changes, run `npm run lint` and `npm run build`. Prefer the smallest
-additional checks that exercise the changed behavior.
+After code changes, run `npm run lint` and `npm run build`. For UI changes, also check the screen in a browser, ideally against the sandbox. Report any check you couldn't run and why.
 
-For UI-facing changes, start Vite from WSL and inspect the affected route in a browser when
-practical. Report any verification step that could not be completed and explain why.
+## Branches and pull requests
 
-## Git and releases
+The repository uses GitHub flow. `master` is the only long-lived branch, and every merge to it deploys to the production server.
 
-The repo uses GitHub flow: `master` is the only long-lived branch and it deploys to the production
-server on every merge.
-
-- Create branches from `origin/master` without upstream tracking, e.g.
-  `git fetch && git switch --no-track -c 123-short-slug origin/master`. Name them
-  `<issue id>-slug` when there is an issue, otherwise `fix/...`, `feature/...` or `chore/...`.
+- Branch from `origin/master` without upstream tracking: `git fetch && git switch --no-track -c 123-short-slug origin/master`. Name branches `<issue id>-slug` when there is an issue, otherwise `fix/…`, `feature/…` or `chore/…`.
+- Commit messages: `[#123] <type>: what changed`, with an optional issue prefix and the type `feature`, `fix`, `chore` or `doc`.
 - Open pull requests against `master`. The `lint` and `build` checks must pass before merging.
-- Releases: bump the version in a dedicated PR (`npm version X.Y.Z --no-git-tag-version` plus
-  `ARG VERSION` in the `Dockerfile`), merge it, then publish the Release Drafter draft. Publishing
-  creates the `X.Y.Z` tag, which builds the Docker image. Do not bump the version in feature PRs.
-- Deploys from `master` show the version with the short commit hash in the profile page, e.g.
-  `10.10.0+abc1234`, because the deploy workflow sets `VITE_BUILD_COMMIT`. Local builds and
-  Docker images show only the version.
+
+## Releases
+
+- Bump the version in a dedicated pull request (`npm version X.Y.Z --no-git-tag-version` plus `ARG VERSION` in the `Dockerfile`), merge it, then publish the Release Drafter draft. Publishing creates the `X.Y.Z` tag, which builds the Docker image. Don't bump the version in feature pull requests.
+- Deploys from `master` show the version with the short commit hash on the profile page, such as `10.10.0+abc1234`, because the deploy workflow sets `VITE_BUILD_COMMIT`. Local builds and Docker images show only the version.
