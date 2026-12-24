@@ -1,39 +1,4 @@
 import {
-  Alert,
-  Avatar,
-  Box,
-  Card,
-  CardActionArea,
-  DialogContent,
-  MenuItem,
-  Stack,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material';
-import { useLoading } from '../../../providers/LoadingProvider.tsx';
-import {
-  AlertSeverity,
-  useSnackbar,
-} from '../../../providers/SnackbarProvider.tsx';
-import { Trans, useTranslation } from 'react-i18next';
-import React, { useEffect, useReducer } from 'react';
-import {
-  AssetType,
-  AssetValuationMode,
-  InvestAsset,
-} from '../../../services/invest/investServices.ts';
-import {
-  useAddAsset,
-  useEditAsset,
-  useGetCashValuationPreview,
-} from '../../../services/invest/investHooks.ts';
-import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import Grid from '@mui/material/Grid';
-import InputAdornment from '@mui/material/InputAdornment';
-import {
   AccountBalanceWalletOutlined,
   Business,
   ConfirmationNumber,
@@ -43,12 +8,51 @@ import {
   RadioButtonUnchecked,
   ReceiptLong,
   Send,
+  ShowChart,
   Undo,
 } from '@mui/icons-material';
-import TextField from '@mui/material/TextField';
+import {
+  Alert,
+  Avatar,
+  alpha,
+  Box,
+  Card,
+  CardActionArea,
+  DialogContent,
+  MenuItem,
+  Stack,
+  Typography,
+  useTheme,
+} from '@mui/material';
 import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
+import DialogTitle from '@mui/material/DialogTitle';
+import Grid from '@mui/material/Grid';
+import InputAdornment from '@mui/material/InputAdornment';
+import TextField from '@mui/material/TextField';
+import React, { useEffect, useReducer, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import { useLoading } from '../../../providers/LoadingProvider.tsx';
+import {
+  AlertSeverity,
+  useSnackbar,
+} from '../../../providers/SnackbarProvider.tsx';
+import {
+  useAddAsset,
+  useEditAsset,
+  useGetCashValuationPreview,
+  useGetMarketStatus,
+} from '../../../services/invest/investHooks.ts';
+import {
+  AssetType,
+  AssetValuationMode,
+  InvestAsset,
+  PRICE_ELIGIBLE_ASSET_TYPES,
+} from '../../../services/invest/investServices.ts';
+import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import { useGetLocalizedAssetType } from '../InvestUtilHooks.ts';
+import MarketSymbolField from './MarketSymbolField.tsx';
 
 type UiState = {
   isLoading: boolean;
@@ -57,6 +61,7 @@ type UiState = {
   tickerInput: string;
   typeInput?: AssetType;
   valuationModeInput: AssetValuationMode;
+  priceSymbolInput: string | null;
 };
 
 const enum StateActionType {
@@ -68,6 +73,7 @@ const enum StateActionType {
   TickerUpdated,
   TypeUpdated,
   ValuationModeUpdated,
+  PriceSymbolUpdated,
 }
 
 type StateAction =
@@ -81,7 +87,8 @@ type StateAction =
   | {
       type: StateActionType.ValuationModeUpdated;
       payload: AssetValuationMode;
-    };
+    }
+  | { type: StateActionType.PriceSymbolUpdated; payload: string | null };
 
 const createInitialState = (args: {
   asset: InvestAsset | undefined;
@@ -93,6 +100,7 @@ const createInitialState = (args: {
     tickerInput: args.asset?.ticker ?? '',
     typeInput: args.asset?.type,
     valuationModeInput: args.asset?.valuation_mode ?? 'manual',
+    priceSymbolInput: args.asset?.price_symbol ?? null,
   };
 };
 
@@ -134,6 +142,11 @@ const reduceState = (prevState: UiState, action: StateAction): UiState => {
         ...prevState,
         valuationModeInput: action.payload,
       };
+    case StateActionType.PriceSymbolUpdated:
+      return {
+        ...prevState,
+        priceSymbolInput: action.payload,
+      };
   }
 };
 
@@ -143,8 +156,14 @@ type Props = {
   onSuccess: () => void;
   onNegativeClick: () => void;
   asset: InvestAsset | undefined;
-  /** Called instead of onSuccess when an existing asset with transactions was switched to cash-like. */
-  onCashModeEnabled?: (asset: InvestAsset) => void;
+  /**
+   * Called instead of onSuccess when an existing asset with history was switched to a mode where
+   * MyFin works out the value (cash-like or market price), so past months can be filled in.
+   */
+  onValuationModeEnabled?: (
+    asset: InvestAsset,
+    mode: Exclude<AssetValuationMode, 'manual'>,
+  ) => void;
 };
 
 const AddEditInvestAssetDialog = (props: Props) => {
@@ -181,6 +200,32 @@ const AddEditInvestAssetDialog = (props: Props) => {
     ? cashPreview.data?.current_value
     : null;
 
+  const marketStatus = useGetMarketStatus();
+  const isPriceEligible =
+    state.typeInput != null &&
+    PRICE_ELIGIBLE_ASSET_TYPES.includes(state.typeInput);
+  const showPriceOption =
+    (!!marketStatus.data?.enabled && isPriceEligible) ||
+    props.asset?.valuation_mode === 'price';
+  const isPriceMode = state.valuationModeInput === 'price';
+  const [isSymbolValid, setSymbolValid] = useState(false);
+  const isSwitchingToPrice =
+    props.asset != null &&
+    isPriceMode &&
+    (props.asset.valuation_mode !== 'price' ||
+      props.asset.price_symbol !== state.priceSymbolInput);
+  const canSave = !isPriceMode || (isPriceEligible && isSymbolValid);
+
+  // Market price is only for ETFs, stocks, crypto and funds.
+  useEffect(() => {
+    if (isPriceMode && state.typeInput != null && !isPriceEligible) {
+      dispatch({
+        type: StateActionType.ValuationModeUpdated,
+        payload: 'manual',
+      });
+    }
+  }, [state.typeInput]);
+
   // Loading
   useEffect(() => {
     if (state.isLoading) {
@@ -208,14 +253,24 @@ const AddEditInvestAssetDialog = (props: Props) => {
       type: StateActionType.RequestSuccess,
     });
     const hasHistory = (cashPreview.data?.months.length ?? 0) > 0;
+    const hasTransactions =
+      Number(props.asset?.invested_value ?? 0) > 0 ||
+      Number(props.asset?.units ?? 0) > 0;
     setTimeout(() => {
       if (
         isSwitchingToCash &&
         hasHistory &&
         props.asset &&
-        props.onCashModeEnabled
+        props.onValuationModeEnabled
       ) {
-        props.onCashModeEnabled(props.asset);
+        props.onValuationModeEnabled(props.asset, 'cash');
+      } else if (
+        isSwitchingToPrice &&
+        hasTransactions &&
+        props.asset &&
+        props.onValuationModeEnabled
+      ) {
+        props.onValuationModeEnabled(props.asset, 'price');
       } else {
         props.onSuccess();
       }
@@ -233,7 +288,12 @@ const AddEditInvestAssetDialog = (props: Props) => {
           component: 'form',
           onSubmit: (event: React.FormEvent<HTMLFormElement>) => {
             event.preventDefault();
+            if (!canSave) return;
             dispatch({ type: StateActionType.RequestStarted });
+            const priceSymbol =
+              isPriceMode && state.priceSymbolInput
+                ? state.priceSymbolInput
+                : undefined;
             if (isEditForm && props.asset) {
               // Update
               editAssetRequest.mutate({
@@ -247,6 +307,7 @@ const AddEditInvestAssetDialog = (props: Props) => {
                   state.valuationModeInput !== 'manual'
                     ? state.valuationModeInput
                     : undefined,
+                price_symbol: priceSymbol,
                 asset_id: props.asset!.asset_id,
               });
             } else {
@@ -260,6 +321,7 @@ const AddEditInvestAssetDialog = (props: Props) => {
                   state.valuationModeInput !== 'manual'
                     ? state.valuationModeInput
                     : undefined,
+                price_symbol: priceSymbol,
               });
             }
           },
@@ -445,94 +507,122 @@ const AddEditInvestAssetDialog = (props: Props) => {
                       title: t('investments.cashValuation.modeCash'),
                       description: t('investments.cashValuation.modeCashHelp'),
                     },
+                    {
+                      mode: 'price',
+                      icon: <ShowChart />,
+                      title: t('investments.marketValuation.modeMarket'),
+                      description: t(
+                        'investments.marketValuation.modeMarketHelp',
+                      ),
+                    },
                   ] as const
-                ).map((option) => {
-                  const selected = state.valuationModeInput === option.mode;
-                  return (
-                    <Grid key={option.mode} size={{ xs: 12, sm: 6 }}>
-                      <Card
-                        variant="outlined"
-                        sx={{
-                          height: '100%',
-                          borderColor: selected ? 'primary.main' : 'divider',
-                          bgcolor: selected
-                            ? alpha(theme.palette.primary.main, 0.08)
-                            : 'transparent',
-                          transition:
-                            'border-color 120ms, background-color 120ms',
-                        }}
+                )
+                  .filter(
+                    (option) => option.mode !== 'price' || showPriceOption,
+                  )
+                  .map((option, _index, shown) => {
+                    const selected = state.valuationModeInput === option.mode;
+                    return (
+                      <Grid
+                        key={option.mode}
+                        size={{ xs: 12, sm: shown.length === 3 ? 4 : 6 }}
                       >
-                        <CardActionArea
-                          role="radio"
-                          aria-checked={selected}
+                        <Card
+                          variant="outlined"
                           sx={{
                             height: '100%',
-                            p: 2,
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            justifyContent: 'flex-start',
+                            borderColor: selected ? 'primary.main' : 'divider',
+                            bgcolor: selected
+                              ? alpha(theme.palette.primary.main, 0.08)
+                              : 'transparent',
+                            transition:
+                              'border-color 120ms, background-color 120ms',
                           }}
-                          onClick={() =>
-                            dispatch({
-                              type: StateActionType.ValuationModeUpdated,
-                              payload: option.mode,
-                            })
-                          }
                         >
-                          <Stack
-                            direction="row"
-                            spacing={1.5}
-                            alignItems="flex-start"
-                            sx={{ width: '100%' }}
+                          <CardActionArea
+                            role="radio"
+                            aria-checked={selected}
+                            sx={{
+                              height: '100%',
+                              p: 2,
+                              display: 'flex',
+                              alignItems: 'flex-start',
+                              justifyContent: 'flex-start',
+                            }}
+                            onClick={() =>
+                              dispatch({
+                                type: StateActionType.ValuationModeUpdated,
+                                payload: option.mode,
+                              })
+                            }
                           >
-                            <Avatar
-                              sx={{
-                                width: 36,
-                                height: 36,
-                                bgcolor: selected
-                                  ? 'primary.main'
-                                  : 'action.selected',
-                                color: selected
-                                  ? 'primary.contrastText'
-                                  : 'text.secondary',
-                              }}
+                            <Stack
+                              direction="row"
+                              spacing={1.5}
+                              alignItems="flex-start"
+                              sx={{ width: '100%' }}
                             >
-                              {option.icon}
-                            </Avatar>
-                            <Box sx={{ flex: 1 }}>
-                              <Typography
-                                variant="subtitle2"
-                                sx={{ fontWeight: 700 }}
+                              <Avatar
+                                sx={{
+                                  width: 36,
+                                  height: 36,
+                                  bgcolor: selected
+                                    ? 'primary.main'
+                                    : 'action.selected',
+                                  color: selected
+                                    ? 'primary.contrastText'
+                                    : 'text.secondary',
+                                }}
                               >
-                                {option.title}
-                              </Typography>
-                              <Typography
-                                variant="body2"
-                                color="text.secondary"
-                              >
-                                {option.description}
-                              </Typography>
-                            </Box>
-                            {selected ? (
-                              <RadioButtonChecked
-                                color="primary"
-                                fontSize="small"
-                              />
-                            ) : (
-                              <RadioButtonUnchecked
-                                color="action"
-                                fontSize="small"
-                              />
-                            )}
-                          </Stack>
-                        </CardActionArea>
-                      </Card>
-                    </Grid>
-                  );
-                })}
+                                {option.icon}
+                              </Avatar>
+                              <Box sx={{ flex: 1 }}>
+                                <Typography
+                                  variant="subtitle2"
+                                  sx={{ fontWeight: 700 }}
+                                >
+                                  {option.title}
+                                </Typography>
+                                <Typography
+                                  variant="body2"
+                                  color="text.secondary"
+                                >
+                                  {option.description}
+                                </Typography>
+                              </Box>
+                              {selected ? (
+                                <RadioButtonChecked
+                                  color="primary"
+                                  fontSize="small"
+                                />
+                              ) : (
+                                <RadioButtonUnchecked
+                                  color="action"
+                                  fontSize="small"
+                                />
+                              )}
+                            </Stack>
+                          </CardActionArea>
+                        </Card>
+                      </Grid>
+                    );
+                  })}
               </Grid>
             </Box>
-            {state.valuationModeInput === 'cash' && (
+            {isPriceMode && (
+              <MarketSymbolField
+                symbol={state.priceSymbolInput}
+                onSymbolChange={(symbol) =>
+                  dispatch({
+                    type: StateActionType.PriceSymbolUpdated,
+                    payload: symbol,
+                  })
+                }
+                onValidityChange={setSymbolValid}
+                units={Number(props.asset?.units ?? 0)}
+              />
+            )}
+            {state.valuationModeInput !== 'manual' && (
               <Typography
                 variant="caption"
                 color="text.secondary"
@@ -560,7 +650,12 @@ const AddEditInvestAssetDialog = (props: Props) => {
         >
           {t('common.cancel')}
         </Button>
-        <Button variant="contained" startIcon={<Send />} type="submit">
+        <Button
+          variant="contained"
+          startIcon={<Send />}
+          type="submit"
+          disabled={!canSave}
+        >
           {t(isEditForm ? 'common.edit' : 'common.add')}
         </Button>
       </DialogActions>

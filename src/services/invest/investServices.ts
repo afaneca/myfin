@@ -106,7 +106,16 @@ export type ValuationSource =
   | 'legacy'
   | 'auto';
 
-export type AssetValuationMode = 'manual' | 'cash';
+export type AssetValuationMode = 'manual' | 'cash' | 'price';
+
+/** Asset types that can follow a market price. */
+export const PRICE_ELIGIBLE_ASSET_TYPES: ReadonlyArray<AssetType> = [
+  AssetType.Etf,
+  AssetType.Stocks,
+  AssetType.Crypto,
+  AssetType.IndexFunds,
+  AssetType.InvestmentFunds,
+];
 
 export type MonthlySnapshot = {
   asset_broker: string;
@@ -119,6 +128,8 @@ export type MonthlySnapshot = {
   units: number;
   year: number;
   valuation_source: ValuationSource;
+  /** The market close behind the month's value, for market-priced assets. */
+  price_used?: number | null;
   validation_status: 'valid' | 'invalid' | 'needs_valuation' | 'suspicious';
   validation_reasons: Array<
     | 'before_first_activity'
@@ -139,6 +150,15 @@ export type InvestAsset = {
   net_cash_invested?: number;
   last_valuation_month?: string | null;
   valuation_mode?: AssetValuationMode;
+  price_symbol?: string | null;
+  price_currency?: string | null;
+  /** 'ok', 'split' (a split since the asset was linked) or 'not_found'. */
+  price_status?: string | null;
+  /** When the price was last updated (unix seconds). */
+  price_synced_at?: number | null;
+  /** The price hasn't been updated for a few days. */
+  price_stale?: boolean;
+  price_split?: MarketSplit | null;
   valuation_warning?:
     | 'sold_out_with_value'
     | 'units_changed_since_valuation'
@@ -227,6 +247,7 @@ export type AddAssetRequest = {
   ticker: string;
   broker: string;
   valuation_mode?: AssetValuationMode;
+  price_symbol?: string;
 };
 
 const addAsset = (request: AddAssetRequest) => {
@@ -244,8 +265,88 @@ const editAsset = (request: EditAssetRequest) => {
     ticker: request.ticker,
     broker: request.broker,
     valuation_mode: request.valuation_mode,
+    price_symbol: request.price_symbol,
   });
 };
+
+export type MarketSplit = {
+  date: string;
+  numerator: number;
+  denominator: number;
+};
+
+export type MarketSymbol = {
+  symbol: string;
+  name: string | null;
+  exchange: string | null;
+  type: string | null;
+};
+
+export type MarketQuote = MarketSymbol & {
+  currency: string;
+  price: number;
+  /** YYYY-MM-DD */
+  date: string;
+  main_currency: string;
+  currency_matches: boolean;
+};
+
+export type MarketValuationMonth = {
+  month: number;
+  year: number;
+  current_value: number | null;
+  current_source: ValuationSource | null;
+  units: number;
+  price: number | null;
+  computed_value: number | null;
+  result: 'add' | 'replace' | 'keep' | 'missing';
+};
+
+export type MarketValuationPreview = {
+  asset_id: bigint;
+  symbol: string;
+  currency: string;
+  first_month: number | null;
+  first_year: number | null;
+  months: MarketValuationMonth[];
+  add_count: number;
+  replace_count: number;
+  keep_count: number;
+  missing_count: number;
+  typed_count: number;
+  current_value: number | null;
+  splits: MarketSplit[];
+};
+
+const getMarketStatus = () =>
+  axios.get<{ enabled: boolean; provider: string }>(
+    'invest/assets/market/status',
+  );
+
+const searchMarketSymbols = (query: string) =>
+  axios.get<MarketSymbol[]>('invest/assets/market/search', {
+    params: { q: query },
+  });
+
+const getMarketQuote = (symbol: string) =>
+  axios.get<MarketQuote>('invest/assets/market/quote', {
+    params: { symbol },
+  });
+
+const getMarketValuationPreview = (assetId: bigint, replaceTyped = false) =>
+  axios.post<MarketValuationPreview>(
+    `invest/assets/${assetId}/market-valuation/preview`,
+    { replace_typed: replaceTyped },
+  );
+
+const applyMarketValuation = (assetId: bigint, replaceTyped = false) =>
+  axios.post<MarketValuationPreview & { months_written: number }>(
+    `invest/assets/${assetId}/market-valuation/apply`,
+    { replace_typed: replaceTyped },
+  );
+
+const dismissMarketSplit = (assetId: bigint) =>
+  axios.post<string>(`invest/assets/${assetId}/market-split/dismiss`);
 
 export type CashValuationNote = {
   interest: number;
@@ -513,6 +614,12 @@ export default {
   getCashValuationPreview,
   applyCashValuation,
   restoreCalculatedAssetValue,
+  getMarketStatus,
+  searchMarketSymbols,
+  getMarketQuote,
+  getMarketValuationPreview,
+  applyMarketValuation,
+  dismissMarketSplit,
   getTransactions,
   addTransaction,
   editTransaction,

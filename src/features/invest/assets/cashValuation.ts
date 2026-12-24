@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import type {
+  AssetValuationMode,
   CashValuationNote,
   ValuationSource,
 } from '../../../services/invest/investServices.ts';
@@ -37,10 +38,13 @@ export const isTypedSource = (source: ValuationSource | null | undefined) =>
 export const getValuationSourceLabel = (
   t: TFunction,
   source: ValuationSource | null | undefined,
+  mode?: AssetValuationMode,
 ) => {
   if (!source) return t('investments.cashValuation.sourceNone');
   if (isTypedSource(source)) return t('investments.cashValuation.sourceManual');
   if (source === 'auto')
-    return t('investments.cashValuation.sourceTransactions');
+    return mode === 'price'
+      ? t('investments.marketValuation.sourceMarket')
+      : t('investments.cashValuation.sourceTransactions');
   return t('investments.cashValuation.sourceCarried');
 };
