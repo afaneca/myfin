@@ -1302,6 +1302,41 @@
       "noteOut": "−{{amount}} saída",
       "noteFees": "−{{amount}} taxas",
       "typedWinsNote": "Um valor que indique num mês, no histórico de valor, prevalece sempre."
+    },
+    "marketValuation": {
+      "modeMarket": "Preço de mercado",
+      "modeMarketHelp": "Preço diário do Yahoo Finance × as suas unidades. Para ETFs, ações e cripto.",
+      "symbolLabel": "Símbolo no Yahoo Finance",
+      "symbolHelp": "Pesquise por ticker ou nome. Escolha a cotação que realmente comprou.",
+      "symbolNoResults": "Não foram encontradas cotações",
+      "symbolSearching": "A pesquisar…",
+      "symbolSearchError": "Não foi possível pesquisar no Yahoo Finance agora. Tente daqui a pouco.",
+      "priceAlert": "Último preço {{price}} em {{exchange}}, {{date}}. Com {{units}} unidades, o valor hoje é {{value}}. Depois de guardar, pode preencher os meses anteriores.",
+      "priceAlertNoUnits": "Último preço {{price}} em {{exchange}}, {{date}}. O valor passa a seguir este preço quando adicionar transações.",
+      "currencyMismatch": "Esta cotação está em {{currency}} e a sua moeda é {{mainCurrency}}. Escolha uma cotação em {{mainCurrency}}, muitas vezes noutra bolsa.",
+      "quoteError": "Não foi possível obter um preço para este símbolo no Yahoo Finance. Tente de novo ou escolha outra cotação.",
+      "listTooltip": "Preço de mercado do Yahoo Finance ({{symbol}}), atualizado a {{date}}",
+      "staleTooltip": "Não foi possível obter um preço do Yahoo Finance desde {{date}}. Mostra o último preço. O MyFin tenta de novo todos os dias.",
+      "notFoundTooltip": "O Yahoo Finance já não tem preço para {{symbol}}. Mostra o último preço. Edite o ativo para escolher outra cotação.",
+      "splitWarning": "{{symbol}} fez um split de {{ratio}} a {{date}}. Adicione as novas unidades.",
+      "splitDismiss": "As unidades estão certas",
+      "drawerAlert": "Valorizado pelo preço de {{symbol}} no Yahoo Finance, atualizado a {{date}}. Um valor inserido manualmente num mês é mantido. Use o botão do gráfico nesse mês para voltar ao valor de mercado.",
+      "fillPastMonths": "Preencher meses anteriores",
+      "sourceMarketShort": "Mercado",
+      "sourceMarket": "Preço de mercado",
+      "valueCaption": "{{units}} × {{price}}",
+      "marketCaption": "Mercado {{value}}",
+      "useMarketValue": "Usar valor de mercado",
+      "useMarketValueSuccess": "Voltou ao valor de mercado.",
+      "pastMonthsTitle": "Preencher meses anteriores de {{name}}",
+      "pastMonthsIntro": "Estes são os preços de fim de mês de {{symbol}} no Yahoo Finance, vezes as unidades que tinha, desde {{month}}. Nada muda até aplicar.",
+      "colMarketValue": "Valor de mercado",
+      "colMarketCaption": "unidades × preço",
+      "resultMissing": "Sem preço",
+      "missingNote_one": "{{count}} mês não tem preço no Yahoo Finance e fica como está.",
+      "missingNote_other": "{{count}} meses não têm preço no Yahoo Finance e ficam como estão.",
+      "splitsNote": "{{symbol}} fez splits neste período ({{splits}}). Confirme que as suas unidades estão certas.",
+      "applySuccess": "Meses anteriores preenchidos com preços de mercado."
     }
   },
   "stats": {
@@ -1534,6 +1569,11 @@
     "cashLikeAssets": {
       "title": "Contas poupança que se valorizam sozinhas",
       "body": "Configure uma conta poupança ou depósito a prazo para ser valorizado pelas transações, e o MyFin calcula o valor de cada mês a partir de entradas, juros, saídas e custos. Deixa de ser preciso indicar um valor todos os meses. Um valor inserido manualmente prevalece sempre. Edite um ativo para ativar.",
+      "cta": "Ir para ativos"
+    },
+    "marketPriceAssets": {
+      "title": "ETFs, ações e cripto ao preço de mercado",
+      "body": "Associe um ETF, ação ou cripto ao seu símbolo no Yahoo Finance, e o MyFin valoriza-o todos os dias pelo preço de mercado vezes as suas unidades. Preencha os meses anteriores de uma vez a partir do histórico de valor. Um valor inserido manualmente prevalece sempre. Edite um ativo para ativar.",
       "cta": "Ir para ativos"
     }
   }

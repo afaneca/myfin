@@ -5,6 +5,7 @@ import {
   Delete,
   Edit,
   ReceiptLong,
+  ShowChart,
 } from '@mui/icons-material';
 import {
   Alert,
@@ -28,6 +29,7 @@ import {
   useSnackbar,
 } from '../../../providers/SnackbarProvider.tsx';
 import {
+  useDismissMarketSplit,
   useGetAssets,
   useGetCashValuationPreview,
   useGetInvestStats,
@@ -40,6 +42,13 @@ import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import CashValuationDialog from './CashValuationDialog.tsx';
 import CashValuationNoteText from './CashValuationNoteText.tsx';
 import { getCashValuationNoteParts, isTypedSource } from './cashValuation.ts';
+import MarketValuationDialog from './MarketValuationDialog.tsx';
+import {
+  formatMarketDate,
+  formatMarketPrice,
+  formatMarketTimestamp,
+  formatUnits,
+} from './marketValuation.ts';
 import UpdateAssetValueDialog from './UpdateAssetValueDialog.tsx';
 
 type Props = {
@@ -63,15 +72,27 @@ const AssetValueHistoryDrawer = ({
   highlightMonth,
   highlightYear,
 }: Props) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const formatCurrency = useFormatNumberAsCurrency();
   const snackbar = useSnackbar();
 
   const { data: statsData, isFetching } = useGetInvestStats();
   const { data: assets } = useGetAssets();
-  const isCashLike =
-    assets?.find((asset) => String(asset.asset_id) === String(assetId))
-      ?.valuation_mode === 'cash';
+  const asset = assets?.find(
+    (item) => String(item.asset_id) === String(assetId),
+  );
+  const isCashLike = asset?.valuation_mode === 'cash';
+  const isMarket = asset?.valuation_mode === 'price' && !!asset.price_symbol;
+  /** MyFin works out this asset's value, so the source of each month matters. */
+  const isComputed = isCashLike || isMarket;
+  const dismissSplitRequest = useDismissMarketSplit();
+  const formatPrice = (price: number) =>
+    formatMarketPrice(
+      price,
+      formatCurrency.invoke,
+      asset?.price_currency || 'EUR',
+      i18n.language,
+    );
   const { data: cashPreview } = useGetCashValuationPreview(
     assetId,
     false,
@@ -88,6 +109,7 @@ const AssetValueHistoryDrawer = ({
     [cashPreview, t],
   );
   const [isCashValuationOpen, setIsCashValuationOpen] = useState(false);
+  const [isMarketValuationOpen, setIsMarketValuationOpen] = useState(false);
 
   const [editingSnapshot, setEditingSnapshot] =
     useState<MonthlySnapshot | null>(null);
@@ -189,7 +211,9 @@ const AssetValueHistoryDrawer = ({
           ),
         onSuccess: () =>
           snackbar.showSnackbar(
-            t('investments.cashValuation.useCalculatedSuccess'),
+            isMarket
+              ? t('investments.marketValuation.useMarketValueSuccess')
+              : t('investments.cashValuation.useCalculatedSuccess'),
             AlertSeverity.SUCCESS,
           ),
       },
@@ -245,8 +269,12 @@ const AssetValueHistoryDrawer = ({
             size="small"
             variant="outlined"
             color="primary"
-            icon={<ReceiptLong />}
-            label={t('investments.cashValuation.sourceTransactions')}
+            icon={isMarket ? <ShowChart /> : <ReceiptLong />}
+            label={
+              isMarket
+                ? t('investments.marketValuation.sourceMarketShort')
+                : t('investments.cashValuation.sourceTransactions')
+            }
           />
         );
       }
@@ -273,16 +301,47 @@ const AssetValueHistoryDrawer = ({
     {
       field: 'date',
       headerName: t('common.date'),
-      ...(isCashLike ? { width: 90 } : { flex: 1 }),
+      ...(isComputed ? { width: 90 } : { flex: 1 }),
       renderCell: (params) => `${params.row.month}/${params.row.year}`,
     },
     {
       field: 'value',
       headerName: t('common.value'),
       flex: 1,
-      ...(isCashLike ? { minWidth: 210 } : {}),
+      ...(isComputed ? { minWidth: 210 } : {}),
       renderCell: (params) => {
         const value = formatCurrency.invoke(params.row.current_value);
+        if (isMarket) {
+          const snapshot = params.row as MonthlySnapshot;
+          const units = Number(snapshot.units ?? 0);
+          const price = snapshot.price_used;
+          const caption =
+            price == null || units <= 0
+              ? null
+              : isTypedSource(snapshot.valuation_source)
+                ? t('investments.marketValuation.marketCaption', {
+                    value: formatCurrency.invoke(
+                      Math.round(units * price * 100) / 100,
+                    ),
+                  })
+                : t('investments.marketValuation.valueCaption', {
+                    units: formatUnits(units, i18n.language),
+                    price: formatPrice(price),
+                  });
+          if (!caption) return value;
+          return (
+            <Box>
+              <Typography variant="body2">{value}</Typography>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                component="div"
+              >
+                {caption}
+              </Typography>
+            </Box>
+          );
+        }
         const noteParts = isCashLike
           ? notesByMonth.get(`${params.row.year}-${params.row.month}`)
           : undefined;
@@ -295,11 +354,11 @@ const AssetValueHistoryDrawer = ({
         );
       },
     },
-    ...(isCashLike ? [sourceColumn] : []),
+    ...(isComputed ? [sourceColumn] : []),
     {
       field: 'validationStatus',
       headerName: t('investments.snapshotStatusLabel'),
-      minWidth: isCashLike ? 110 : 150,
+      minWidth: isComputed ? 110 : 150,
       flex: 1,
       renderCell: (params) => {
         const snapshot = params.row as MonthlySnapshot;
@@ -325,7 +384,7 @@ const AssetValueHistoryDrawer = ({
     {
       field: 'actions',
       headerName: t('common.actions'),
-      width: isCashLike ? 128 : 180,
+      width: isComputed ? 128 : 180,
       renderCell: (params) => {
         const snapshot = params.row as MonthlySnapshot;
         const isInvalid = snapshot.validation_status === 'invalid';
@@ -349,16 +408,29 @@ const AssetValueHistoryDrawer = ({
                 </IconButton>
               </span>
             </Tooltip>
-            {isCashLike && isTypedSource(snapshot.valuation_source) && (
-              <Tooltip title={t('investments.cashValuation.useCalculated')}>
+            {isComputed && isTypedSource(snapshot.valuation_source) && (
+              <Tooltip
+                title={
+                  isMarket
+                    ? t('investments.marketValuation.useMarketValue')
+                    : t('investments.cashValuation.useCalculated')
+                }
+              >
                 <span>
                   <IconButton
-                    aria-label={t('investments.cashValuation.useCalculated')}
+                    aria-label={
+                      isMarket
+                        ? t('investments.marketValuation.useMarketValue')
+                        : t('investments.cashValuation.useCalculated')
+                    }
                     color="primary"
-                    disabled={restoreCalculatedValueRequest.isPending}
+                    disabled={
+                      restoreCalculatedValueRequest.isPending ||
+                      (isMarket && snapshot.price_used == null)
+                    }
                     onClick={() => handleRestoreCalculatedValue(snapshot)}
                   >
-                    <Calculate />
+                    {isMarket ? <ShowChart /> : <Calculate />}
                   </IconButton>
                 </span>
               </Tooltip>
@@ -394,7 +466,7 @@ const AssetValueHistoryDrawer = ({
   return (
     <>
       <Drawer anchor="right" open={isOpen} onClose={onClose}>
-        <Box sx={{ width: { xs: '100vw', sm: isCashLike ? 720 : 540 }, p: 2 }}>
+        <Box sx={{ width: { xs: '100vw', sm: isComputed ? 720 : 540 }, p: 2 }}>
           <Box
             sx={{
               display: 'flex',
@@ -435,6 +507,53 @@ const AssetValueHistoryDrawer = ({
               {t('investments.cashValuation.drawerAlert')}
             </Alert>
           )}
+          {isMarket && asset?.price_status === 'split' && asset.price_split && (
+            <Alert
+              severity="warning"
+              variant="outlined"
+              sx={{ mb: 2 }}
+              action={
+                <Button
+                  color="inherit"
+                  size="small"
+                  sx={{ whiteSpace: 'nowrap' }}
+                  disabled={dismissSplitRequest.isPending}
+                  onClick={() => dismissSplitRequest.mutate(assetId)}
+                >
+                  {t('investments.marketValuation.splitDismiss')}
+                </Button>
+              }
+            >
+              {t('investments.marketValuation.splitWarning', {
+                symbol: asset.price_symbol,
+                ratio: `${asset.price_split.numerator}:${asset.price_split.denominator}`,
+                date: formatMarketDate(asset.price_split.date),
+              })}
+            </Alert>
+          )}
+          {isMarket && (
+            <Alert
+              severity="info"
+              variant="outlined"
+              icon={<ShowChart />}
+              sx={{ mb: 2 }}
+              action={
+                <Button
+                  color="inherit"
+                  size="small"
+                  sx={{ whiteSpace: 'nowrap' }}
+                  onClick={() => setIsMarketValuationOpen(true)}
+                >
+                  {t('investments.marketValuation.fillPastMonths')}
+                </Button>
+              }
+            >
+              {t('investments.marketValuation.drawerAlert', {
+                symbol: asset?.price_symbol,
+                date: formatMarketTimestamp(asset?.price_synced_at),
+              })}
+            </Alert>
+          )}
 
           <FormControlLabel
             control={
@@ -468,7 +587,15 @@ const AssetValueHistoryDrawer = ({
           currentValue={editingSnapshot.current_value}
           month={editingSnapshot.month}
           year={editingSnapshot.year}
-          isCashLike={isCashLike}
+          isCashLike={isComputed}
+        />
+      )}
+      {isMarketValuationOpen && (
+        <MarketValuationDialog
+          isOpen={isMarketValuationOpen}
+          onClose={() => setIsMarketValuationOpen(false)}
+          assetId={assetId}
+          assetName={assetName}
         />
       )}
       {isCashValuationOpen && (

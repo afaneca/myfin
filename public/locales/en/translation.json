@@ -1302,6 +1302,41 @@
       "noteOut": "−{{amount}} out",
       "noteFees": "−{{amount}} fees",
       "typedWinsNote": "A value you enter for a month in the value history always wins."
+    },
+    "marketValuation": {
+      "modeMarket": "Market price",
+      "modeMarketHelp": "Daily price from Yahoo Finance × your units. For ETFs, stocks and crypto.",
+      "symbolLabel": "Yahoo Finance symbol",
+      "symbolHelp": "Search by ticker or name. Pick the listing you actually bought.",
+      "symbolNoResults": "No listings found",
+      "symbolSearching": "Searching…",
+      "symbolSearchError": "Couldn't search Yahoo Finance right now. Try again in a moment.",
+      "priceAlert": "Last price {{price}} on {{exchange}}, {{date}}. With {{units}} units, the value today is {{value}}. After saving, you can fill in past months.",
+      "priceAlertNoUnits": "Last price {{price}} on {{exchange}}, {{date}}. The value follows this price once you add transactions.",
+      "currencyMismatch": "This listing is priced in {{currency}} and your currency is {{mainCurrency}}. Pick a listing in {{mainCurrency}}, often on another exchange.",
+      "quoteError": "Couldn't get a price for this symbol from Yahoo Finance. Try again, or pick another listing.",
+      "listTooltip": "Market price from Yahoo Finance ({{symbol}}), updated {{date}}",
+      "staleTooltip": "Couldn't get a price from Yahoo Finance since {{date}}. Showing the last price. MyFin tries again every day.",
+      "notFoundTooltip": "Yahoo Finance no longer has a price for {{symbol}}. Showing the last price. Edit the asset to pick another listing.",
+      "splitWarning": "{{symbol}} split {{ratio}} on {{date}}. Add the new units.",
+      "splitDismiss": "Units are right",
+      "drawerAlert": "Valued from the {{symbol}} price on Yahoo Finance, updated {{date}}. A value you type for a month is kept. Use the chart button on that month to go back to the market value.",
+      "fillPastMonths": "Fill past months",
+      "sourceMarketShort": "Market",
+      "sourceMarket": "Market price",
+      "valueCaption": "{{units}} × {{price}}",
+      "marketCaption": "Market {{value}}",
+      "useMarketValue": "Use market value",
+      "useMarketValueSuccess": "Back to the market value.",
+      "pastMonthsTitle": "Fill past months for {{name}}",
+      "pastMonthsIntro": "These are month-end prices for {{symbol}} from Yahoo Finance, times the units you held, from {{month}}. Nothing changes until you apply.",
+      "colMarketValue": "Market value",
+      "colMarketCaption": "units × price",
+      "resultMissing": "No price",
+      "missingNote_one": "{{count}} month has no price on Yahoo Finance and stays as it is.",
+      "missingNote_other": "{{count}} months have no price on Yahoo Finance and stay as they are.",
+      "splitsNote": "{{symbol}} split during this time ({{splits}}). Check that your units match.",
+      "applySuccess": "Past months filled from market prices."
     }
   },
   "stats": {
@@ -1534,6 +1569,11 @@
     "cashLikeAssets": {
       "title": "Savings accounts that value themselves",
       "body": "Set a savings account or term deposit to get its value from transactions, and MyFin works out each month's value from money in, interest, money out and costs. No more typing a value every month. A value you enter yourself always wins. Edit an asset to turn it on.",
+      "cta": "Go to assets"
+    },
+    "marketPriceAssets": {
+      "title": "ETFs, stocks and crypto at market price",
+      "body": "Link an ETF, stock or crypto to its Yahoo Finance symbol, and MyFin values it every day from the market price times your units. Fill past months in one go from the value history. A value you enter yourself always wins. Edit an asset to turn it on.",
       "cta": "Go to assets"
     }
   }

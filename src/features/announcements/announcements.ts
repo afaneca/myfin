@@ -51,6 +51,14 @@ const entries: Announcement[] = [
     tag: 'new',
     route: '/invest/assets',
   },
+  {
+    id: 5,
+    key: 'marketPriceAssets',
+    date: '2026-12-24',
+    version: '10.12.0',
+    tag: 'new',
+    route: '/invest/assets',
+  },
 ];
 
 /** Every announcement, newest first. */

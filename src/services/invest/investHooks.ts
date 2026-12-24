@@ -214,6 +214,99 @@ export function useApplyCashValuation() {
   });
 }
 
+const QUERY_KEY_GET_MARKET_STATUS = 'QUERY_KEY_GET_MARKET_STATUS';
+const QUERY_KEY_MARKET_SEARCH = 'QUERY_KEY_MARKET_SEARCH';
+const QUERY_KEY_MARKET_QUOTE = 'QUERY_KEY_MARKET_QUOTE';
+
+/** Whether this server offers market prices. False with an older API. */
+export function useGetMarketStatus() {
+  return useQuery({
+    queryKey: [QUERY_KEY_GET_MARKET_STATUS],
+    queryFn: async () => {
+      try {
+        return (await investServices.getMarketStatus()).data;
+      } catch {
+        return { enabled: false, provider: '' };
+      }
+    },
+    staleTime: 60 * 60 * 1000,
+  });
+}
+
+export function useSearchMarketSymbols(query: string) {
+  return useQuery({
+    queryKey: [QUERY_KEY_MARKET_SEARCH, query],
+    queryFn: async () => (await investServices.searchMarketSymbols(query)).data,
+    enabled: query.trim().length >= 2,
+    staleTime: 60 * 60 * 1000,
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+export function useGetMarketQuote(symbol: string | null | undefined) {
+  return useQuery({
+    queryKey: [QUERY_KEY_MARKET_QUOTE, symbol],
+    queryFn: async () =>
+      (await investServices.getMarketQuote(symbol as string)).data,
+    enabled: !!symbol,
+    staleTime: 30 * 60 * 1000,
+    retry: false,
+  });
+}
+
+/** Shares the preview key with the cash-like preview, so the same refreshes clear both. */
+export function useGetMarketValuationPreview(
+  assetId: bigint | undefined,
+  replaceTyped = false,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: [
+      QUERY_KEY_GET_CASH_VALUATION_PREVIEW,
+      'market',
+      String(assetId),
+      replaceTyped,
+    ],
+    queryFn: async () =>
+      (
+        await investServices.getMarketValuationPreview(
+          assetId as bigint,
+          replaceTyped,
+        )
+      ).data,
+    enabled: enabled && assetId != null,
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+export function useApplyMarketValuation() {
+  async function applyMarketValuation(request: {
+    assetId: bigint;
+    replaceTyped: boolean;
+  }) {
+    const result = await investServices.applyMarketValuation(
+      request.assetId,
+      request.replaceTyped,
+    );
+    await refreshInvestmentData();
+    return result;
+  }
+
+  return useMutation({ mutationFn: applyMarketValuation });
+}
+
+export function useDismissMarketSplit() {
+  async function dismissMarketSplit(assetId: bigint) {
+    const result = await investServices.dismissMarketSplit(assetId);
+    void queryClient.invalidateQueries({ queryKey: [QUERY_KEY_GET_ASSETS] });
+    return result;
+  }
+
+  return useMutation({ mutationFn: dismissMarketSplit });
+}
+
 export function useEditAsset() {
   async function editAsset(request: EditAssetRequest) {
     const result = await investServices.editAsset(request);

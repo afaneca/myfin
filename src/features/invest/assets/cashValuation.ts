@@ -1,8 +1,13 @@
 import type { TFunction } from 'i18next';
 import type {
+  AssetValuationMode,
   CashValuationNote,
   ValuationSource,
 } from '../../../services/invest/investServices.ts';
+
+/** MyFin works out the value of these assets itself, so it never asks the user for one. */
+export const isAutoValued = (mode: AssetValuationMode | null | undefined) =>
+  mode === 'cash' || mode === 'price';
 
 /** What moved the balance in a month, such as "+€7.63 interest" and "+€1,000.00 in". */
 export const getCashValuationNoteParts = (
@@ -37,10 +42,13 @@ export const isTypedSource = (source: ValuationSource | null | undefined) =>
 export const getValuationSourceLabel = (
   t: TFunction,
   source: ValuationSource | null | undefined,
+  mode?: AssetValuationMode,
 ) => {
   if (!source) return t('investments.cashValuation.sourceNone');
   if (isTypedSource(source)) return t('investments.cashValuation.sourceManual');
   if (source === 'auto')
-    return t('investments.cashValuation.sourceTransactions');
+    return mode === 'price'
+      ? t('investments.marketValuation.sourceMarket')
+      : t('investments.cashValuation.sourceTransactions');
   return t('investments.cashValuation.sourceCarried');
 };

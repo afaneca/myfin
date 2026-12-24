@@ -32,12 +32,13 @@ import {
 import { InvestAsset } from '../../../services/invest/investServices.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import { useGetLocalizedAssetType } from '../InvestUtilHooks.ts';
-import ReturnMetricsDetails from '../ReturnMetricsDetails.tsx';
 import PersonalReturnChip from '../PersonalReturnChip.tsx';
+import ReturnMetricsDetails from '../ReturnMetricsDetails.tsx';
 import ValuationStatus from '../ValuationStatus.tsx';
 import AddEditInvestAssetDialog from './AddEditInvestAssetDialog.tsx';
 import AssetValueHistoryDrawer from './AssetValueHistoryDrawer.tsx';
 import CashValuationDialog from './CashValuationDialog.tsx';
+import MarketValuationDialog from './MarketValuationDialog.tsx';
 import UpdateAssetValueDialog from './UpdateAssetValueDialog.tsx';
 
 type UiState = {
@@ -237,6 +238,8 @@ const InvestAssets = () => {
   const [state, dispatch] = useReducer(reduceState, null, createInitialState);
   const [cashValuationAsset, setCashValuationAsset] =
     useState<InvestAsset | null>(null);
+  const [marketValuationAsset, setMarketValuationAsset] =
+    useState<InvestAsset | null>(null);
 
   // Loading
   useEffect(() => {
@@ -374,7 +377,8 @@ const InvestAssets = () => {
             asset={params.value}
             amount={formatNumberAsCurrency.invoke(params.value.current_value)}
           />
-          {params.value.valuation_mode === 'cash' ? (
+          {params.value.valuation_mode === 'cash' ||
+          params.value.valuation_mode === 'price' ? (
             <Tooltip title={t('investments.viewHistory')}>
               <IconButton
                 aria-label={t('investments.viewHistory')}
@@ -508,9 +512,10 @@ const InvestAssets = () => {
           onNegativeClick={() =>
             dispatch({ type: StateActionType.DialogDismissed })
           }
-          onCashModeEnabled={(asset) => {
+          onValuationModeEnabled={(asset, mode) => {
             dispatch({ type: StateActionType.DialogDismissed });
-            setCashValuationAsset(asset);
+            if (mode === 'price') setMarketValuationAsset(asset);
+            else setCashValuationAsset(asset);
           }}
           asset={state.actionableAsset}
         />
@@ -521,6 +526,14 @@ const InvestAssets = () => {
           onClose={() => setCashValuationAsset(null)}
           assetId={cashValuationAsset.asset_id}
           assetName={cashValuationAsset.name}
+        />
+      )}
+      {marketValuationAsset && (
+        <MarketValuationDialog
+          isOpen={true}
+          onClose={() => setMarketValuationAsset(null)}
+          assetId={marketValuationAsset.asset_id}
+          assetName={marketValuationAsset.name}
         />
       )}
       {state.isUpdateAssetValueDialogOpen && (
