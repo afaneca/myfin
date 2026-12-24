@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:sandbox": "vite --mode sandbox --port 5180 --strictPort",
     "build": "tsc && vite build",
     "lint": "biome lint",
     "preview": "tsc && vite build && vite preview"
