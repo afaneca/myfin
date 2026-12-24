@@ -32,6 +32,12 @@ There is no test suite yet. Run, in this order:
 
 Say which checks you couldn't run and why. CI runs lint and build on every pull request.
 
+## Keeping the docs current
+
+- Before changing an area, read this file and the doc for that area in `docs/`.
+- In the same commit, update the doc or this file when your change makes it wrong (a command, path, workflow or rule) or adds a rule or decision that can't be seen in the code. Why: contributors and agents follow these files, so a stale line causes the next mistake.
+- Skip doc updates for routine changes that follow existing patterns, such as a bug fix, a new field or a copy tweak, so the docs stay short.
+
 ## Commits and pull requests
 
 - Branch from `origin/master` without tracking it: `git fetch && git switch --no-track -c <issue id>-short-slug origin/master`, or `fix/…`, `feature/…`, `chore/…` without an issue.
