@@ -5,6 +5,10 @@ import type {
   ValuationSource,
 } from '../../../services/invest/investServices.ts';
 
+/** MyFin works out the value of these assets itself, so it never asks the user for one. */
+export const isAutoValued = (mode: AssetValuationMode | null | undefined) =>
+  mode === 'cash' || mode === 'price';
+
 /** What moved the balance in a month, such as "+€7.63 interest" and "+€1,000.00 in". */
 export const getCashValuationNoteParts = (
   t: TFunction,

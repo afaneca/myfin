@@ -9,7 +9,11 @@ import {
   InvestTransactionsPageResponse,
   InvestTransactionType,
 } from '../../../services/invest/investServices.ts';
-import { useGetInvestTransactions, useRemoveInvestTransaction } from '../../../services/invest/investHooks.ts';
+import {
+  useGetAssets,
+  useGetInvestTransactions,
+  useRemoveInvestTransaction,
+} from '../../../services/invest/investHooks.ts';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 import MyFinTable from '../../../components/MyFinTable.tsx';
@@ -35,6 +39,7 @@ import GenericConfirmationDialog from '../../../components/GenericConfirmationDi
 import UpdateAssetValueDialog from '../assets/UpdateAssetValueDialog.tsx';
 import AssetValueHistoryDrawer from '../assets/AssetValueHistoryDrawer.tsx';
 import dayjs from 'dayjs';
+import { isAutoValued } from '../assets/cashValuation.ts';
 
 
 type UiState = {
@@ -180,6 +185,18 @@ const reduceState = (prevState: UiState, action: StateAction): UiState => {
       };
     case StateActionType.DialogSuccess: {
       const { asset, checkDate, prevDate } = action.payload;
+      // MyFin recalculates these from the changed month on, so there is nothing to check.
+      if (isAutoValued(asset.valuation_mode)) {
+        return {
+          ...prevState,
+          isAddEditDialogOpen: false,
+          isRemoveDialogOpen: false,
+          isUpdateAssetValueDialogOpen: false,
+          isBackdatedTrxDisclaimerOpen: false,
+          actionableTransaction: undefined,
+          actionableAsset: undefined,
+        };
+      }
       const now = dayjs();
       const currentMonth = now.month();
       const currentYear = now.year();
@@ -259,6 +276,7 @@ const InvestTransactions = () => {
   const theme = useTheme();
 
   const [state, dispatch] = useReducer(reduceState, null, createInitialState);
+  const getAssetsRequest = useGetAssets();
   const getLocalizedAssetTypeText = useGetLocalizedAssetType();
   const getLocalizedInvestTransactionType =
     useGetLocalizedInvestTransactionType();
@@ -522,11 +540,15 @@ const InvestTransactions = () => {
               state.actionableTransaction?.transaction_id || -1n,
             );
             if (state.actionableTransaction) {
-              // Create a partial asset object as we don't have the full asset here
-              const asset = {
-                asset_id: state.actionableTransaction.asset_id,
-                name: state.actionableTransaction.name,
-              } as InvestAsset;
+              const assetId = state.actionableTransaction.asset_id;
+              const asset =
+                getAssetsRequest.data?.find(
+                  (a) => String(a.asset_id) === String(assetId),
+                ) ??
+                ({
+                  asset_id: assetId,
+                  name: state.actionableTransaction.name,
+                } as InvestAsset);
 
               dispatch({
                 type: StateActionType.DialogSuccess,
