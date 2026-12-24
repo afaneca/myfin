@@ -1570,6 +1570,11 @@
       "title": "Contas poupança que se valorizam sozinhas",
       "body": "Configure uma conta poupança ou depósito a prazo para ser valorizado pelas transações, e o MyFin calcula o valor de cada mês a partir de entradas, juros, saídas e custos. Deixa de ser preciso indicar um valor todos os meses. Um valor inserido manualmente prevalece sempre. Edite um ativo para ativar.",
       "cta": "Ir para ativos"
+    },
+    "marketPriceAssets": {
+      "title": "ETFs, ações e cripto ao preço de mercado",
+      "body": "Associe um ETF, ação ou cripto ao seu símbolo no Yahoo Finance, e o MyFin valoriza-o todos os dias pelo preço de mercado vezes as suas unidades. Preencha os meses anteriores de uma vez a partir do histórico de valor. Um valor inserido manualmente prevalece sempre. Edite um ativo para ativar.",
+      "cta": "Ir para ativos"
     }
   }
 }

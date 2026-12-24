@@ -1570,6 +1570,11 @@
       "title": "Savings accounts that value themselves",
       "body": "Set a savings account or term deposit to get its value from transactions, and MyFin works out each month's value from money in, interest, money out and costs. No more typing a value every month. A value you enter yourself always wins. Edit an asset to turn it on.",
       "cta": "Go to assets"
+    },
+    "marketPriceAssets": {
+      "title": "ETFs, stocks and crypto at market price",
+      "body": "Link an ETF, stock or crypto to its Yahoo Finance symbol, and MyFin values it every day from the market price times your units. Fill past months in one go from the value history. A value you enter yourself always wins. Edit an asset to turn it on.",
+      "cta": "Go to assets"
     }
   }
 }

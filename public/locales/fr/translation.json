@@ -1530,6 +1530,11 @@
       "title": "Des comptes d'épargne qui se valorisent seuls",
       "body": "Réglez un compte d'épargne ou un dépôt à terme pour qu'il soit valorisé depuis les transactions, et MyFin calcule la valeur de chaque mois à partir des entrées, intérêts, sorties et frais. Plus besoin de saisir une valeur chaque mois. Une valeur saisie manuellement a toujours la priorité. Modifiez un actif pour l'activer.",
       "cta": "Voir les actifs"
+    },
+    "marketPriceAssets": {
+      "title": "ETF, actions et crypto au prix du marché",
+      "body": "Associez un ETF, une action ou une crypto à son symbole Yahoo Finance, et MyFin le valorise chaque jour au prix du marché multiplié par vos unités. Remplissez les mois passés en une fois depuis l'historique de valeur. Une valeur saisie manuellement a toujours la priorité. Modifiez un actif pour l'activer.",
+      "cta": "Voir les actifs"
     }
   }
 }
