@@ -55,7 +55,7 @@ const entries: Announcement[] = [
     id: 5,
     key: 'marketPriceAssets',
     date: '2026-12-24',
-    version: '10.13.0',
+    version: '10.12.0',
     tag: 'new',
     route: '/invest/assets',
   },
