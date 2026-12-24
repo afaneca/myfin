@@ -8,7 +8,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   useGetMarketQuote,
@@ -58,14 +58,17 @@ const MarketSymbolField = ({
   const valid = !!symbol && !!quote.data?.currency_matches;
   useEffect(() => onValidityChange(valid), [valid]);
 
-  const picked: MarketSymbol | null = symbol
-    ? (search.data?.find((option) => option.symbol === symbol) ?? {
-        symbol,
-        name: quote.data?.name ?? null,
-        exchange: quote.data?.exchange ?? null,
-        type: null,
-      })
-    : null;
+  // Kept as the same object between renders: Autocomplete puts the symbol back in the input
+  // whenever its value changes, which would undo what the user is typing.
+  const quoteName = quote.data?.name ?? null;
+  const quoteExchange = quote.data?.exchange ?? null;
+  const picked = useMemo<MarketSymbol | null>(
+    () =>
+      symbol
+        ? { symbol, name: quoteName, exchange: quoteExchange, type: null }
+        : null,
+    [symbol, quoteName, quoteExchange],
+  );
   const options = search.data ?? [];
 
   return (
