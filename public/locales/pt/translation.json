@@ -1322,6 +1322,7 @@
       "splitDismiss": "As unidades estão certas",
       "drawerAlert": "Valorizado pelo preço de {{symbol}} no Yahoo Finance, atualizado a {{date}}. Um valor inserido manualmente num mês é mantido. Use o botão do gráfico nesse mês para voltar ao valor de mercado.",
       "fillPastMonths": "Preencher meses anteriores",
+      "sourceMarketShort": "Mercado",
       "sourceMarket": "Preço de mercado",
       "valueCaption": "{{units}} × {{price}}",
       "marketCaption": "Mercado {{value}}",

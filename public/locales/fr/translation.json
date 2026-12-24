@@ -1282,6 +1282,7 @@
       "splitDismiss": "Les parts sont correctes",
       "drawerAlert": "Valorisé au cours de {{symbol}} sur Yahoo Finance, mis à jour le {{date}}. Une valeur saisie pour un mois est gardée. Utilisez le bouton graphique de ce mois pour revenir à la valeur de marché.",
       "fillPastMonths": "Remplir les mois passés",
+      "sourceMarketShort": "Marché",
       "sourceMarket": "Prix du marché",
       "valueCaption": "{{units}} × {{price}}",
       "marketCaption": "Marché {{value}}",

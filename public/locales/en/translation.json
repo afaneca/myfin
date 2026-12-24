@@ -1322,6 +1322,7 @@
       "splitDismiss": "Units are right",
       "drawerAlert": "Valued from the {{symbol}} price on Yahoo Finance, updated {{date}}. A value you type for a month is kept. Use the chart button on that month to go back to the market value.",
       "fillPastMonths": "Fill past months",
+      "sourceMarketShort": "Market",
       "sourceMarket": "Market price",
       "valueCaption": "{{units}} × {{price}}",
       "marketCaption": "Market {{value}}",

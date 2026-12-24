@@ -228,6 +228,7 @@ const MarketValuationDialog = ({
                             units: formatUnits(month.units, i18n.language),
                             price: formatMarketPrice(
                               month.price,
+                              formatCurrency.invoke,
                               preview.currency,
                               i18n.language,
                             ),

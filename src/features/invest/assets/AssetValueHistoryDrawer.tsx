@@ -87,7 +87,12 @@ const AssetValueHistoryDrawer = ({
   const isComputed = isCashLike || isMarket;
   const dismissSplitRequest = useDismissMarketSplit();
   const formatPrice = (price: number) =>
-    formatMarketPrice(price, asset?.price_currency || 'EUR', i18n.language);
+    formatMarketPrice(
+      price,
+      formatCurrency.invoke,
+      asset?.price_currency || 'EUR',
+      i18n.language,
+    );
   const { data: cashPreview } = useGetCashValuationPreview(
     assetId,
     false,
@@ -267,7 +272,7 @@ const AssetValueHistoryDrawer = ({
             icon={isMarket ? <ShowChart /> : <ReceiptLong />}
             label={
               isMarket
-                ? t('investments.marketValuation.sourceMarket')
+                ? t('investments.marketValuation.sourceMarketShort')
                 : t('investments.cashValuation.sourceTransactions')
             }
           />

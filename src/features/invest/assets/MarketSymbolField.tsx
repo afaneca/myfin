@@ -156,6 +156,7 @@ const MarketSymbolField = ({
             ? t('investments.marketValuation.priceAlert', {
                 price: formatMarketPrice(
                   quote.data.price,
+                  formatCurrency.invoke,
                   quote.data.currency,
                   i18n.language,
                 ),
@@ -169,6 +170,7 @@ const MarketSymbolField = ({
             : t('investments.marketValuation.priceAlertNoUnits', {
                 price: formatMarketPrice(
                   quote.data.price,
+                  formatCurrency.invoke,
                   quote.data.currency,
                   i18n.language,
                 ),
