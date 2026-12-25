@@ -18,7 +18,6 @@ import {
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   FormControl,
   InputAdornment,
   InputLabel,
@@ -50,7 +49,14 @@ import { useGetAccounts } from '../../services/account/accountHooks.ts';
 import { useDeleteGoal, useGetGoals } from '../../services/goal/goalHooks.ts';
 import type { Goal } from '../../services/goal/goalServices.ts';
 import { useFormatNumberAsCurrency } from '../../utils/textHooks.ts';
+import { CategoryIcon } from '../../services/category/categoryIcons.tsx';
 import AddEditGoalDialog from './AddEditGoalDialog.tsx';
+import {
+  getGoalColorGradient,
+  getGoalIconKey,
+  getGoalPositions,
+  useGoalColors,
+} from './goalAppearance.tsx';
 import { GoalPriorityChip, UnderfundedIndicator } from './GoalIndicators.tsx';
 
 type GoalView = 'inProgress' | 'completed' | 'archived' | 'all';
@@ -214,15 +220,18 @@ const MetricCard = ({
 
 const GoalCard = ({
   goal,
+  position,
   onClick,
   formatCurrency,
 }: {
   goal: Goal;
+  position?: number;
   onClick: () => void;
   formatCurrency: (value: number) => string;
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
+  const colors = useGoalColors(getGoalColorGradient(goal));
   const percentage = getGoalProgress(goal);
   const isComplete = isGoalComplete(goal);
   const daysUntilDue = goal.due_date
@@ -234,13 +243,6 @@ const GoalCard = ({
     daysUntilDue !== null &&
     daysUntilDue >= 0 &&
     daysUntilDue <= 30;
-  const accentColor = isComplete
-    ? theme.palette.success.main
-    : isOverdue
-      ? theme.palette.error.main
-      : goal.is_underfunded
-        ? theme.palette.warning.main
-        : theme.palette.primary.main;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -251,7 +253,6 @@ const GoalCard = ({
 
   return (
     <Card
-      variant="outlined"
       role="button"
       tabIndex={0}
       aria-label={`${t('common.edit')} ${goal.name}`}
@@ -261,8 +262,13 @@ const GoalCard = ({
         minHeight: 210,
         height: '100%',
         cursor: 'pointer',
+        position: 'relative',
+        overflow: 'hidden',
+        borderRadius: 4,
+        border: 'none',
+        boxShadow: 'none',
         backgroundImage: 'none',
-        borderTop: `3px solid ${accentColor}`,
+        bgcolor: colors.surface,
         transition: 'transform 0.2s, box-shadow 0.2s',
         '&:hover, &:focus-visible': {
           transform: 'translateY(-3px)',
@@ -271,17 +277,49 @@ const GoalCard = ({
         },
       }}
     >
+      {/* The tile fills up from the bottom as the goal gets funded */}
+      <Box
+        aria-hidden="true"
+        sx={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: `${percentage}%`,
+          bgcolor: colors.fill,
+          transition: 'height 0.4s',
+        }}
+      />
       <CardContent
         sx={{
+          position: 'relative',
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
           gap: 1.5,
         }}
       >
-        <Stack direction="row" alignItems="flex-start" gap={1}>
+        <Stack direction="row" alignItems="flex-start" gap={1.5}>
+          <Box
+            sx={{
+              width: 44,
+              height: 44,
+              borderRadius: '50%',
+              flexShrink: 0,
+              display: 'grid',
+              placeItems: 'center',
+              color: colors.ink,
+              bgcolor: colors.badge,
+            }}
+          >
+            <CategoryIcon iconKey={getGoalIconKey(goal)} />
+          </Box>
           <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Typography variant="subtitle1" fontWeight={700} noWrap>
+            <Typography
+              variant="subtitle1"
+              fontWeight={700}
+              sx={{ lineHeight: 1.3, overflowWrap: 'anywhere' }}
+            >
               {goal.name}
             </Typography>
             {goal.description && (
@@ -295,63 +333,39 @@ const GoalCard = ({
               </Typography>
             )}
           </Box>
-          <GoalPriorityChip priority={goal.priority} />
+          {position !== undefined && (
+            <Tooltip title={t('goals.positionTooltip')}>
+              <Chip
+                size="small"
+                variant="outlined"
+                tabIndex={0}
+                label={t('goals.position', { count: position, ordinal: true })}
+                sx={{ flexShrink: 0 }}
+              />
+            </Tooltip>
+          )}
         </Stack>
 
-        <Stack direction="row" alignItems="center" gap={2} sx={{ flex: 1 }}>
-          <Box sx={{ position: 'relative', display: 'inline-flex' }}>
-            <CircularProgress
-              variant="determinate"
-              value={100}
-              size={72}
-              thickness={4}
-              sx={{
-                color: alpha(theme.palette.text.secondary, 0.16),
-                position: 'absolute',
-              }}
-            />
-            <CircularProgress
-              variant="determinate"
-              value={percentage}
-              size={72}
-              thickness={4}
-              sx={{
-                color: accentColor,
-                '& .MuiCircularProgress-circle': { strokeLinecap: 'round' },
-              }}
-            />
-            <Box
-              sx={{
-                position: 'absolute',
-                inset: 0,
-                display: 'grid',
-                placeItems: 'center',
-              }}
-            >
-              {isComplete ? (
-                <CheckCircle sx={{ color: 'success.main', fontSize: 30 }} />
-              ) : (
-                <Typography variant="subtitle2" fontWeight={700}>
-                  {percentage.toFixed(0)}%
-                </Typography>
-              )}
-            </Box>
-          </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography variant="h6" fontWeight={700} noWrap>
-              {formatCurrency(goal.currently_funded_amount)}
+        <Box sx={{ mt: 'auto', color: colors.ink }}>
+          <Stack direction="row" alignItems="center" gap={1}>
+            <Typography variant="h4" fontWeight={700}>
+              {Math.floor(percentage)}%
             </Typography>
-            <Typography variant="caption" color="text.secondary" noWrap>
-              {t('goals.of')} {formatCurrency(goal.amount)}
-            </Typography>
-          </Box>
-        </Stack>
+            {isComplete && <CheckCircle sx={{ fontSize: 30 }} />}
+          </Stack>
+          <Typography variant="body2" fontWeight={500}>
+            {t('goals.fundedOfTarget', {
+              funded: formatCurrency(goal.currently_funded_amount),
+              target: formatCurrency(goal.amount),
+            })}
+          </Typography>
+        </Box>
 
         <Stack
           direction="row"
           alignItems="center"
           gap={1}
-          sx={{ pt: 1.25, borderTop: `1px solid ${theme.palette.divider}` }}
+          sx={{ pt: 1.25, borderTop: `1px solid ${colors.line}` }}
         >
           {goal.due_date ? (
             <Stack direction="row" alignItems="center" gap={0.5}>
@@ -498,6 +512,7 @@ const Goals = () => {
       }),
     [inProgressGoals],
   );
+  const goalPositions = useMemo(() => getGoalPositions(allGoals), [allGoals]);
   const unallocatedFunding = getActiveGoalsRequest.data?.unallocated_funding;
   const accountNameLookup = useMemo(
     () =>
@@ -762,6 +777,7 @@ const Goals = () => {
               : undefined
           }
           goal={state.actionableGoal}
+          allGoals={allGoals}
         />
       )}
       {state.isRemoveDialogOpen && (
@@ -901,6 +917,7 @@ const Goals = () => {
             <GoalCard
               key={String(goal.goal_id)}
               goal={goal}
+              position={goalPositions.get(String(goal.goal_id))}
               onClick={() =>
                 dispatch({ type: StateActionType.EditClick, payload: goal })
               }

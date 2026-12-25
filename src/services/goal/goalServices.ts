@@ -15,6 +15,9 @@ export type Goal = {
   amount: number;
   due_date: number | null;
   is_archived: boolean;
+  // Missing from APIs older than goal icons and colours.
+  icon_key?: string;
+  color_gradient?: string;
   currently_funded_amount: number;
   is_underfunded: boolean;
   is_underfunded_by_priority: boolean;
@@ -38,6 +41,9 @@ export type CreateGoalRequest = {
   priority: number;
   amount: number;
   due_date?: number | null;
+  // Leave out to keep the saved value.
+  icon_key?: string | null;
+  color_gradient?: string | null;
   funding_accounts: Omit<FundingAccount, 'current_funding'>[];
 };
 
