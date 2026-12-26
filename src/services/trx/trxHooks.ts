@@ -53,6 +53,9 @@ export function useRemoveTransaction() {
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
     });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_CATEGORY_MONTH_SPENDING],
+    });
     return request;
   }
 
@@ -106,6 +109,9 @@ export function useAddTransactionStep1() {
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
     });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_CATEGORY_MONTH_SPENDING],
+    });
     return request;
   }
 
@@ -123,6 +129,9 @@ export function useEditTransaction() {
     });
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_CATEGORY_MONTH_SPENDING],
     });
     return request;
   }
@@ -217,6 +226,9 @@ export function useImportTransactionsStep2() {
     });
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: [QUERY_KEY_GET_CATEGORY_MONTH_SPENDING],
     });
     return data.data;
   }
