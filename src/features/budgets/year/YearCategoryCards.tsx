@@ -188,7 +188,7 @@ const useSpendLabel = () => {
 };
 
 /** The badge of a tile: the pace with a yearly margin, the budgets so far without one. */
-const TileStatus = ({ view }: { view: YearCategoryView }) => {
+export const TileStatus = ({ view }: { view: YearCategoryView }) => {
   const spendLabel = useSpendLabel();
   if (view.plan) return <PaceBadge view={view} />;
   if (Number(view.category.exclude_from_budgets) === 1) return null;
@@ -243,7 +243,6 @@ const useTileFigures = () => {
       }
       return {
         figure: view.category.actual_ytd,
-        isSpending: true,
         caption: t('budgetYear.tile.spentIn', { year: position.year }),
         yearKey: undefined,
         spentOf: t('budgetYear.tile.ofBudgeted', {
@@ -320,12 +319,8 @@ export const MarginTile = ({
   const colors = useGoalColors(view.category.color_gradient);
   const formatWhole = useFormatWholeCurrency();
   const tileFigures = useTileFigures();
-  const { figure, caption, yearKey, spentOf, isSpending } = tileFigures(
-    view,
-    position,
-  );
+  const { figure, caption, yearKey, spentOf } = tileFigures(view, position);
   const fill = monthFillPercent(view);
-  const isNegative = !isSpending && figure < 0;
 
   return (
     <Box
@@ -398,7 +393,8 @@ export const MarginTile = ({
             sx={{
               ...tileAmountSx,
               fontSize: 32,
-              color: isNegative ? 'error.main' : colors.ink,
+              // On a tint, red reads badly: the caption says when the amount is over.
+              color: colors.ink,
             }}
           >
             {formatWhole(Math.abs(figure))}

@@ -24,8 +24,7 @@ import { useFormatWholeCurrency } from './AnnualPlanBlocks.tsx';
 import {
   FavoriteButton,
   monthFillPercent,
-  PaceBadge,
-  SpendChip,
+  TileStatus,
   useMonthInSentence,
 } from './YearCategoryCards.tsx';
 import {
@@ -428,7 +427,7 @@ const DialogSummary = ({
             sx={{
               ...bigFigureSx,
               fontSize: { xs: 44, md: 56 },
-              color: figure < 0 ? 'error.main' : colors.ink,
+              color: colors.ink,
             }}
           >
             {formatWhole(Math.abs(figure))}
@@ -482,14 +481,7 @@ const DialogSummary = ({
             </Typography>
           )}
           <Box mt={2}>
-            {plan ? (
-              <PaceBadge view={view} />
-            ) : (
-              <SpendChip
-                planned={category.planned_ytd}
-                actual={category.actual_ytd}
-              />
-            )}
+            <TileStatus view={view} />
           </Box>
         </Box>
       </Stack>
