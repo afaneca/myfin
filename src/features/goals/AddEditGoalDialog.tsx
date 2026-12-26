@@ -4,9 +4,9 @@ import {
   Box,
   Divider,
   LinearProgress,
+  Autocomplete,
   ListItemText,
-  Menu,
-  MenuItem,
+  Popover,
   Stack,
   ToggleButton,
   ToggleButtonGroup,
@@ -24,7 +24,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { DatePicker } from '@mui/x-date-pickers';
 import dayjs, { Dayjs } from 'dayjs';
-import React, { useEffect, useMemo, useReducer, useState } from 'react';
+import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { NumericFormat } from 'react-number-format';
 import { CURRENCIES } from '../../consts/Currency.ts';
@@ -300,6 +300,7 @@ const AddEditGoalDialog = (props: Props) => {
     createInitialState,
   );
   const [pickerAnchor, setPickerAnchor] = useState<HTMLElement | null>(null);
+  const accountSearchRef = useRef<HTMLInputElement>(null);
   const [accountMenuAnchor, setAccountMenuAnchor] =
     useState<HTMLElement | null>(null);
 
@@ -958,33 +959,67 @@ const AddEditGoalDialog = (props: Props) => {
         </Button>
       </DialogActions>
 
-      <Menu
-        anchorEl={accountMenuAnchor}
+      <Popover
         open={accountMenuAnchor !== null}
+        anchorEl={accountMenuAnchor}
         onClose={() => setAccountMenuAnchor(null)}
-        slotProps={{ paper: { sx: { maxHeight: 360, minWidth: 260 } } }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        slotProps={{
+          // The popover focuses itself when it opens, so move focus to the search box after that
+          transition: { onEntered: () => accountSearchRef.current?.focus() },
+          paper: { sx: { width: 340, maxWidth: 'calc(100vw - 32px)', p: 1.5 } },
+        }}
       >
-        {unusedAccounts.length === 0 && (
-          <MenuItem disabled>{t('goals.noMoreAccounts')}</MenuItem>
-        )}
-        {unusedAccounts.map((account) => (
-          <MenuItem
-            key={String(account.account_id)}
-            onClick={() => {
-              dispatch({
-                type: StateActionType.AddFundingAccount,
-                payload: Number(account.account_id),
-              });
-              setAccountMenuAnchor(null);
-            }}
-          >
-            <ListItemText
-              primary={account.name}
-              secondary={formatNumberAsCurrency.invoke(account.balance)}
+        <Autocomplete
+          open
+          disablePortal
+          autoHighlight
+          options={unusedAccounts}
+          getOptionLabel={(account) => account.name}
+          noOptionsText={
+            unusedAccounts.length === 0
+              ? t('goals.noMoreAccounts')
+              : t('goals.noAccountsFound')
+          }
+          onChange={(_, account) => {
+            if (!account) return;
+            dispatch({
+              type: StateActionType.AddFundingAccount,
+              payload: Number(account.account_id),
+            });
+            setAccountMenuAnchor(null);
+          }}
+          renderOption={(optionProps, account) => {
+            const { key, ...rest } = optionProps;
+            return (
+              <li key={key} {...rest}>
+                <ListItemText
+                  primary={account.name}
+                  secondary={formatNumberAsCurrency.invoke(account.balance)}
+                />
+              </li>
+            );
+          }}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              inputRef={accountSearchRef}
+              size="small"
+              placeholder={t('goals.searchAccounts')}
             />
-          </MenuItem>
-        ))}
-      </Menu>
+          )}
+          slotProps={{
+            popper: {
+              sx: {
+                position: 'static !important',
+                transform: 'none !important',
+              },
+            },
+            paper: { elevation: 0 },
+            listbox: { sx: { maxHeight: 300 } },
+          }}
+        />
+      </Popover>
 
       <GoalAppearancePicker
         anchorEl={pickerAnchor}

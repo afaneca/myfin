@@ -1505,7 +1505,9 @@
     "unarchive": "Desarquivar",
     "save": "Guardar",
     "addGoalButton": "Adicionar objetivo",
-    "priorityPositionShort": "{{position}} de {{total}}, maior vem primeiro"
+    "priorityPositionShort": "{{position}} de {{total}}, maior vem primeiro",
+    "searchAccounts": "Pesquisar contas",
+    "noAccountsFound": "Nenhuma conta corresponde à pesquisa"
   },
   "setup": {
     "welcome": "Bem-vindo ao MyFin!",

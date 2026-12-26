@@ -1508,7 +1508,9 @@
     "unarchive": "Unarchive",
     "save": "Save",
     "addGoalButton": "Add goal",
-    "priorityPositionShort": "{{position}} of {{total}}, higher goes first"
+    "priorityPositionShort": "{{position}} of {{total}}, higher goes first",
+    "searchAccounts": "Search accounts",
+    "noAccountsFound": "No accounts match your search"
   },
   "setup": {
     "welcome": "Welcome to MyFin!",
