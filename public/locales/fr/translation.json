@@ -924,9 +924,9 @@
       "categoriesWord_zero": "catégorie"
     },
     "pace": {
-      "onPlan": "Dans le prévu",
-      "above": "{{amount}} au-dessus du prévu",
-      "below": "{{amount}} sous le prévu"
+      "onPlan": "Dans le prévu cette année",
+      "above": "{{amount}} au-dessus du prévu cette année",
+      "below": "{{amount}} sous le prévu cette année"
     },
     "tile": {
       "month": "disponibles en {{month}}, {{spent}} dépensés sur {{planned}}",

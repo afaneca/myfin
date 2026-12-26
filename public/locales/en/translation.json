@@ -928,9 +928,9 @@
       "categoriesWord_zero": "categories"
     },
     "pace": {
-      "onPlan": "On plan",
-      "above": "{{amount}} above plan",
-      "below": "{{amount}} below plan"
+      "onPlan": "On plan this year",
+      "above": "{{amount}} above plan this year",
+      "below": "{{amount}} below plan this year"
     },
     "tile": {
       "month": "free in {{month}}, {{spent}} spent of {{planned}}",

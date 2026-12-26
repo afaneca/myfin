@@ -928,9 +928,9 @@
       "categoriesWord_zero": "categorias"
     },
     "pace": {
-      "onPlan": "No previsto",
-      "above": "{{amount}} acima do previsto",
-      "below": "{{amount}} abaixo do previsto"
+      "onPlan": "No previsto este ano",
+      "above": "{{amount}} acima do previsto este ano",
+      "below": "{{amount}} abaixo do previsto este ano"
     },
     "tile": {
       "month": "livres em {{month}}, {{spent}} gastos de {{planned}}",
