@@ -931,7 +931,6 @@
       "categoriesWord_other": "categories",
       "period": "from {{from}} to {{to}}",
       "inMonth": "in {{month}}",
-      "ofPlanned": "of {{planned}}",
       "categoriesWord_zero": "categories"
     },
     "pace": {
@@ -944,13 +943,10 @@
       "belowShort": "{{amount}} below"
     },
     "tile": {
-      "month": "free in {{month}}, {{spent}} spent of {{planned}}",
-      "monthOver": "over in {{month}}, {{spent}} spent of {{planned}}",
       "year": "<b>{{amount}}</b> until December, with margin",
       "yearOver": "<b>{{amount}}</b> over the year, with margin",
       "untilDecember": "free until December, with margin",
       "untilDecemberOver": "over the year, with margin",
-      "noBudgetIn": "No budget in {{month}}",
       "pastYear": "left from {{year}}",
       "pastYearOver": "over in {{year}}",
       "futureYear": "for {{year}}, with margin",
@@ -961,8 +957,7 @@
       "overIn": "over budget in {{month}}",
       "yearLeftOf": "{{amount}} left of {{total}} in {{year}}",
       "yearOverTotal": "{{amount}} over the {{total}} for {{year}}",
-      "budgetedFor": "budgeted for {{year}}",
-      "ofBudgeted": "of {{planned}} budgeted"
+      "budgetedFor": "budgeted for {{year}}"
     },
     "row": {
       "month": "{{amount}} left in {{month}}",

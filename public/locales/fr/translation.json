@@ -927,7 +927,6 @@
       "categoriesWord_other": "catégories",
       "period": "de {{from}} à {{to}}",
       "inMonth": "en {{month}}",
-      "ofPlanned": "sur {{planned}}",
       "categoriesWord_zero": "catégorie"
     },
     "pace": {
@@ -940,13 +939,10 @@
       "belowShort": "{{amount}} en dessous"
     },
     "tile": {
-      "month": "disponibles en {{month}}, {{spent}} dépensés sur {{planned}}",
-      "monthOver": "en trop en {{month}}, {{spent}} dépensés sur {{planned}}",
       "year": "<b>{{amount}}</b> jusqu’en décembre, marge comprise",
       "yearOver": "<b>{{amount}}</b> en trop sur l’année, marge comprise",
       "untilDecember": "disponibles jusqu’en décembre, marge comprise",
       "untilDecemberOver": "en trop sur l’année, marge comprise",
-      "noBudgetIn": "Pas de budget en {{month}}",
       "pastYear": "excédent de {{year}}",
       "pastYearOver": "en trop en {{year}}",
       "futureYear": "pour {{year}}, marge comprise",
@@ -957,8 +953,7 @@
       "overIn": "au-dessus du budget en {{month}}",
       "yearLeftOf": "Il reste {{amount}} sur {{total}} en {{year}}",
       "yearOverTotal": "{{amount}} au-dessus des {{total}} de {{year}}",
-      "budgetedFor": "budgétés pour {{year}}",
-      "ofBudgeted": "sur {{planned}} budgétés"
+      "budgetedFor": "budgétés pour {{year}}"
     },
     "row": {
       "month": "{{amount}} disponibles en {{month}}",
