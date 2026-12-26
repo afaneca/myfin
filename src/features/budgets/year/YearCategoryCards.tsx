@@ -27,6 +27,7 @@ import {
 } from './AnnualPlanBlocks.tsx';
 import {
   getSpendStatus,
+  hasPace,
   roundCents,
   type SpendStatus,
   type YearCategoryView,
@@ -247,10 +248,15 @@ const tileAmountSx = {
 
 /** How much further, in share of the month, spending may run ahead of the days gone and still be on track. */
 const MONTH_PACE_SLACK = 0.05;
+/** Bills paid early in the month would read as spending fast, so the pace waits until this day has passed. */
+const MONTH_PACE_FIRST_DAYS = 7;
+/** From this share of the month's budget spent, there is little left to pace. */
+const MONTH_PACE_NEARLY_SPENT = 0.95;
 
 /**
  * This month's pace: on track while the share of the budget spent stays within five points of the share of the
- * month gone, fast beyond. None without a budget this month, once it is over budget, or outside the current year.
+ * month gone, fast beyond. None without a budget this month, in its first week, once nearly all of it is spent, or
+ * outside the current year.
  */
 export const getMonthPace = (
   view: YearCategoryView,
@@ -259,16 +265,17 @@ export const getMonthPace = (
 ): 'onTrack' | 'fast' | undefined => {
   const month = view.thisMonth;
   if (position.currentMonth === 0 || !month?.has_budget) return undefined;
-  if (month.planned <= 0 || month.actual > month.planned) return undefined;
+  if (month.planned <= 0) return undefined;
+  const spentShare = month.actual / month.planned;
+  if (today.getDate() <= MONTH_PACE_FIRST_DAYS) return undefined;
+  if (spentShare >= MONTH_PACE_NEARLY_SPENT - 1e-9) return undefined;
   const daysInMonth = new Date(
     today.getFullYear(),
     today.getMonth() + 1,
     0,
   ).getDate();
   const monthGone = today.getDate() / daysInMonth;
-  return month.actual / month.planned <= monthGone + MONTH_PACE_SLACK + 1e-9
-    ? 'onTrack'
-    : 'fast';
+  return spentShare <= monthGone + MONTH_PACE_SLACK + 1e-9 ? 'onTrack' : 'fast';
 };
 
 /** What is left of the year and out of how much: until December with a margin, the budgets so far without one. */
@@ -410,19 +417,31 @@ export const MarginTile = ({
   const pace = getMonthPace(view, position);
   // When the big figure is already the year, the year line would only repeat it.
   const year = isMonth || !view.plan ? getYearRemaining(view) : undefined;
+  // Without a margin the total is the budgets so far, which make the whole year only from December on.
+  const soFar = !view.plan && hasPace(position);
   const yearLine =
     year && !position.isFuture
       ? year.left < 0
-        ? t('budgetYear.tile.yearOverTotal', {
-            amount: formatWhole(-year.left),
-            total: formatWhole(year.total),
-            year: position.year,
-          })
-        : t('budgetYear.tile.yearLeftOf', {
-            amount: formatWhole(year.left),
-            total: formatWhole(year.total),
-            year: position.year,
-          })
+        ? t(
+            soFar
+              ? 'budgetYear.tile.yearOverTotalSoFar'
+              : 'budgetYear.tile.yearOverTotal',
+            {
+              amount: formatWhole(-year.left),
+              total: formatWhole(year.total),
+              year: position.year,
+            },
+          )
+        : t(
+            soFar
+              ? 'budgetYear.tile.yearLeftOfSoFar'
+              : 'budgetYear.tile.yearLeftOf',
+            {
+              amount: formatWhole(year.left),
+              total: formatWhole(year.total),
+              year: position.year,
+            },
+          )
       : undefined;
 
   return (

@@ -952,7 +952,9 @@
       "freeIn": "disponibles en {{month}}",
       "overIn": "au-dessus du budget en {{month}}",
       "yearLeftOf": "Il reste {{amount}} sur {{total}} en {{year}}",
+      "yearLeftOfSoFar": "Il reste {{amount}} sur {{total}} à ce jour",
       "yearOverTotal": "{{amount}} au-dessus des {{total}} de {{year}}",
+      "yearOverTotalSoFar": "{{amount}} au-dessus des {{total}} à ce jour",
       "budgetedFor": "budgétés pour {{year}}"
     },
     "row": {
