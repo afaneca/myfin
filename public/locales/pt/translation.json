@@ -653,6 +653,10 @@
     "excludedFromTotals": "Excluída dos totais do orçamento",
     "searchCategories": "Pesquisar categorias",
     "favoritesTitle": "Favoritas",
+    "future": {
+      "noBudgets": "Ainda sem orçamentos para {{year}}",
+      "create": "Criar orçamento"
+    },
     "noMatches": "Nenhuma categoria corresponde à pesquisa.",
     "addFavorite": "Adicionar aos favoritos",
     "removeFavorite": "Remover dos favoritos",
@@ -882,6 +886,7 @@
     },
     "activity": {
       "title": "Atividade",
+      "count_zero": "{{count}} registos",
       "count_one": "{{count}} registo",
       "count_other": "{{count}} registos",
       "filter": {
@@ -917,7 +922,10 @@
       "freeUntilDecember": "Livres até dezembro",
       "leftAtYearEnd": "Excedente no fim do ano",
       "toSpendInYear": "Para gastar no ano",
-      "inCategories": "em {{count}}",
+      "inCategories_one": "em {{count}} categoria",
+      "inCategories_other": "em {{count}} categorias",
+      "inCategoriesEstimated_one": "em {{count}} categoria, com base no último orçamento",
+      "inCategoriesEstimated_other": "em {{count}} categorias, com base no último orçamento",
       "belowPlan": "Abaixo do previsto",
       "abovePlan": "Acima do previsto",
       "categoriesWord_one": "categoria",
@@ -930,7 +938,9 @@
     "pace": {
       "onPlan": "No previsto este ano",
       "above": "{{amount}} acima do previsto este ano",
-      "below": "{{amount}} abaixo do previsto este ano"
+      "below": "{{amount}} abaixo do previsto este ano",
+      "aboveShort": "{{amount}} acima",
+      "belowShort": "{{amount}} abaixo"
     },
     "tile": {
       "month": "livres em {{month}}, {{spent}} gastos de {{planned}}",
@@ -943,9 +953,15 @@
       "pastYear": "excedente de {{year}}",
       "pastYearOver": "a mais em {{year}}",
       "futureYear": "para {{year}}, com margem",
+      "futureYearAmount": "<b>{{amount}}</b> para {{year}}, com margem",
       "spentOf": "{{spent}} gastos de {{planned}}",
       "spentIn": "gastos em {{year}}",
+      "budgetedFor": "orçamentados para {{year}}",
       "ofBudgeted": "de {{planned}} orçamentados"
+    },
+    "row": {
+      "month": "{{amount}} livres em {{month}}",
+      "monthOver": "{{amount}} a mais em {{month}}"
     },
     "month": {
       "noBudget": "Sem orçamento",
@@ -966,6 +982,7 @@
       "overIn": "A mais em {{month}}",
       "spentIn": "Gasto em {{year}}",
       "yearSpentOf": "{{spent}} gastos de {{planned}} este ano",
+      "budgetsWithEstimates": "Orçamentos, com base no último onde faltam",
       "yearOverBudget": "<b>{{amount}} acima do orçamento</b> este ano: {{spent}} de {{planned}}",
       "howWeGotThere": "Como chegámos aos {{amount}}",
       "howWeGotThereOver": "Como gastámos {{amount}} a mais",

@@ -1,4 +1,5 @@
 import {
+  Add,
   CheckCircle,
   ChevronLeft,
   ChevronRight,
@@ -54,6 +55,7 @@ import {
   paceRank,
   sectionTitleSx,
   useFormatWholeCurrency,
+  yearBoardSx,
 } from './AnnualPlanBlocks.tsx';
 import YearActivityLog from './YearActivityLog.tsx';
 import {
@@ -264,6 +266,8 @@ const BudgetYearSummary = () => {
     };
   }, [views, query, favoriteIds]);
 
+  // Until the budget list loads, the year counts as having budgets so the chart doesn't flash away.
+  const hasYearBudgets = budgetIds.size > 0 || budgetListRequest.isLoading;
   const openView = views.find((view) => view.id === openCategoryId);
   const hasCategories = views.length > 0;
   const plannedViews = views.filter((view) => view.plan);
@@ -298,9 +302,18 @@ const BudgetYearSummary = () => {
         }
         value={total < 0 ? `−${formatWhole(-total)}` : formatWhole(total)}
         valueColor={total < 0 ? theme.palette.error.main : undefined}
-        note={t('budgetYear.stats.inCategories', {
-          count: plannedViews.length,
-        })}
+        note={
+          position.isFuture &&
+          plannedViews.some((view) =>
+            view.plan?.months.some((month) => month.is_estimate),
+          )
+            ? t('budgetYear.stats.inCategoriesEstimated', {
+                count: plannedViews.length,
+              })
+            : t('budgetYear.stats.inCategories', {
+                count: plannedViews.length,
+              })
+        }
       />,
     );
     if (hasPace(position)) {
@@ -561,16 +574,52 @@ const BudgetYearSummary = () => {
               </Alert>
             )}
 
-            {hasCategories && (
-              <YearPulse
-                summary={summary}
-                overview={overview}
-                compact
-                figures={statCards.length > 0 ? statCards : undefined}
-              />
+            {position.isFuture && !hasYearBudgets ? (
+              // A year ahead with no budget yet has nothing spent or planned to chart: only what the margins and the latest budget add up to.
+              <Box
+                sx={{
+                  ...yearBoardSx(theme),
+                  p: { xs: 2, sm: 2.5 },
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: 3,
+                }}
+              >
+                <Box sx={{ flex: '1 1 240px' }}>
+                  <Typography sx={{ fontWeight: 600 }}>
+                    {t('budgetYear.future.noBudgets', { year })}
+                  </Typography>
+                  <Button
+                    size="small"
+                    startIcon={<Add />}
+                    onClick={() =>
+                      navigate(`${ROUTE_BUDGET_NEW}?month=1&year=${year}`)
+                    }
+                    sx={{ mt: 0.5, ml: -0.75 }}
+                  >
+                    {t('budgetYear.future.create')}
+                  </Button>
+                </Box>
+                {statCards}
+              </Box>
+            ) : (
+              hasCategories && (
+                <YearPulse
+                  summary={summary}
+                  overview={overview}
+                  compact
+                  // A year ahead with budgets shows its plan: income, expenses and margins.
+                  figures={
+                    !position.isFuture && statCards.length > 0
+                      ? statCards
+                      : undefined
+                  }
+                />
+              )
             )}
 
-            {!hasCategories && (
+            {!hasCategories && !position.isFuture && (
               <Typography color="text.secondary">
                 {t('budgetYear.noData', { year: summary.year })}
               </Typography>
@@ -597,7 +646,18 @@ const BudgetYearSummary = () => {
                   action={firstSection === 'margin' ? searchField : undefined}
                 />
                 {marginViews.length > 0 && (
-                  <Box sx={tileGridSx}>{marginViews.map(renderTile)}</Box>
+                  <PlainRowList>
+                    {marginViews.map((view) => (
+                      <PlainCategoryRow
+                        key={view.id}
+                        view={view}
+                        position={position}
+                        isFavorite={favoriteIds.includes(view.id)}
+                        onToggleFavorite={() => toggleFavorite(view.id)}
+                        onOpen={() => setOpenCategoryId(view.id)}
+                      />
+                    ))}
+                  </PlainRowList>
                 )}
               </Stack>
             )}

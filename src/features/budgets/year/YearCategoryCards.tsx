@@ -277,6 +277,14 @@ const useTileFigures = () => {
           ),
         };
       }
+      if (position.isFuture) {
+        return {
+          figure: view.category.planned_year,
+          caption: t('budgetYear.tile.budgetedFor', { year: position.year }),
+          yearKey: undefined,
+          spentOf: undefined,
+        };
+      }
       return {
         figure: view.category.actual_ytd,
         caption: t('budgetYear.tile.spentIn', { year: position.year }),
@@ -541,14 +549,120 @@ export const CategoryAvatar = ({
 
 type PlainRowProps = {
   view: YearCategoryView;
+  /** Needed for a category with a yearly margin, whose row leads with this month. */
+  position?: YearPosition;
   isFavorite: boolean;
   onToggleFavorite: () => void;
   onOpen: () => void;
 };
 
-/** A category without a yearly margin: spent against budgets so far, as a bar in its own colour. */
+/** Pace of a category with a yearly margin, as a coloured chip for a row. */
+const RowPaceChip = ({ view }: { view: YearCategoryView }) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const formatWhole = useFormatWholeCurrency();
+  const difference = view.paceDifference;
+  if (difference === undefined || !view.plan) return null;
+  const status: SpendStatus =
+    view.plan.pace === 'red'
+      ? 'wayOver'
+      : difference > 0
+        ? 'over'
+        : difference < 0
+          ? 'under'
+          : 'onPlan';
+  const label =
+    difference === 0
+      ? t('budgetYear.chip.onPlan')
+      : difference > 0
+        ? t('budgetYear.pace.aboveShort', { amount: formatWhole(difference) })
+        : t('budgetYear.pace.belowShort', { amount: formatWhole(-difference) });
+  const palette = spendColor(theme, status);
+  const isDark = theme.palette.mode === 'dark';
+  return (
+    <Chip
+      size="small"
+      label={label}
+      sx={{
+        fontWeight: 600,
+        color: palette
+          ? isDark
+            ? palette.light
+            : palette.dark
+          : 'text.primary',
+        bgcolor: palette
+          ? alpha(palette.main, isDark ? 0.2 : 0.14)
+          : 'action.selected',
+      }}
+    />
+  );
+};
+
+/** The two lines of a row with a yearly margin: this month first, then until December. */
+const MarginRowAmount = ({
+  view,
+  position,
+}: {
+  view: YearCategoryView;
+  position: YearPosition;
+}) => {
+  const { t } = useTranslation();
+  const formatWhole = useFormatWholeCurrency();
+  const monthName = useMonthInSentence();
+  const { thisMonth } = view;
+  const showMonth =
+    thisMonth?.has_budget === true && !position.isPast && !position.isFuture;
+  return (
+    <>
+      {showMonth && (
+        <Typography
+          component="span"
+          sx={{ display: 'block', color: 'text.primary', fontWeight: 600 }}
+        >
+          {t(
+            view.thisMonthLeft < 0
+              ? 'budgetYear.row.monthOver'
+              : 'budgetYear.row.month',
+            {
+              amount: formatWhole(Math.abs(view.thisMonthLeft)),
+              month: monthName(position.currentMonth),
+            },
+          )}
+        </Typography>
+      )}
+      <Box
+        component="span"
+        sx={{ display: 'block', '& b': { fontWeight: 700 } }}
+      >
+        {position.isFuture ? (
+          <Trans
+            i18nKey="budgetYear.tile.futureYearAmount"
+            values={{
+              amount: formatWhole(view.yearTotal),
+              year: position.year,
+            }}
+            components={{ b: <b /> }}
+          />
+        ) : (
+          <Trans
+            i18nKey={
+              view.yearLeft < 0
+                ? 'budgetYear.tile.yearOver'
+                : 'budgetYear.tile.year'
+            }
+            values={{ amount: formatWhole(Math.abs(view.yearLeft)) }}
+            components={{ b: <b /> }}
+          />
+        )}
+      </Box>
+    </>
+  );
+};
+
+/** A category in a list: spent against budgets so far, or this month and the year with a yearly margin. */
 export const PlainCategoryRow = ({
   view,
+  position,
   isFavorite,
   onToggleFavorite,
   onOpen,
@@ -560,6 +674,14 @@ export const PlainCategoryRow = ({
   const { category } = view;
   const isExcluded = Number(category.exclude_from_budgets) === 1;
   const barMax = Math.max(category.planned_ytd, category.actual_ytd, 0.01);
+  // With a margin the bar is the year's spending against budgets plus margin.
+  const barPercent =
+    view.plan && position
+      ? Math.min(
+          Math.max(view.spentYear / Math.max(view.yearTotal, 0.01), 0),
+          1,
+        ) * 100
+      : (Math.max(category.actual_ytd, 0) / barMax) * 100;
 
   return (
     <Box
@@ -622,18 +744,24 @@ export const PlainCategoryRow = ({
           gridArea: 'amount',
           color: 'text.secondary',
           fontVariantNumeric: 'tabular-nums',
-          whiteSpace: 'nowrap',
+          whiteSpace: view.plan && position ? 'normal' : 'nowrap',
         }}
       >
-        {t('budgetYear.tile.spentOf', {
-          spent: formatWhole(category.actual_ytd),
-          planned: formatWhole(category.planned_ytd),
-        })}
+        {view.plan && position ? (
+          <MarginRowAmount view={view} position={position} />
+        ) : (
+          t('budgetYear.tile.spentOf', {
+            spent: formatWhole(category.actual_ytd),
+            planned: formatWhole(category.planned_ytd),
+          })
+        )}
       </Typography>
       <Box
         aria-hidden="true"
         sx={{
           gridArea: 'bar',
+          // A year ahead has nothing spent yet, so an empty bar would say nothing.
+          visibility: position?.isFuture ? 'hidden' : 'visible',
           height: 8,
           borderRadius: 4,
           bgcolor: alpha(theme.palette.text.primary, 0.08),
@@ -643,7 +771,7 @@ export const PlainCategoryRow = ({
         <Box
           sx={{
             height: '100%',
-            width: `${(Math.max(category.actual_ytd, 0) / barMax) * 100}%`,
+            width: `${barPercent}%`,
             borderRadius: 4,
             bgcolor: colors.tint,
           }}
@@ -653,10 +781,14 @@ export const PlainCategoryRow = ({
         <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />
       </Box>
       <Box sx={{ gridArea: 'chip', textAlign: 'right' }}>
-        <SpendChip
-          planned={category.planned_ytd}
-          actual={category.actual_ytd}
-        />
+        {view.plan ? (
+          <RowPaceChip view={view} />
+        ) : (
+          <SpendChip
+            planned={category.planned_ytd}
+            actual={category.actual_ytd}
+          />
+        )}
       </Box>
     </Box>
   );

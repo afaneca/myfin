@@ -653,6 +653,10 @@
     "excludedFromTotals": "Excluded from budget totals",
     "searchCategories": "Search categories",
     "favoritesTitle": "Favorites",
+    "future": {
+      "noBudgets": "No budgets for {{year}} yet",
+      "create": "Create budget"
+    },
     "noMatches": "No categories match your search.",
     "addFavorite": "Add to favorites",
     "removeFavorite": "Remove from favorites",
@@ -917,7 +921,10 @@
       "freeUntilDecember": "Free until December",
       "leftAtYearEnd": "Left at year end",
       "toSpendInYear": "To spend in the year",
-      "inCategories": "in {{count}}",
+      "inCategories_one": "in {{count}} category",
+      "inCategories_other": "in {{count}} categories",
+      "inCategoriesEstimated_one": "in {{count}} category, from the latest budget",
+      "inCategoriesEstimated_other": "in {{count}} categories, from the latest budget",
       "belowPlan": "Below plan",
       "abovePlan": "Above plan",
       "categoriesWord_one": "category",
@@ -930,7 +937,9 @@
     "pace": {
       "onPlan": "On plan this year",
       "above": "{{amount}} above plan this year",
-      "below": "{{amount}} below plan this year"
+      "below": "{{amount}} below plan this year",
+      "aboveShort": "{{amount}} above",
+      "belowShort": "{{amount}} below"
     },
     "tile": {
       "month": "free in {{month}}, {{spent}} spent of {{planned}}",
@@ -943,9 +952,15 @@
       "pastYear": "left from {{year}}",
       "pastYearOver": "over in {{year}}",
       "futureYear": "for {{year}}, with margin",
+      "futureYearAmount": "<b>{{amount}}</b> for {{year}}, with margin",
       "spentOf": "{{spent}} spent of {{planned}}",
       "spentIn": "spent in {{year}}",
+      "budgetedFor": "budgeted for {{year}}",
       "ofBudgeted": "of {{planned}} budgeted"
+    },
+    "row": {
+      "month": "{{amount}} left in {{month}}",
+      "monthOver": "{{amount}} over in {{month}}"
     },
     "month": {
       "noBudget": "No budget",
@@ -966,6 +981,7 @@
       "overIn": "Over in {{month}}",
       "spentIn": "Spent in {{year}}",
       "yearSpentOf": "{{spent}} spent of {{planned}} this year",
+      "budgetsWithEstimates": "Budgets, from the latest one where missing",
       "yearOverBudget": "<b>{{amount}} over budget</b> this year: {{spent}} of {{planned}}",
       "howWeGotThere": "How we got to {{amount}}",
       "howWeGotThereOver": "How we went {{amount}} over",

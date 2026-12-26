@@ -649,6 +649,10 @@
     "excludedFromTotals": "Exclue des totaux du budget",
     "searchCategories": "Rechercher des catégories",
     "favoritesTitle": "Favorites",
+    "future": {
+      "noBudgets": "Pas encore de budget pour {{year}}",
+      "create": "Créer un budget"
+    },
     "noMatches": "Aucune catégorie ne correspond à la recherche.",
     "addFavorite": "Ajouter aux favoris",
     "removeFavorite": "Retirer des favoris",
@@ -913,7 +917,10 @@
       "freeUntilDecember": "Disponible jusqu’en décembre",
       "leftAtYearEnd": "Excédent en fin d’année",
       "toSpendInYear": "À dépenser dans l’année",
-      "inCategories": "sur {{count}}",
+      "inCategories_one": "sur {{count}} catégorie",
+      "inCategories_other": "sur {{count}} catégories",
+      "inCategoriesEstimated_one": "sur {{count}} catégorie, d’après le dernier budget",
+      "inCategoriesEstimated_other": "sur {{count}} catégories, d’après le dernier budget",
       "belowPlan": "Sous le prévu",
       "abovePlan": "Au-dessus du prévu",
       "categoriesWord_one": "catégorie",
@@ -926,7 +933,9 @@
     "pace": {
       "onPlan": "Dans le prévu cette année",
       "above": "{{amount}} au-dessus du prévu cette année",
-      "below": "{{amount}} sous le prévu cette année"
+      "below": "{{amount}} sous le prévu cette année",
+      "aboveShort": "{{amount}} au-dessus",
+      "belowShort": "{{amount}} en dessous"
     },
     "tile": {
       "month": "disponibles en {{month}}, {{spent}} dépensés sur {{planned}}",
@@ -939,9 +948,15 @@
       "pastYear": "excédent de {{year}}",
       "pastYearOver": "en trop en {{year}}",
       "futureYear": "pour {{year}}, marge comprise",
+      "futureYearAmount": "<b>{{amount}}</b> pour {{year}}, marge comprise",
       "spentOf": "{{spent}} dépensés sur {{planned}}",
       "spentIn": "dépensés en {{year}}",
+      "budgetedFor": "budgétés pour {{year}}",
       "ofBudgeted": "sur {{planned}} budgétés"
+    },
+    "row": {
+      "month": "{{amount}} disponibles en {{month}}",
+      "monthOver": "{{amount}} en trop en {{month}}"
     },
     "month": {
       "noBudget": "Pas de budget",
@@ -962,6 +977,7 @@
       "overIn": "En trop en {{month}}",
       "spentIn": "Dépensé en {{year}}",
       "yearSpentOf": "{{spent}} dépensés sur {{planned}} cette année",
+      "budgetsWithEstimates": "Budgets, d’après le dernier quand il manque",
       "yearOverBudget": "<b>{{amount}} au-dessus du budget</b> cette année : {{spent}} sur {{planned}}",
       "howWeGotThere": "Comment on arrive à {{amount}}",
       "howWeGotThereOver": "Comment on a dépensé {{amount}} de trop",

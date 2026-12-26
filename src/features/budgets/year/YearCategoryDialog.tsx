@@ -240,7 +240,9 @@ const YearStatement = ({
     `${value < 0 ? '−' : '+'} ${formatNumberAsCurrency.invoke(Math.abs(value))}`;
   const totalLabel = position.isPast
     ? t('budgetYear.stats.leftAtYearEnd')
-    : t('budgetYear.stats.freeUntilDecember');
+    : position.isFuture
+      ? t('budgetYear.stats.toSpendInYear')
+      : t('budgetYear.stats.freeUntilDecember');
 
   return (
     <Stack gap={1}>
@@ -254,7 +256,11 @@ const YearStatement = ({
             })}
       </Typography>
       <StatementRow
-        label={t('budgetYear.plan.breakdown.budgets')}
+        label={
+          plan.months.some((month) => month.is_estimate)
+            ? t('budgetYear.dialog.budgetsWithEstimates')
+            : t('budgetYear.plan.breakdown.budgets')
+        }
         value={formatNumberAsCurrency.invoke(budgets)}
       />
       <StatementRow
@@ -285,10 +291,12 @@ const YearStatement = ({
           value={signed(moved)}
         />
       )}
-      <StatementRow
-        label={t('budgetYear.plan.breakdown.spent')}
-        value={signed(-plan.spent_ytd)}
-      />
+      {!position.isFuture && (
+        <StatementRow
+          label={t('budgetYear.plan.breakdown.spent')}
+          value={signed(-plan.spent_ytd)}
+        />
+      )}
       <Divider sx={{ my: 0.5 }} />
       <StatementRow
         bold
