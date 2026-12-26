@@ -747,8 +747,8 @@
       "planPeriod": "Plano de {{year}}",
       "planHint": "Soma os orçamentos criados para o ano. As margens anuais contam como dinheiro que ainda pode ser gasto.",
       "plan": {
-        "left": "livres no ano",
-        "leftShare": "livres no ano, {{percentage}}% das receitas",
+        "left": "disponíveis no ano",
+        "leftShare": "disponíveis no ano, {{percentage}}% das receitas",
         "short": "em falta no ano"
       },
       "chartLabel": "Até ao fim de {{month}}: {{spent}} gastos de {{planned}} planeados",
@@ -919,7 +919,7 @@
       "displayedRows": "{{from}}–{{to}} de {{count}}"
     },
     "stats": {
-      "freeUntilDecember": "Livres até dezembro",
+      "freeUntilDecember": "Disponível até dezembro",
       "leftAtYearEnd": "Excedente no fim do ano",
       "toSpendInYear": "Para gastar no ano",
       "inCategories_one": "em {{count}} categoria",
@@ -945,11 +945,11 @@
       "belowShort": "{{amount}} abaixo"
     },
     "tile": {
-      "month": "livres em {{month}}, {{spent}} gastos de {{planned}}",
+      "month": "disponíveis em {{month}}, {{spent}} gastos de {{planned}}",
       "monthOver": "a mais em {{month}}, {{spent}} gastos de {{planned}}",
       "year": "<b>{{amount}}</b> até dezembro, com margem",
       "yearOver": "<b>{{amount}}</b> a mais no ano, com margem",
-      "untilDecember": "livres até dezembro, com margem",
+      "untilDecember": "disponíveis até dezembro, com margem",
       "untilDecemberOver": "a mais no ano, com margem",
       "noBudgetIn": "Sem orçamento em {{month}}",
       "pastYear": "excedente de {{year}}",
@@ -958,7 +958,7 @@
       "futureYearAmount": "<b>{{amount}}</b> para {{year}}, com margem",
       "spentOf": "{{spent}} gastos de {{planned}}",
       "spentIn": "gastos em {{year}}",
-      "freeIn": "livres em {{month}}",
+      "freeIn": "disponíveis em {{month}}",
       "overIn": "acima do orçamento em {{month}}",
       "yearLeftOf": "Restam {{amount}} de {{total}} em {{year}}",
       "yearOverTotal": "{{amount}} acima dos {{total}} de {{year}}",
@@ -966,7 +966,7 @@
       "ofBudgeted": "de {{planned}} orçamentados"
     },
     "row": {
-      "month": "{{amount}} livres em {{month}}",
+      "month": "{{amount}} disponíveis em {{month}}",
       "monthOver": "{{amount}} a mais em {{month}}"
     },
     "month": {
@@ -974,7 +974,7 @@
       "spent": "{{amount}} gastos",
       "create": "Criar",
       "createFor": "Criar o orçamento de {{month}}",
-      "left": "{{amount}} livres",
+      "left": "{{amount}} disponíveis",
       "over": "{{amount}} a mais",
       "ofPlanned": "{{spent}} de {{planned}}",
       "budget": "orçamento",
@@ -984,7 +984,7 @@
       "perMonth_one": "≈ {{amount}} no mês que falta",
       "perMonth_other": "≈ {{amount}}/mês nos {{count}} meses que faltam",
       "monthByMonth": "Mês a mês",
-      "freeIn": "Livres em {{month}}",
+      "freeIn": "Disponível em {{month}}",
       "overIn": "A mais em {{month}}",
       "spentIn": "Gasto em {{year}}",
       "yearSpentOf": "{{spent}} gastos de {{planned}} este ano",
