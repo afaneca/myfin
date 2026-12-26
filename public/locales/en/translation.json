@@ -938,6 +938,8 @@
       "onPlan": "On plan this year",
       "above": "{{amount}} above plan this year",
       "below": "{{amount}} below plan this year",
+      "monthOnTrack": "On track",
+      "monthFast": "Spending fast",
       "aboveShort": "{{amount}} above",
       "belowShort": "{{amount}} below"
     },
@@ -955,6 +957,10 @@
       "futureYearAmount": "<b>{{amount}}</b> for {{year}}, with margin",
       "spentOf": "{{spent}} spent of {{planned}}",
       "spentIn": "spent in {{year}}",
+      "freeIn": "left in {{month}}",
+      "overIn": "over budget in {{month}}",
+      "yearLeftOf": "{{amount}} left of {{total}} in {{year}}",
+      "yearOverTotal": "{{amount}} over the {{total}} for {{year}}",
       "budgetedFor": "budgeted for {{year}}",
       "ofBudgeted": "of {{planned}} budgeted"
     },

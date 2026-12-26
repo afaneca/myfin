@@ -27,6 +27,7 @@ import {
 } from './AnnualPlanBlocks.tsx';
 import {
   getSpendStatus,
+  roundCents,
   type SpendStatus,
   type YearCategoryView,
   type YearPosition,
@@ -244,103 +245,140 @@ const tileAmountSx = {
   overflowWrap: 'anywhere',
 } as const;
 
-/** The two lines under a tile's big figure: this month's spending, then the year with the margin. */
-const useTileFigures = () => {
+/** How much further, in share of the month, spending may run ahead of the days gone and still be on track. */
+const MONTH_PACE_SLACK = 0.05;
+
+/**
+ * This month's pace: on track while the share of the budget spent stays within five points of the share of the
+ * month gone, fast beyond. None without a budget this month, once it is over budget, or outside the current year.
+ */
+export const getMonthPace = (
+  view: YearCategoryView,
+  position: YearPosition,
+  today: Date = new Date(),
+): 'onTrack' | 'fast' | undefined => {
+  const month = view.thisMonth;
+  if (position.currentMonth === 0 || !month?.has_budget) return undefined;
+  if (month.planned <= 0 || month.actual > month.planned) return undefined;
+  const daysInMonth = new Date(
+    today.getFullYear(),
+    today.getMonth() + 1,
+    0,
+  ).getDate();
+  const monthGone = today.getDate() / daysInMonth;
+  return month.actual / month.planned <= monthGone + MONTH_PACE_SLACK + 1e-9
+    ? 'onTrack'
+    : 'fast';
+};
+
+/** What is left of the year and out of how much: until December with a margin, the budgets so far without one. */
+const getYearRemaining = (view: YearCategoryView) => {
+  if (view.plan) {
+    return { left: view.yearLeft, total: view.plan.envelope };
+  }
+  const { planned_ytd: planned, actual_ytd: spent } = view.category;
+  if (planned === 0 && spent === 0) return undefined;
+  return { left: roundCents(planned - spent), total: planned };
+};
+
+/** The big figure of a favourite card and its caption: this month first, the year when the month has no budget. */
+const useCardFigure = () => {
   const { t } = useTranslation();
-  const formatWhole = useFormatWholeCurrency();
   const monthName = useMonthInSentence();
   return (view: YearCategoryView, position: YearPosition) => {
     const { thisMonth } = view;
-    const yearLine =
-      view.yearLeft < 0 ? 'budgetYear.tile.yearOver' : 'budgetYear.tile.year';
+    if (thisMonth?.has_budget && position.currentMonth > 0) {
+      return {
+        figure: view.thisMonthLeft,
+        caption: t(
+          view.thisMonthLeft < 0
+            ? 'budgetYear.tile.overIn'
+            : 'budgetYear.tile.freeIn',
+          { month: monthName(position.currentMonth) },
+        ),
+        isMonth: true,
+      };
+    }
     if (!view.plan) {
-      // Without a yearly margin: this month when it has a budget, otherwise the year's spending.
-      if (thisMonth?.has_budget && !position.isPast && !position.isFuture) {
-        return {
-          figure: view.thisMonthLeft,
-          caption: t(
-            view.thisMonthLeft < 0
-              ? 'budgetYear.tile.monthOver'
-              : 'budgetYear.tile.month',
-            {
-              month: monthName(position.currentMonth),
-              spent: formatWhole(thisMonth.actual),
-              planned: formatWhole(thisMonth.planned),
-            },
-          ),
-          yearKey: undefined,
-          spentOf: (
-            <YearSpentLine
-              planned={view.category.planned_ytd}
-              spent={view.category.actual_ytd}
-            />
-          ),
-        };
-      }
-      if (position.isFuture) {
-        return {
-          figure: view.category.planned_year,
-          caption: t('budgetYear.tile.budgetedFor', { year: position.year }),
-          yearKey: undefined,
-          spentOf: undefined,
-        };
-      }
+      return position.isFuture
+        ? {
+            figure: view.category.planned_year,
+            caption: t('budgetYear.tile.budgetedFor', { year: position.year }),
+            isMonth: false,
+          }
+        : {
+            figure: view.category.actual_ytd,
+            caption: t('budgetYear.tile.spentIn', { year: position.year }),
+            isMonth: false,
+          };
+    }
+    if (position.isFuture) {
       return {
-        figure: view.category.actual_ytd,
-        caption: t('budgetYear.tile.spentIn', { year: position.year }),
-        yearKey: undefined,
-        spentOf: t('budgetYear.tile.ofBudgeted', {
-          planned: formatWhole(view.category.planned_ytd),
-        }),
+        figure: view.yearTotal,
+        caption: t('budgetYear.tile.futureYear', { year: position.year }),
+        isMonth: false,
       };
     }
-    if (position.isPast || position.isFuture) {
-      const figure = position.isPast ? view.yearLeft : view.yearTotal;
-      return {
-        figure,
-        caption: position.isPast
-          ? figure < 0
-            ? t('budgetYear.tile.pastYearOver', { year: position.year })
-            : t('budgetYear.tile.pastYear', { year: position.year })
-          : t('budgetYear.tile.futureYear', { year: position.year }),
-        yearKey: undefined,
-        spentOf: position.isPast
-          ? t('budgetYear.tile.spentOf', {
-              spent: formatWhole(view.spentYear),
-              planned: formatWhole(view.yearTotal),
-            })
-          : undefined,
-      };
-    }
-    if (!thisMonth?.has_budget) {
-      return {
-        figure: view.yearLeft,
-        caption:
-          view.yearLeft < 0
-            ? t('budgetYear.tile.untilDecemberOver')
-            : t('budgetYear.tile.untilDecember'),
-        yearKey: undefined,
-        spentOf: t('budgetYear.tile.noBudgetIn', {
-          month: monthName(position.currentMonth),
-        }),
-      };
-    }
+    const isOver = view.yearLeft < 0;
     return {
-      figure: view.thisMonthLeft,
-      caption: t(
-        view.thisMonthLeft < 0
-          ? 'budgetYear.tile.monthOver'
-          : 'budgetYear.tile.month',
-        {
-          month: monthName(position.currentMonth),
-          spent: formatWhole(thisMonth.actual),
-          planned: formatWhole(thisMonth.planned),
-        },
-      ),
-      yearKey: yearLine,
-      spentOf: undefined,
+      figure: view.yearLeft,
+      caption: position.isPast
+        ? t(
+            isOver
+              ? 'budgetYear.tile.pastYearOver'
+              : 'budgetYear.tile.pastYear',
+            {
+              year: position.year,
+            },
+          )
+        : t(
+            isOver
+              ? 'budgetYear.tile.untilDecemberOver'
+              : 'budgetYear.tile.untilDecember',
+          ),
+      isMonth: false,
     };
   };
+};
+
+/** This month's pace on a favourite card: green when on track, amber when spending fast. */
+const MonthPaceBadge = ({ pace }: { pace: 'onTrack' | 'fast' }) => {
+  const { t } = useTranslation();
+  return (
+    <Chip
+      size="small"
+      icon={
+        pace === 'fast' ? (
+          <Speed fontSize="small" />
+        ) : (
+          <CheckCircle fontSize="small" />
+        )
+      }
+      label={
+        pace === 'fast'
+          ? t('budgetYear.pace.monthFast')
+          : t('budgetYear.pace.monthOnTrack')
+      }
+      sx={(theme) => {
+        const isDark = theme.palette.mode === 'dark';
+        const palette =
+          pace === 'fast' ? theme.palette.warning : theme.palette.success;
+        const ink = isDark ? palette.light : palette.dark;
+        return {
+          alignSelf: 'flex-start',
+          height: 30,
+          px: 0.5,
+          fontWeight: 600,
+          fontSize: 13,
+          color: ink,
+          bgcolor: isDark
+            ? 'rgba(0, 0, 0, 0.3)'
+            : `color-mix(in srgb, ${theme.palette.background.paper} 70%, transparent)`,
+          '& .MuiChip-icon': { color: ink },
+        };
+      }}
+    />
+  );
 };
 
 type MarginTileProps = {
@@ -351,7 +389,10 @@ type MarginTileProps = {
   onOpen: () => void;
 };
 
-/** A category with a yearly margin or a favourite, tinted like a goal card: the fill rises as the budget gets spent. */
+/**
+ * A favourite category, tinted like a goal card: this month's figure, a line with what is left of the year or how far
+ * it went over, and this month's pace. The darker tint fills from the left with this month's share spent.
+ */
 export const MarginTile = ({
   view,
   position,
@@ -360,11 +401,29 @@ export const MarginTile = ({
   onOpen,
 }: MarginTileProps) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const colors = useGoalColors(view.category.color_gradient);
   const formatWhole = useFormatWholeCurrency();
-  const tileFigures = useTileFigures();
-  const { figure, caption, yearKey, spentOf } = tileFigures(view, position);
+  const cardFigure = useCardFigure();
+  const { figure, caption, isMonth } = cardFigure(view, position);
   const fill = monthFillPercent(view);
+  const pace = getMonthPace(view, position);
+  // When the big figure is already the year, the year line would only repeat it.
+  const year = isMonth || !view.plan ? getYearRemaining(view) : undefined;
+  const yearLine =
+    year && !position.isFuture
+      ? year.left < 0
+        ? t('budgetYear.tile.yearOverTotal', {
+            amount: formatWhole(-year.left),
+            total: formatWhole(year.total),
+            year: position.year,
+          })
+        : t('budgetYear.tile.yearLeftOf', {
+            amount: formatWhole(year.left),
+            total: formatWhole(year.total),
+            year: position.year,
+          })
+      : undefined;
 
   return (
     <Box
@@ -376,7 +435,7 @@ export const MarginTile = ({
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        minHeight: 260,
+        minHeight: 200,
         borderRadius: 4,
         cursor: 'pointer',
         bgcolor: colors.surface,
@@ -395,27 +454,20 @@ export const MarginTile = ({
         sx={{
           position: 'absolute',
           left: 0,
-          right: 0,
+          top: 0,
           bottom: 0,
-          height: `${fill}%`,
+          width: `${fill}%`,
           bgcolor: colors.fill,
-          transition: 'height 0.4s',
+          transition: 'width 0.4s',
         }}
       />
-      <Stack
-        sx={{ position: 'relative', height: '100%', minHeight: 260, p: 2.5 }}
-        gap={0.5}
-      >
-        <Stack
-          direction="row"
-          alignItems="flex-start"
-          justifyContent="space-between"
-          mb={2}
-        >
+      <Stack sx={{ position: 'relative', height: '100%', p: 2.5 }}>
+        <Stack direction="row" alignItems="center" gap={1.5}>
           <Box
             sx={{
               width: 48,
               height: 48,
+              flexShrink: 0,
               borderRadius: '50%',
               display: 'grid',
               placeItems: 'center',
@@ -425,14 +477,33 @@ export const MarginTile = ({
           >
             <CategoryIcon iconKey={view.category.icon_key} />
           </Box>
+          <Tooltip title={view.category.name} placement="top">
+            <Typography
+              sx={{
+                flex: 1,
+                minWidth: 0,
+                fontWeight: 700,
+                fontSize: 17,
+                lineHeight: 1.3,
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {view.category.name}
+            </Typography>
+          </Tooltip>
           <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />
         </Stack>
-        <Box sx={{ mt: 'auto' }}>
-          <Typography
-            sx={{ fontWeight: 700, fontSize: 17, overflowWrap: 'anywhere' }}
-          >
-            {view.category.name}
-          </Typography>
+        <Stack
+          direction="row"
+          alignItems="baseline"
+          flexWrap="wrap"
+          columnGap={1}
+          sx={{ mt: 2 }}
+        >
           <Typography
             sx={{
               ...tileAmountSx,
@@ -443,30 +514,18 @@ export const MarginTile = ({
           >
             {formatWhole(Math.abs(figure))}
           </Typography>
-          <Typography variant="body2" sx={{ mt: 0.25 }}>
-            {caption}
+          <Typography variant="body2">{caption}</Typography>
+        </Stack>
+        {yearLine && (
+          <Typography variant="body2" sx={{ mt: 0.5 }}>
+            {yearLine}
           </Typography>
-          {spentOf && (
-            <Typography variant="body2" sx={{ mt: 0.75 }}>
-              {spentOf}
-            </Typography>
-          )}
-          {yearKey && (
-            <Typography
-              variant="body2"
-              sx={{ mt: 0.75, '& b': { fontWeight: 700 } }}
-            >
-              <Trans
-                i18nKey={yearKey}
-                values={{ amount: formatWhole(Math.abs(view.yearLeft)) }}
-                components={{ b: <b /> }}
-              />
-            </Typography>
-          )}
-        </Box>
-        <Box mt={1.5}>
-          <TileStatus view={view} />
-        </Box>
+        )}
+        {pace && (
+          <Box mt={2}>
+            <MonthPaceBadge pace={pace} />
+          </Box>
+        )}
       </Stack>
     </Box>
   );

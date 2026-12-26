@@ -939,6 +939,8 @@
       "onPlan": "No previsto este ano",
       "above": "{{amount}} acima do previsto este ano",
       "below": "{{amount}} abaixo do previsto este ano",
+      "monthOnTrack": "No ritmo",
+      "monthFast": "A gastar depressa",
       "aboveShort": "{{amount}} acima",
       "belowShort": "{{amount}} abaixo"
     },
@@ -956,6 +958,10 @@
       "futureYearAmount": "<b>{{amount}}</b> para {{year}}, com margem",
       "spentOf": "{{spent}} gastos de {{planned}}",
       "spentIn": "gastos em {{year}}",
+      "freeIn": "livres em {{month}}",
+      "overIn": "acima do orçamento em {{month}}",
+      "yearLeftOf": "Restam {{amount}} de {{total}} em {{year}}",
+      "yearOverTotal": "{{amount}} acima dos {{total}} de {{year}}",
       "budgetedFor": "orçamentados para {{year}}",
       "ofBudgeted": "de {{planned}} orçamentados"
     },
