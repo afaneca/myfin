@@ -1466,7 +1466,7 @@
     "unarchive": "Désarchiver",
     "save": "Enregistrer",
     "addGoalButton": "Ajouter l'objectif",
-    "priorityPositionShort": "{{position}} sur {{total}} · le plus élevé d'abord"
+    "priorityPositionShort": "{{position}} sur {{total}}, le plus élevé d'abord"
   },
   "setup": {
     "welcome": "Bienvenue sur MyFin !",
