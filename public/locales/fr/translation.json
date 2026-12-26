@@ -955,6 +955,7 @@
       "spentIn": "Dépensé en {{year}}",
       "yearSpentOf": "{{spent}} dépensés sur {{planned}} cette année",
       "howWeGotThere": "Comment on arrive à {{amount}}",
+      "howWeGotThereOver": "Comment on a dépensé {{amount}} de trop",
       "moves": "Mouvements manuels",
       "overYear": "En trop sur l’année",
       "overInYear": "En trop en {{year}}"

@@ -246,9 +246,13 @@ const YearStatement = ({
   return (
     <Stack gap={1}>
       <Typography sx={{ fontWeight: 600, mb: 0.5 }}>
-        {t('budgetYear.dialog.howWeGotThere', {
-          amount: formatWhole(view.yearLeft),
-        })}
+        {view.yearLeft < 0
+          ? t('budgetYear.dialog.howWeGotThereOver', {
+              amount: formatWhole(-view.yearLeft),
+            })
+          : t('budgetYear.dialog.howWeGotThere', {
+              amount: formatWhole(view.yearLeft),
+            })}
       </Typography>
       <StatementRow
         label={t('budgetYear.plan.breakdown.budgets')}

@@ -91,7 +91,7 @@ export const CategoryTile = ({
 );
 
 /** Small tinted label for a status, optionally explained in a tooltip. */
-export const StatusPill = ({
+const StatusPill = ({
   label,
   color,
   tooltip,
@@ -132,7 +132,7 @@ export const StatusPill = ({
   );
 };
 
-export const paceColor = (theme: Theme, pace: AnnualPlanPace) => {
+const paceColor = (theme: Theme, pace: AnnualPlanPace) => {
   switch (pace) {
     case 'green':
       return theme.palette.success.main;
@@ -196,7 +196,7 @@ export const useFormatWholeCurrency = () => {
 };
 
 /** The pace explained in one sentence: what was spent against what the plan expected by now. */
-export const usePaceSentence = () => {
+const usePaceSentence = () => {
   const { t } = useTranslation();
   const formatNumberAsCurrency = useFormatNumberAsCurrency();
   return (plan: AnnualPlanCategory) => {

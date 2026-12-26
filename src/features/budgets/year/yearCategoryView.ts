@@ -36,6 +36,10 @@ export type YearPosition = {
   isFuture: boolean;
 };
 
+/** Like the API, the pace shows only from January to November of the current year. */
+export const hasPace = (position: YearPosition) =>
+  position.currentMonth > 0 && position.currentMonth < 12;
+
 /** What a category shows on its tile, row and dialog, with or without a yearly margin. */
 export type YearCategoryView = {
   id: string;
@@ -104,10 +108,9 @@ export const buildCategoryView = (
     yearTotal: roundCents(plan.spent_ytd + yearLeft),
     spentYear: plan.spent_ytd,
     monthsLeft: getMonthsLeft(plan),
-    paceDifference:
-      position.currentMonth > 0
-        ? Math.round(plan.spent_ytd - plan.expected_to_date)
-        : undefined,
+    paceDifference: hasPace(position)
+      ? Math.round(plan.spent_ytd - plan.expected_to_date)
+      : undefined,
   };
 };
 

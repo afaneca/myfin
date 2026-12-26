@@ -68,6 +68,7 @@ import YearCategoryDialog from './YearCategoryDialog.tsx';
 import {
   buildCategoryView,
   getSpendStatus,
+  hasPace,
   roundCents,
   summaryCategoryFromPlan,
   type YearCategoryView,
@@ -300,7 +301,7 @@ const BudgetYearSummary = () => {
         })}
       />,
     );
-    if (position.currentMonth > 0) {
+    if (hasPace(position)) {
       const above = plannedViews.filter(
         (view) => (view.paceDifference ?? 0) > 0,
       );
