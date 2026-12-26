@@ -584,6 +584,7 @@ const YearPulse = ({
   compact = false,
   collapsed = false,
   onToggleCollapsed,
+  figures,
 }: {
   summary: BudgetYearSummaryResponse;
   overview?: EnabledOverview;
@@ -596,6 +597,8 @@ const YearPulse = ({
   collapsed?: boolean;
   /** When given, the card shows a button to collapse and expand it. */
   onToggleCollapsed?: () => void;
+  /** Figures to show under the chart instead of the card's own. */
+  figures?: ReactNode[];
 }) => {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -772,7 +775,7 @@ const YearPulse = ({
     }
   }
 
-  const stats = notStarted ? planStats : yearStats;
+  const stats = figures ?? (notStarted ? planStats : yearStats);
 
   const headline = (
     <Trans
@@ -994,7 +997,7 @@ const YearPulse = ({
                   component="p"
                   sx={{
                     ...headlineSx,
-                    fontSize: compact ? { xs: 18, sm: 21 } : { xs: 20, sm: 24 },
+                    fontSize: compact ? { xs: 15, sm: 16 } : { xs: 18, sm: 20 },
                     lineHeight: 1.4,
                     textWrap: 'balance',
                   }}
@@ -1056,12 +1059,7 @@ const YearPulse = ({
                   md: `repeat(${stats.length}, max-content)`,
                 },
                 rowGap: 2,
-                columnGap: { xs: 2, md: 3 },
-                '& > * + *': {
-                  borderLeft: { md: '1px solid' },
-                  borderColor: { md: 'divider' },
-                  pl: { md: 3 },
-                },
+                columnGap: { xs: 2, md: 5 },
               }}
             >
               {stats}

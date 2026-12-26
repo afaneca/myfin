@@ -644,24 +644,22 @@
     "noBudgets": "No budgets available."
   },
   "budgetYear": {
-    "showDetails": "Show details",
-    "hideDetails": "Hide details",
     "title": "Year to date",
-    "strapLine": "How the year is going, month by month",
-    "description": "Compares what your monthly budgets planned for each category with what was actually spent, from January up to the current month. It is meant for categories with irregular spending: one expensive month doesn't put the category off track if the year as a whole is still within plan. Star the categories you follow most to keep them at the top with more detail.",
+    "strapLine": "What is left to spend until December, category by category",
     "previousYear": "Previous year",
     "nextYear": "Next year",
     "nothingToDate": "This year has not started yet, so nothing has been spent. Only planned amounts are shown.",
     "plannedToDateHint": "Includes the whole plan of the current month, even though the month isn't over yet.",
-    "unbudgetedShort": "+ {{amount}} in months without a budget",
     "excludedFromTotals": "Excluded from budget totals",
-    "thisMonth": "{{month}}: spent {{spent}} of {{planned}}",
-    "barLabel": "Spent {{spent}} of {{planned}} planned",
     "searchCategories": "Search categories",
+    "favoritesTitle": "Favorites",
+    "future": {
+      "noBudgets": "No budgets for {{year}} yet",
+      "create": "Create budget"
+    },
     "noMatches": "No categories match your search.",
     "addFavorite": "Add to favorites",
     "removeFavorite": "Remove from favorites",
-    "favoritesHint": "Click a category's star to pin it at the top. Favorites are saved on this device.",
     "status": {
       "none": "Nothing planned or spent",
       "onPlan": "On plan",
@@ -669,20 +667,11 @@
       "over": "{{amount}} over plan (+{{percentage}}%)",
       "overWithoutPlan": "{{amount}} spent with nothing planned"
     },
-    "legendUnder": "Under plan",
-    "legendOnPlan": "On plan (±2%)",
-    "legendOver": "Over plan",
-    "legendWayOver": "More than {{percentage}}% over",
-    "legendNoBudget": "Month without a budget",
     "noData": "No planned or spent expenses in {{year}}.",
     "loadFailed": "The year summary could not be loaded.",
     "plan": {
-      "pageDescription": "For each category with a yearly margin: how much is still available this year without leaving the plan. The others show this year's spending against what was budgeted.",
       "noPlannedCategories": "The Year planner is on, but no category has a yearly margin for this year yet.",
       "otherPlannedTitle": "With a yearly margin",
-      "unplannedTitle": "Other categories",
-      "remainingLabel": "Available until December",
-      "remainingLabelYearEnded": "Left over at the end of the year",
       "perMonth_one": "About {{amount}}/month for the month left.",
       "perMonth_other": "About {{amount}}/month for the {{count}} months left.",
       "perMonthWithCurrent_one": "{{amount}} for the rest of {{month}}.",
@@ -701,16 +690,11 @@
         "toSpend": "to spend"
       },
       "breakdown": {
-        "title": "Show the math",
         "budgets": "Budgets from January to December",
         "margin": "Yearly margin",
         "received": "Received from other categories",
         "routedOut": "Sent to other categories",
-        "spent": "Spent this year",
-        "remaining": "Available",
-        "split": "Of this, {{normal}} is the normal budget for the rest of the year. The other {{extra}} is slack: what can be spent on top without leaving the plan.",
-        "splitShort": "The normal budget for the rest of the year is {{normal}}, but {{missing}} more than the year allows has already been spent. To end within the plan, the coming months must make up that difference.",
-        "notStarted": "The year hasn't started: for now it is just the year's budgets plus the margin."
+        "spent": "Spent this year"
       },
       "bar": {
         "spent": "Spent: {{amount}}",
@@ -718,30 +702,17 @@
         "total": "Budgets plus margin: {{amount}}"
       },
       "flow": {
-        "receivedFrom": "Received from:",
-        "sentTo": "Sent to:",
-        "unknownCategory": "Deleted category",
-        "monthsHint": "In the month strip, ↗ marks what was sent and ↙ what was received that month."
+        "unknownCategory": "Deleted category"
       },
-      "table": {
-        "viewLabel": "View",
-        "cardsView": "Cards",
-        "tableView": "Year table",
-        "description": "What each month left. Current month: what is still to spend. Later months: their budget.",
-        "category": "Category",
-        "remaining": "Available",
-        "legend": "↗ sent to other destinations. ↙ received from other categories. ≈ month without a budget, the latest one is used."
-      },
-      "untilDecember": "Until December",
-      "yearEnd": "Year end",
       "meter": {
         "spent": "<b>{{amount}}</b> spent",
         "cap": "of <b>{{amount}}</b> with margin"
-      }
+      },
+      "noMarginTitle": "Without yearly margin",
+      "pageDescription": "For each category with a yearly margin: how much is left to spend this month and until December, and whether spending is below or above plan. The other categories compare the year's spending with their budgets. Tap a month to open its budget."
     },
     "leftBudget": {
-      "title": "Left the budget, month by month",
-      "description": "Leftovers from categories without a margin, minus what they overspent."
+      "title": "Left the budget, month by month"
     },
     "tooltip": {
       "budget": "Budget",
@@ -752,27 +723,16 @@
       "overspent": "Overspent",
       "sentTo": "Sent to {{category}}",
       "receivedFrom": "Received from {{category}}",
-      "total": "Total",
       "currentMonth": "{{month}} (current month)",
       "estimateNote": "No budget yet: the latest budget is used.",
-      "noBudgetNote": "No budget: does not count for the year.",
-      "notClosedNote": "Month not closed yet or without a budget."
+      "noBudgetNote": "No budget: does not count for the year."
     },
-    "about": "About this page",
-    "favoritesTitle": "Favorites",
     "categoriesTitle": "Categories",
-    "legendLabel": "What the colors mean",
-    "spentThisYear": "Spent this year",
-    "ofPlannedSoFar": "of {{planned}} planned so far",
     "chip": {
-      "under": "Under",
       "onPlan": "On plan",
-      "over": "+{{percentage}}%",
-      "noPlan": "No plan"
-    },
-    "row": {
-      "spentOfPlanned": "Spent / planned",
-      "byMonth": "By month"
+      "noPlan": "No plan",
+      "underPlan": "Below plan",
+      "overPercent": "{{percentage}}% over"
     },
     "pulse": {
       "period": "{{from}} to {{to}} {{year}}",
@@ -949,7 +909,87 @@
       "noMatches": "No entries match these filters.",
       "rowsPerPage": "Rows per page",
       "displayedRows": "{{from}}–{{to}} of {{count}}"
-    }
+    },
+    "stats": {
+      "freeUntilDecember": "Free until December",
+      "leftAtYearEnd": "Left at year end",
+      "toSpendInYear": "To spend in the year",
+      "inCategories_one": "in {{count}} category",
+      "inCategories_other": "in {{count}} categories",
+      "inCategoriesEstimated_one": "in {{count}} category, from the latest budget",
+      "inCategoriesEstimated_other": "in {{count}} categories, from the latest budget",
+      "belowPlan": "Below plan",
+      "abovePlan": "Above plan",
+      "categoriesWord_one": "category",
+      "categoriesWord_other": "categories",
+      "period": "from {{from}} to {{to}}",
+      "inMonth": "in {{month}}",
+      "categoriesWord_zero": "categories"
+    },
+    "pace": {
+      "monthOnTrack": "On track",
+      "monthFast": "Spending fast",
+      "aboveShort": "{{amount}} above",
+      "belowShort": "{{amount}} below"
+    },
+    "tile": {
+      "year": "<b>{{amount}}</b> until December, with margin",
+      "yearOver": "<b>{{amount}}</b> over the year, with margin",
+      "untilDecember": "free until December, with margin",
+      "untilDecemberOver": "over the year, with margin",
+      "pastYear": "left from {{year}}",
+      "pastYearOver": "over in {{year}}",
+      "futureYear": "for {{year}}, with margin",
+      "futureYearAmount": "<b>{{amount}}</b> for {{year}}, with margin",
+      "spentOf": "{{spent}} spent of {{planned}}",
+      "spentIn": "spent in {{year}}",
+      "freeIn": "left in {{month}}",
+      "overIn": "over budget in {{month}}",
+      "yearLeftOf": "{{amount}} left of {{total}} in {{year}}",
+      "yearLeftOfSoFar": "{{amount}} left of {{total}} so far",
+      "yearOverTotal": "{{amount}} over the {{total}} for {{year}}",
+      "yearOverTotalSoFar": "{{amount}} over the {{total}} so far",
+      "budgetedFor": "budgeted for {{year}}"
+    },
+    "row": {
+      "month": "{{amount}} left in {{month}}",
+      "monthOver": "{{amount}} over in {{month}}"
+    },
+    "month": {
+      "noBudget": "No budget",
+      "spent": "{{amount}} spent",
+      "create": "Create",
+      "createFor": "Create the {{month}} budget",
+      "left": "{{amount}} left",
+      "over": "{{amount}} over",
+      "ofPlanned": "{{spent}} of {{planned}}",
+      "budget": "budget",
+      "open": "Open the {{month}} budget"
+    },
+    "dialog": {
+      "perMonth_one": "≈ {{amount}} for the month left",
+      "perMonth_other": "≈ {{amount}}/month for the {{count}} months left",
+      "monthByMonth": "Month by month",
+      "freeIn": "Free in {{month}}",
+      "overIn": "Over budget in {{month}}",
+      "spentIn": "Spent in {{year}}",
+      "budgetsWithEstimates": "Budgets, from the latest one where missing",
+      "howWeGotThere": "How we got to {{amount}}",
+      "howWeGotThereOver": "How we went {{amount}} over",
+      "moves": "Manual moves",
+      "overYear": "Over for the year",
+      "overInYear": "Over in {{year}}",
+      "spentProgress": "Already spent",
+      "thisWeek": "This week",
+      "today": "Today",
+      "yearSoFar": "{{year}} so far",
+      "yearLeftOf": "<b>{{amount}}</b> left of {{total}} in {{year}}",
+      "yearLeftOfSoFar": "<b>{{amount}}</b> left of {{total}} so far",
+      "yearOverTotal": "<b>{{amount}}</b> over the {{total}} for {{year}}",
+      "yearOverTotalSoFar": "<b>{{amount}}</b> over the {{total}} so far"
+    },
+    "about": "About this page",
+    "description": "Each category compares the year's spending with its budgets, month by month. Tap a month to open its budget."
   },
   "investments": {
     "holdings": {

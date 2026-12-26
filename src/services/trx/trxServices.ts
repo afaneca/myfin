@@ -24,6 +24,7 @@ export type Transaction = {
   entity_id?: bigint;
   entity_name?: string;
   is_essential: 0 | 1;
+  type?: TransactionType;
   tag_names?: Array<string>;
   tags?: Array<Tag>;
 };
