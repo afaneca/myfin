@@ -34,6 +34,7 @@ import {
   SportsSoccer,
   Subscriptions,
   Toll,
+  TrackChanges,
   Train,
   TrendingUp,
   WaterDrop,
@@ -156,6 +157,8 @@ export type CategoryIconKey = (typeof CATEGORY_ICON_OPTIONS)[number]['key'];
 
 const CATEGORY_ICON_COMPONENTS: Record<string, ComponentType<SvgIconProps>> = {
   category: CategoryIconGlyph,
+  // Goals only: the default icon of a goal.
+  goal: TrackChanges,
   home: Home,
   rent: Apartment,
   groceries: LocalGroceryStore,
