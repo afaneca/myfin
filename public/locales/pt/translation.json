@@ -962,7 +962,7 @@
       "create": "Criar",
       "createFor": "Criar o orçamento de {{month}}",
       "left": "{{amount}} disponíveis",
-      "over": "{{amount}} a mais",
+      "over": "{{amount}} acima",
       "ofPlanned": "{{spent}} de {{planned}}",
       "budget": "orçamento",
       "open": "Abrir o orçamento de {{month}}"
@@ -972,7 +972,7 @@
       "perMonth_other": "≈ {{amount}}/mês nos {{count}} meses que faltam",
       "monthByMonth": "Mês a mês",
       "freeIn": "Disponível em {{month}}",
-      "overIn": "A mais em {{month}}",
+      "overIn": "Acima do orçamento em {{month}}",
       "spentIn": "Gasto em {{year}}",
       "budgetsWithEstimates": "Orçamentos, com base no último onde faltam",
       "howWeGotThere": "Como chegámos aos {{amount}}",

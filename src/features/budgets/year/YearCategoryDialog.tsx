@@ -120,8 +120,13 @@ const MonthCard = ({ month, position, onOpen, onCreate }: MonthCardProps) => {
       left < 0
         ? t('budgetYear.month.over', { amount: formatWhole(-left) })
         : t('budgetYear.month.left', { amount: formatWhole(left) });
+    // Over budget reads in amber like the closed months, never in red.
     figureColor =
-      left < 0 ? theme.palette.error.main : theme.palette.primary.main;
+      left < 0
+        ? theme.palette.mode === 'dark'
+          ? theme.palette.warning.light
+          : theme.palette.warning.dark
+        : theme.palette.primary.main;
     detail = ofPlanned;
     cardSx = {
       borderColor: 'primary.main',

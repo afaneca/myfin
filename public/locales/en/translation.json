@@ -971,7 +971,7 @@
       "perMonth_other": "≈ {{amount}}/month for the {{count}} months left",
       "monthByMonth": "Month by month",
       "freeIn": "Free in {{month}}",
-      "overIn": "Over in {{month}}",
+      "overIn": "Over budget in {{month}}",
       "spentIn": "Spent in {{year}}",
       "budgetsWithEstimates": "Budgets, from the latest one where missing",
       "howWeGotThere": "How we got to {{amount}}",

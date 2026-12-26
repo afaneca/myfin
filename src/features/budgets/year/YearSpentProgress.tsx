@@ -183,17 +183,20 @@ const YearSpentProgress = ({
     );
     const isOver =
       week.spent > week.budget + 0.005 || (week.budget <= 0 && week.spent > 0);
-    rows.push({
-      key: 'week',
-      label: t('budgetYear.dialog.thisWeek'),
-      amounts: t('budgetYear.month.ofPlanned', {
-        spent: formatWhole(week.spent),
-        planned: formatWhole(week.budget),
-      }),
-      share: isOver || week.budget <= 0 ? undefined : week.spent / week.budget,
-      isOver,
-      today: week.daysGone / week.days,
-    });
+    // Nothing left and nothing spent: the week has nothing to say.
+    if (week.budget > 0 || week.spent > 0)
+      rows.push({
+        key: 'week',
+        label: t('budgetYear.dialog.thisWeek'),
+        amounts: t('budgetYear.month.ofPlanned', {
+          spent: formatWhole(week.spent),
+          planned: formatWhole(week.budget),
+        }),
+        share:
+          isOver || week.budget <= 0 ? undefined : week.spent / week.budget,
+        isOver,
+        today: week.daysGone / week.days,
+      });
   }
 
   if (monthBudget !== undefined && thisMonth) {
