@@ -728,18 +728,11 @@
       "noBudgetNote": "No budget: does not count for the year."
     },
     "categoriesTitle": "Categories",
-    "ofPlannedSoFar": "of {{planned}} planned so far",
     "chip": {
       "onPlan": "On plan",
       "noPlan": "No plan",
       "underPlan": "Below plan",
-      "overPercent": "{{percentage}}% over",
-      "year": {
-        "underPlan": "Below plan this year",
-        "onPlan": "On plan this year",
-        "noPlan": "No plan this year",
-        "overPercent": "{{percentage}}% over this year"
-      }
+      "overPercent": "{{percentage}}% over"
     },
     "pulse": {
       "period": "{{from}} to {{to}} {{year}}",
@@ -934,9 +927,6 @@
       "categoriesWord_zero": "categories"
     },
     "pace": {
-      "onPlan": "On plan this year",
-      "above": "{{amount}} above plan this year",
-      "below": "{{amount}} below plan this year",
       "monthOnTrack": "On track",
       "monthFast": "Spending fast",
       "aboveShort": "{{amount}} above",
@@ -983,14 +973,20 @@
       "freeIn": "Free in {{month}}",
       "overIn": "Over in {{month}}",
       "spentIn": "Spent in {{year}}",
-      "yearSpentOf": "{{spent}} spent of {{planned}} this year",
       "budgetsWithEstimates": "Budgets, from the latest one where missing",
-      "yearOverBudget": "<b>{{amount}} over budget</b> this year: {{spent}} of {{planned}}",
       "howWeGotThere": "How we got to {{amount}}",
       "howWeGotThereOver": "How we went {{amount}} over",
       "moves": "Manual moves",
       "overYear": "Over for the year",
-      "overInYear": "Over in {{year}}"
+      "overInYear": "Over in {{year}}",
+      "spentProgress": "Already spent",
+      "thisWeek": "This week",
+      "today": "Today",
+      "yearSoFar": "{{year}} so far",
+      "yearLeftOf": "<b>{{amount}}</b> left of {{total}} in {{year}}",
+      "yearLeftOfSoFar": "<b>{{amount}}</b> left of {{total}} so far",
+      "yearOverTotal": "<b>{{amount}}</b> over the {{total}} for {{year}}",
+      "yearOverTotalSoFar": "<b>{{amount}}</b> over the {{total}} so far"
     },
     "about": "About this page",
     "description": "Each category compares the year's spending with its budgets, month by month. Tap a month to open its budget."

@@ -23,6 +23,8 @@ const MUTATION_KEY_AUTO_CATEGORIZE_TRANSACTION = [
 ];
 const QUERY_KEY_GET_TRX_FOR_CATEGORY_IN_MONTH =
   'QUERY_KEY_GET_TRX_FOR_CATEGORY_IN_MONTH';
+const QUERY_KEY_GET_CATEGORY_MONTH_SPENDING =
+  'QUERY_KEY_GET_CATEGORY_MONTH_SPENDING';
 
 export function useGetTransactions(
   page: number,
@@ -155,6 +157,29 @@ export function useGetTransactionsForCategoryInMonth(
   return useQuery({
     queryKey: [QUERY_KEY_GET_TRX_FOR_CATEGORY_IN_MONTH],
     queryFn: getTransactionsForCategory,
+  });
+}
+
+/** A category's transactions in one month, cached per month and category, for spending sums on the year page. */
+export function useGetCategoryMonthSpending(
+  request: TransactionsInMonthForCategoryRequest,
+  enabled: boolean,
+) {
+  async function getTransactionsForCategory() {
+    const data = await TrxServices.getTransactionsForCategoryInMonth(request);
+    return data.data;
+  }
+
+  return useQuery({
+    queryKey: [
+      QUERY_KEY_GET_CATEGORY_MONTH_SPENDING,
+      request.year,
+      request.month,
+      request.cat_id.toString(),
+      request.type,
+    ],
+    queryFn: getTransactionsForCategory,
+    enabled,
   });
 }
 

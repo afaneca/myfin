@@ -728,18 +728,11 @@
       "noBudgetNote": "Sem orçamento: não conta para o ano."
     },
     "categoriesTitle": "Categorias",
-    "ofPlannedSoFar": "de {{planned}} planeados até agora",
     "chip": {
       "onPlan": "No plano",
       "noPlan": "Sem plano",
       "underPlan": "Abaixo do plano",
-      "overPercent": "{{percentage}}% acima",
-      "year": {
-        "underPlan": "Abaixo do plano este ano",
-        "onPlan": "No plano este ano",
-        "noPlan": "Sem plano este ano",
-        "overPercent": "{{percentage}}% acima este ano"
-      }
+      "overPercent": "{{percentage}}% acima"
     },
     "pulse": {
       "period": "{{from}} a {{to}} de {{year}}",
@@ -935,9 +928,6 @@
       "categoriesWord_zero": "categorias"
     },
     "pace": {
-      "onPlan": "No previsto este ano",
-      "above": "{{amount}} acima do previsto este ano",
-      "below": "{{amount}} abaixo do previsto este ano",
       "monthOnTrack": "No ritmo",
       "monthFast": "A gastar depressa",
       "aboveShort": "{{amount}} acima",
@@ -984,14 +974,20 @@
       "freeIn": "Disponível em {{month}}",
       "overIn": "A mais em {{month}}",
       "spentIn": "Gasto em {{year}}",
-      "yearSpentOf": "{{spent}} gastos de {{planned}} este ano",
       "budgetsWithEstimates": "Orçamentos, com base no último onde faltam",
-      "yearOverBudget": "<b>{{amount}} acima do orçamento</b> este ano: {{spent}} de {{planned}}",
       "howWeGotThere": "Como chegámos aos {{amount}}",
       "howWeGotThereOver": "Como gastámos {{amount}} a mais",
       "moves": "Movimentos manuais",
       "overYear": "A mais no ano",
-      "overInYear": "A mais em {{year}}"
+      "overInYear": "A mais em {{year}}",
+      "spentProgress": "Já gasto",
+      "thisWeek": "Esta semana",
+      "today": "Hoje",
+      "yearSoFar": "{{year}} até agora",
+      "yearLeftOf": "Restam <b>{{amount}}</b> de {{total}} em {{year}}",
+      "yearLeftOfSoFar": "Restam <b>{{amount}}</b> de {{total}} até agora",
+      "yearOverTotal": "<b>{{amount}}</b> acima dos {{total}} de {{year}}",
+      "yearOverTotalSoFar": "<b>{{amount}}</b> acima dos {{total}} até agora"
     },
     "about": "Sobre esta página",
     "description": "Cada categoria compara o gasto do ano com os orçamentos, mês a mês. Toque num mês para abrir o orçamento."

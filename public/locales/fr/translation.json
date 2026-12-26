@@ -724,18 +724,11 @@
       "noBudgetNote": "Pas de budget : ne compte pas pour l'année."
     },
     "categoriesTitle": "Catégories",
-    "ofPlannedSoFar": "sur {{planned}} prévus à ce jour",
     "chip": {
       "onPlan": "Conforme",
       "noPlan": "Sans prévision",
       "underPlan": "Sous le plan",
-      "overPercent": "{{percentage}} % au-dessus",
-      "year": {
-        "underPlan": "Sous le plan cette année",
-        "onPlan": "Conforme cette année",
-        "noPlan": "Sans prévision cette année",
-        "overPercent": "{{percentage}} % au-dessus cette année"
-      }
+      "overPercent": "{{percentage}} % au-dessus"
     },
     "pulse": {
       "period": "{{from}} à {{to}} {{year}}",
@@ -930,9 +923,6 @@
       "categoriesWord_zero": "catégorie"
     },
     "pace": {
-      "onPlan": "Dans le prévu cette année",
-      "above": "{{amount}} au-dessus du prévu cette année",
-      "below": "{{amount}} sous le prévu cette année",
       "monthOnTrack": "Dans le rythme",
       "monthFast": "Dépenses rapides",
       "aboveShort": "{{amount}} au-dessus",
@@ -979,14 +969,20 @@
       "freeIn": "Disponible en {{month}}",
       "overIn": "En trop en {{month}}",
       "spentIn": "Dépensé en {{year}}",
-      "yearSpentOf": "{{spent}} dépensés sur {{planned}} cette année",
       "budgetsWithEstimates": "Budgets, d’après le dernier quand il manque",
-      "yearOverBudget": "<b>{{amount}} au-dessus du budget</b> cette année : {{spent}} sur {{planned}}",
       "howWeGotThere": "Comment on arrive à {{amount}}",
       "howWeGotThereOver": "Comment on a dépensé {{amount}} de trop",
       "moves": "Mouvements manuels",
       "overYear": "En trop sur l’année",
-      "overInYear": "En trop en {{year}}"
+      "overInYear": "En trop en {{year}}",
+      "spentProgress": "Déjà dépensé",
+      "thisWeek": "Cette semaine",
+      "today": "Aujourd'hui",
+      "yearSoFar": "{{year}} à ce jour",
+      "yearLeftOf": "Il reste <b>{{amount}}</b> sur {{total}} en {{year}}",
+      "yearLeftOfSoFar": "Il reste <b>{{amount}}</b> sur {{total}} à ce jour",
+      "yearOverTotal": "<b>{{amount}}</b> au-dessus des {{total}} de {{year}}",
+      "yearOverTotalSoFar": "<b>{{amount}}</b> au-dessus des {{total}} à ce jour"
     },
     "about": "À propos de cette page",
     "description": "Chaque catégorie compare les dépenses de l’année à ses budgets, mois par mois. Touchez un mois pour ouvrir son budget."

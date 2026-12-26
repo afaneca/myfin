@@ -113,70 +113,13 @@ export const FavoriteButton = ({
   );
 };
 
-/** A nearly white badge that reads on every category colour. */
-const TileBadge = ({
-  label,
-  isOver,
-  isOutOfRoom = false,
-}: {
-  label: string;
-  isOver: boolean;
-  isOutOfRoom?: boolean;
-}) => (
-  <Chip
-    size="small"
-    icon={
-      isOver ? <Speed fontSize="small" /> : <CheckCircle fontSize="small" />
-    }
-    label={label}
-    sx={(theme) => ({
-      alignSelf: 'flex-start',
-      maxWidth: '100%',
-      height: 'auto',
-      minHeight: 30,
-      px: 0.5,
-      '& .MuiChip-label': { whiteSpace: 'normal', py: 0.5 },
-      fontWeight: 600,
-      fontSize: 13,
-      color: isOutOfRoom ? 'error.main' : 'text.primary',
-      bgcolor: `color-mix(in srgb, ${theme.palette.background.paper} 75%, transparent)`,
-      '& .MuiChip-icon': {
-        color: isOutOfRoom ? 'error.main' : 'text.primary',
-      },
-    })}
-  />
-);
-
-/** Spent against what the plan expected by today, as a badge: "130 € below plan". */
-export const PaceBadge = ({ view }: { view: YearCategoryView }) => {
-  const { t } = useTranslation();
-  const formatWhole = useFormatWholeCurrency();
-  const difference = view.paceDifference;
-  if (difference === undefined || !view.plan) return null;
-  const isOver = difference > 0;
-  const label =
-    difference === 0
-      ? t('budgetYear.pace.onPlan')
-      : isOver
-        ? t('budgetYear.pace.above', { amount: formatWhole(difference) })
-        : t('budgetYear.pace.below', { amount: formatWhole(-difference) });
-  return (
-    <TileBadge
-      label={label}
-      isOver={isOver}
-      isOutOfRoom={view.plan.pace === 'red'}
-    />
-  );
-};
-
 /** The label of a category without a yearly margin against its budgets so far, or undefined without any. */
 const useSpendLabel = () => {
   const { t } = useTranslation();
-  /** With inYear, the label says it is about the year, for tiles whose figure and fill are about this month. */
-  return (planned: number, actual: number, inYear = false) => {
+  return (planned: number, actual: number) => {
     const status = getSpendStatus(planned, actual);
     if (status === 'none') return undefined;
-    const prefix = inYear ? 'budgetYear.chip.year.' : 'budgetYear.chip.';
+    const prefix = 'budgetYear.chip.';
     if (status === 'under') return { status, label: t(`${prefix}underPlan`) };
     if (status === 'onPlan') return { status, label: t(`${prefix}onPlan`) };
     if (planned <= 0) return { status, label: t(`${prefix}noPlan`) };
@@ -187,55 +130,6 @@ const useSpendLabel = () => {
       }),
     };
   };
-};
-
-/** The badge of a tile: the pace with a yearly margin, the budgets so far without one. */
-export const TileStatus = ({ view }: { view: YearCategoryView }) => {
-  const spendLabel = useSpendLabel();
-  if (view.plan) return <PaceBadge view={view} />;
-  if (Number(view.category.exclude_from_budgets) === 1) return null;
-  const spend = spendLabel(
-    view.category.planned_ytd,
-    view.category.actual_ytd,
-    true,
-  );
-  if (!spend) return null;
-  return (
-    <TileBadge
-      label={spend.label}
-      isOver={spend.status === 'over' || spend.status === 'wayOver'}
-    />
-  );
-};
-
-/** The year of a category without a margin: spent of budgeted, or how much over it went, in bold. */
-export const YearSpentLine = ({
-  planned,
-  spent,
-}: {
-  planned: number;
-  spent: number;
-}) => {
-  const { t } = useTranslation();
-  const formatWhole = useFormatWholeCurrency();
-  const status = getSpendStatus(planned, spent);
-  const values = {
-    spent: formatWhole(spent),
-    planned: formatWhole(planned),
-    amount: formatWhole(spent - planned),
-  };
-  if (planned > 0 && (status === 'over' || status === 'wayOver')) {
-    return (
-      <Box component="span" sx={{ '& b': { fontWeight: 700 } }}>
-        <Trans
-          i18nKey="budgetYear.dialog.yearOverBudget"
-          values={values}
-          components={{ b: <b /> }}
-        />
-      </Box>
-    );
-  }
-  return <>{t('budgetYear.dialog.yearSpentOf', values)}</>;
 };
 
 const tileAmountSx = {

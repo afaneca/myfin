@@ -21,18 +21,14 @@ import { getMonthsFullName } from '../../../utils/dateUtils.ts';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks.ts';
 import { useGoalColors } from '../../goals/goalAppearance.tsx';
 import { useFormatWholeCurrency } from './AnnualPlanBlocks.tsx';
+import { FavoriteButton, useMonthInSentence } from './YearCategoryCards.tsx';
 import {
-  FavoriteButton,
-  monthFillPercent,
-  TileStatus,
-  YearSpentLine,
-  useMonthInSentence,
-} from './YearCategoryCards.tsx';
-import {
+  hasPace,
   roundCents,
   type YearCategoryView,
   type YearPosition,
 } from './yearCategoryView.ts';
+import YearSpentProgress from './YearSpentProgress.tsx';
 
 const bigFigureSx = {
   fontWeight: 700,
@@ -363,6 +359,29 @@ const DialogSummary = ({
     label = t('budgetYear.dialog.spentIn', { year: position.year });
   }
 
+  // What is left of the year, like on the cards: with a margin until December, without one the budgets so far.
+  const yearRemaining = position.isFuture
+    ? undefined
+    : plan
+      ? showMonth
+        ? { left: view.yearLeft, total: plan.envelope }
+        : undefined
+      : category.planned_ytd > 0 || category.actual_ytd > 0
+        ? {
+            left: roundCents(category.planned_ytd - category.actual_ytd),
+            total: category.planned_ytd,
+          }
+        : undefined;
+  const soFar = !plan && hasPace(position);
+  const yearLine = yearRemaining && {
+    key: `budgetYear.dialog.${yearRemaining.left < 0 ? 'yearOverTotal' : 'yearLeftOf'}${soFar ? 'SoFar' : ''}`,
+    values: {
+      amount: formatWhole(Math.abs(yearRemaining.left)),
+      total: formatWhole(yearRemaining.total),
+      year: position.year,
+    },
+  };
+
   return (
     <Box
       sx={{
@@ -374,17 +393,6 @@ const DialogSummary = ({
         flexShrink: 0,
       }}
     >
-      <Box
-        aria-hidden="true"
-        sx={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: `${monthFillPercent(view)}%`,
-          bgcolor: colors.fill,
-        }}
-      />
       <Stack
         sx={{
           position: 'relative',
@@ -429,7 +437,7 @@ const DialogSummary = ({
         >
           {category.name}
         </Typography>
-        <Box sx={{ mt: 'auto' }}>
+        <Box>
           <Typography>{label}</Typography>
           <Typography
             sx={{
@@ -456,31 +464,13 @@ const DialogSummary = ({
               })}
             </Typography>
           )}
-          {!plan && (
-            <Typography sx={{ mt: 0.5 }}>
-              {showMonth ? (
-                <YearSpentLine
-                  planned={category.planned_ytd}
-                  spent={category.actual_ytd}
-                />
-              ) : (
-                t('budgetYear.ofPlannedSoFar', {
-                  planned: formatWhole(category.planned_ytd),
-                })
-              )}
-            </Typography>
-          )}
-          {plan && showMonth && (
+          {yearLine && (
             <Typography
               sx={{ mt: 2, fontSize: 18, '& b': { fontWeight: 700 } }}
             >
               <Trans
-                i18nKey={
-                  view.yearLeft < 0
-                    ? 'budgetYear.tile.yearOver'
-                    : 'budgetYear.tile.year'
-                }
-                values={{ amount: formatWhole(Math.abs(view.yearLeft)) }}
+                i18nKey={yearLine.key}
+                values={yearLine.values}
                 components={{ b: <b /> }}
               />
             </Typography>
@@ -490,9 +480,9 @@ const DialogSummary = ({
               {monthsLeftText}
             </Typography>
           )}
-          <Box mt={2}>
-            <TileStatus view={view} />
-          </Box>
+        </Box>
+        <Box sx={{ mt: 'auto' }}>
+          <YearSpentProgress view={view} position={position} />
         </Box>
       </Stack>
     </Box>
