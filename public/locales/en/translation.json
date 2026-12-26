@@ -1492,7 +1492,7 @@
     "dueDateCovered": "Already covered",
     "priorityPosition": "Higher numbers get money first. With {{priority}}, this goal is {{position}} of {{total}}.",
     "priorityTie": "With the same number, the older goal goes first.",
-    "priorityHelperShort": "Higher numbers get money first.",
+    "priorityHelperShort": "Higher goes first",
     "paidFrom": "Paid from",
     "paidFromHint": "Pick the accounts where the money for this goal sits. Use {{currency}} for a fixed amount or % for a share of the balance.",
     "accountBalance": "Balance {{balance}}",
@@ -1507,7 +1507,8 @@
     "archive": "Archive",
     "unarchive": "Unarchive",
     "save": "Save",
-    "addGoalButton": "Add goal"
+    "addGoalButton": "Add goal",
+    "priorityPositionShort": "{{position}} of {{total}} · higher goes first"
   },
   "setup": {
     "welcome": "Welcome to MyFin!",

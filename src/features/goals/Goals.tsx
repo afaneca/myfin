@@ -337,10 +337,14 @@ const GoalCard = ({
             <Tooltip title={t('goals.positionTooltip')}>
               <Chip
                 size="small"
-                variant="outlined"
                 tabIndex={0}
                 label={t('goals.position', { count: position, ordinal: true })}
-                sx={{ flexShrink: 0 }}
+                sx={{
+                  flexShrink: 0,
+                  fontWeight: 600,
+                  color: colors.ink,
+                  bgcolor: colors.badge,
+                }}
               />
             </Tooltip>
           )}
@@ -387,16 +391,16 @@ const GoalCard = ({
           )}
           <Chip
             size="small"
-            variant="outlined"
-            color={
-              isComplete
-                ? 'success'
-                : isOverdue
-                  ? 'error'
-                  : isDueSoon
-                    ? 'warning'
-                    : 'primary'
-            }
+            sx={{
+              fontWeight: 600,
+              bgcolor: colors.badge,
+              // The card's own colour, so the badge reads on any tile; red or amber only when late
+              color: isOverdue
+                ? 'error.main'
+                : isDueSoon
+                  ? 'warning.main'
+                  : colors.ink,
+            }}
             label={t(
               isComplete
                 ? 'goals.completed'

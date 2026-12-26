@@ -1450,7 +1450,7 @@
     "dueDateCovered": "Déjà couvert",
     "priorityPosition": "Les nombres les plus élevés reçoivent l'argent en premier. Avec {{priority}}, cet objectif est {{position}} sur {{total}}.",
     "priorityTie": "À nombre égal, l'objectif le plus ancien passe en premier.",
-    "priorityHelperShort": "Les nombres les plus élevés reçoivent l'argent en premier.",
+    "priorityHelperShort": "Le plus élevé d'abord",
     "paidFrom": "Financé par",
     "paidFromHint": "Choisissez les comptes où se trouve l'argent de cet objectif. Utilisez {{currency}} pour un montant fixe ou % pour une part du solde.",
     "accountBalance": "Solde {{balance}}",
@@ -1465,7 +1465,8 @@
     "archive": "Archiver",
     "unarchive": "Désarchiver",
     "save": "Enregistrer",
-    "addGoalButton": "Ajouter l'objectif"
+    "addGoalButton": "Ajouter l'objectif",
+    "priorityPositionShort": "{{position}} sur {{total}} · le plus élevé d'abord"
   },
   "setup": {
     "welcome": "Bienvenue sur MyFin !",

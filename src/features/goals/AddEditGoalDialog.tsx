@@ -1,4 +1,4 @@
-import { AccountBalance, Add, Close } from '@mui/icons-material';
+import { AccountBalance, Add, Close, InfoOutlined } from '@mui/icons-material';
 import {
   alpha,
   Box,
@@ -10,6 +10,7 @@ import {
   Stack,
   ToggleButton,
   ToggleButtonGroup,
+  Tooltip,
   useTheme,
 } from '@mui/material';
 import Button from '@mui/material/Button';
@@ -241,18 +242,41 @@ type Props = {
   allGoals: Goal[];
 };
 
-const SectionTitle = ({ title, hint }: { title: string; hint?: string }) => (
-  <Box sx={{ mb: 1.5 }}>
-    <Typography variant="subtitle1" fontWeight={600}>
-      {title}
-    </Typography>
-    {hint && (
-      <Typography variant="body2" color="text.secondary">
-        {hint}
-      </Typography>
-    )}
-  </Box>
-);
+const Section = ({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) => {
+  const theme = useTheme();
+  return (
+    <Box
+      component="section"
+      sx={{
+        mt: 3,
+        p: { xs: 2, sm: 2.5 },
+        borderRadius: 3,
+        border: `1px solid ${theme.palette.divider}`,
+        bgcolor: alpha(theme.palette.text.primary, 0.035),
+      }}
+    >
+      <Box sx={{ mb: 2 }}>
+        <Typography variant="subtitle1" fontWeight={600}>
+          {title}
+        </Typography>
+        {hint && (
+          <Typography variant="body2" color="text.secondary">
+            {hint}
+          </Typography>
+        )}
+      </Box>
+      {children}
+    </Box>
+  );
+};
 
 const AddEditGoalDialog = (props: Props) => {
   const isEditForm = props.goal !== undefined;
@@ -330,6 +354,12 @@ const AddEditGoalDialog = (props: Props) => {
       isCountedHere,
     };
   }, [props.allGoals, props.goal, state.priorityInput]);
+
+  const hasPosition = state.priorityInput !== '' && ordering.isCountedHere;
+  const positionLabel = t('goals.position', {
+    count: ordering.position,
+    ordinal: true,
+  });
 
   const target = state.amountInput === '' ? 0 : state.amountInput;
   const preview = useMemo(
@@ -556,323 +586,355 @@ const AddEditGoalDialog = (props: Props) => {
           </Stack>
         </Stack>
 
-        <Divider sx={{ my: 3 }} />
-
         {/* How much, by when and in which order */}
-        <SectionTitle title={t('goals.target')} />
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          gap={2}
-          alignItems="flex-start"
-        >
-          <NumericFormat
-            required
-            fullWidth
-            id="amount"
-            name="amount"
-            label={t('goals.amount')}
-            value={state.amountInput}
-            variant="outlined"
-            customInput={TextField}
-            decimalScale={2}
-            fixedDecimalScale
-            thousandSeparator
-            onFocus={(event) => event.target.select()}
-            onValueChange={(values) =>
-              dispatch({
-                type: StateActionType.AmountUpdated,
-                payload: values.floatValue ?? '',
-              })
-            }
-            slotProps={{
-              htmlInput: { min: 0 },
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    {currencySymbol}
-                  </InputAdornment>
-                ),
-              },
-            }}
-            sx={{ flex: 1 }}
-          />
-          <DatePicker
-            label={t('goals.dueDateOptional')}
-            value={state.dueDateInput}
-            onChange={(newValue) =>
-              dispatch({
-                type: StateActionType.DueDateUpdated,
-                payload: newValue,
-              })
-            }
-            format="DD/MM/YYYY"
-            sx={{ flex: 1, width: '100%' }}
-            slotProps={{
-              textField: { helperText: monthlyHelper },
-              field: { clearable: true },
-            }}
-          />
-          <TextField
-            required
-            fullWidth
-            id="priority"
-            type="number"
-            label={t('goals.priority')}
-            value={state.priorityInput}
-            onChange={(e) =>
-              dispatch({
-                type: StateActionType.PriorityUpdated,
-                payload: e.target.value === '' ? '' : Number(e.target.value),
-              })
-            }
-            helperText={
-              state.priorityInput === '' || !ordering.isCountedHere
-                ? t('goals.priorityHelperShort')
-                : `${t('goals.priorityPosition', {
-                    priority: state.priorityInput,
-                    position: t('goals.position', {
-                      count: ordering.position,
-                      ordinal: true,
-                    }),
-                    total: ordering.total,
-                  })}${ordering.hasTie ? ` ${t('goals.priorityTie')}` : ''}`
-            }
-            slotProps={{ htmlInput: { min: 1, step: 1 } }}
-            sx={{ flex: 1 }}
-          />
-        </Stack>
-
-        <Divider sx={{ my: 3 }} />
+        <Section title={t('goals.target')}>
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            gap={2}
+            alignItems="flex-start"
+          >
+            <NumericFormat
+              required
+              fullWidth
+              id="amount"
+              name="amount"
+              label={t('goals.amount')}
+              value={state.amountInput}
+              variant="outlined"
+              customInput={TextField}
+              decimalScale={2}
+              fixedDecimalScale
+              thousandSeparator
+              onFocus={(event) => event.target.select()}
+              onValueChange={(values) =>
+                dispatch({
+                  type: StateActionType.AmountUpdated,
+                  payload: values.floatValue ?? '',
+                })
+              }
+              slotProps={{
+                htmlInput: { min: 0 },
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      {currencySymbol}
+                    </InputAdornment>
+                  ),
+                },
+              }}
+              sx={{ flex: 1 }}
+            />
+            <DatePicker
+              label={t('goals.dueDateOptional')}
+              value={state.dueDateInput}
+              onChange={(newValue) =>
+                dispatch({
+                  type: StateActionType.DueDateUpdated,
+                  payload: newValue,
+                })
+              }
+              format="DD/MM/YYYY"
+              sx={{ flex: 1, width: '100%' }}
+              slotProps={{
+                textField: { helperText: monthlyHelper },
+                field: { clearable: true },
+              }}
+            />
+            <TextField
+              required
+              fullWidth
+              id="priority"
+              type="number"
+              label={t('goals.priority')}
+              value={state.priorityInput}
+              onChange={(e) =>
+                dispatch({
+                  type: StateActionType.PriorityUpdated,
+                  payload: e.target.value === '' ? '' : Number(e.target.value),
+                })
+              }
+              helperText={
+                hasPosition
+                  ? t('goals.priorityPositionShort', {
+                      position: positionLabel,
+                      total: ordering.total,
+                    })
+                  : t('goals.priorityHelperShort')
+              }
+              slotProps={{
+                htmlInput: { min: 1, step: 1 },
+                formHelperText: {
+                  sx: {
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  },
+                },
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <Tooltip
+                        title={
+                          hasPosition
+                            ? `${t('goals.priorityPosition', {
+                                priority: state.priorityInput,
+                                position: positionLabel,
+                                total: ordering.total,
+                              })} ${t('goals.priorityTie')}`
+                            : `${t('goals.priorityHelperShort')} ${t('goals.priorityTie')}`
+                        }
+                      >
+                        <InfoOutlined
+                          tabIndex={0}
+                          aria-label={t('goals.priorityHelp')}
+                          sx={{ color: 'text.secondary', fontSize: 20 }}
+                        />
+                      </Tooltip>
+                    </InputAdornment>
+                  ),
+                },
+              }}
+              sx={{ flex: 1 }}
+            />
+          </Stack>
+        </Section>
 
         {/* Where the money comes from */}
-        <SectionTitle
+        <Section
           title={t('goals.paidFrom')}
           hint={t('goals.paidFromHint', { currency: currencySymbol })}
-        />
-        {state.fundingAccounts.length === 0 ? (
-          <Box
-            sx={{
-              border: `1px dashed ${theme.palette.divider}`,
-              borderRadius: 3,
-              p: 3,
-              textAlign: 'center',
-            }}
-          >
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-              {t('goals.noAccountsYet')}
-            </Typography>
-            {addAccountButton('outlined')}
-          </Box>
-        ) : (
-          <>
-            {state.fundingAccounts.map((fa, index) => {
-              const account = accountsById.get(fa.accountId);
-              const error = validateFundingAccount(fa);
-              return (
-                <Box key={fa.accountId}>
-                  {index > 0 && <Divider />}
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    flexWrap={{ xs: 'wrap', sm: 'nowrap' }}
-                    columnGap={2}
-                    rowGap={1}
-                    sx={{ py: 1.25 }}
-                  >
-                    <Box
-                      sx={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: '50%',
-                        display: 'grid',
-                        placeItems: 'center',
-                        bgcolor: alpha(theme.palette.primary.main, 0.1),
-                        color: 'primary.main',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <AccountBalance fontSize="small" />
-                    </Box>
-                    <Box sx={{ flex: 1, minWidth: 140 }}>
-                      <Typography variant="body1" noWrap>
-                        {account?.name ??
-                          t('goals.accountFallback', { id: fa.accountId })}
-                      </Typography>
-                      {account && (
-                        <Typography variant="caption" color="text.secondary">
-                          {t('goals.accountBalance', {
-                            balance: formatNumberAsCurrency.invoke(
-                              account.balance,
-                            ),
-                          })}
-                        </Typography>
-                      )}
-                    </Box>
-                    <ToggleButtonGroup
-                      size="small"
-                      exclusive
-                      color="primary"
-                      value={fa.funding_type}
-                      onChange={(_, value: FundingType | null) => {
-                        if (value === null) return;
-                        dispatch({
-                          type: StateActionType.UpdateFundingAccount,
-                          payload: { index, field: 'funding_type', value },
-                        });
-                      }}
-                    >
-                      <ToggleButton
-                        value="absolute"
-                        aria-label={t('goals.fundingTypeAbsolute')}
-                        sx={{ px: 1.5 }}
-                      >
-                        {currencySymbol}
-                      </ToggleButton>
-                      <ToggleButton
-                        value="relative"
-                        aria-label={t('goals.shareOfBalance')}
-                        sx={{ px: 1.5 }}
-                      >
-                        %
-                      </ToggleButton>
-                    </ToggleButtonGroup>
-                    <NumericFormat
-                      required
-                      size="small"
-                      customInput={TextField}
-                      value={fa.funding_amount}
-                      decimalScale={2}
-                      fixedDecimalScale={fa.funding_type === 'absolute'}
-                      thousandSeparator
-                      error={!!error}
-                      title={error ?? undefined}
-                      aria-label={
-                        fa.funding_type === 'absolute'
-                          ? t('goals.fundingAmount')
-                          : t('goals.fundingPercentage')
-                      }
-                      onFocus={(event) => event.target.select()}
-                      onValueChange={(values) =>
-                        dispatch({
-                          type: StateActionType.UpdateFundingAccount,
-                          payload: {
-                            index,
-                            field: 'funding_amount',
-                            value: values.floatValue ?? '',
-                          },
-                        })
-                      }
-                      sx={{ width: 130 }}
-                      slotProps={{
-                        input: {
-                          endAdornment: (
-                            <InputAdornment position="end">
-                              {fa.funding_type === 'relative'
-                                ? '%'
-                                : currencySymbol}
-                            </InputAdornment>
-                          ),
-                          sx: { '& input': { textAlign: 'right' } },
-                        },
-                      }}
-                    />
-                    <Typography
-                      variant="body2"
-                      fontWeight={600}
-                      sx={{ minWidth: 90, textAlign: 'right' }}
-                    >
-                      {formatNumberAsCurrency.invoke(preview[index].gives)}
-                    </Typography>
-                    <IconButton
-                      size="small"
-                      aria-label={t('goals.removeAccount')}
-                      onClick={() =>
-                        dispatch({
-                          type: StateActionType.RemoveFundingAccount,
-                          payload: index,
-                        })
-                      }
-                    >
-                      <Close fontSize="small" />
-                    </IconButton>
-                  </Stack>
-                  {error && (
-                    <Typography
-                      variant="caption"
-                      color="error"
-                      sx={{
-                        display: 'block',
-                        textAlign: 'right',
-                        mt: -0.5,
-                        mb: 1,
-                      }}
-                    >
-                      {error}
-                    </Typography>
-                  )}
-                </Box>
-              );
-            })}
-            <Box sx={{ mt: 1 }}>{addAccountButton('text')}</Box>
+        >
+          {state.fundingAccounts.length === 0 ? (
             <Box
               sx={{
-                mt: 2,
-                p: 2,
+                border: `1px dashed ${theme.palette.divider}`,
                 borderRadius: 3,
-                bgcolor: alpha(theme.palette.primary.main, 0.06),
+                p: 3,
+                textAlign: 'center',
               }}
             >
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                gap={2}
-                sx={{ mb: 1 }}
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ mb: 1.5 }}
               >
-                <Typography variant="body2">
-                  <Trans
-                    i18nKey="goals.coversOfTarget"
-                    values={{
-                      covered: formatNumberAsCurrency.invoke(covered),
-                      target: formatNumberAsCurrency.invoke(target),
-                    }}
-                    components={{ b: <strong /> }}
-                  />
-                </Typography>
-                <Typography variant="body2" fontWeight={600}>
-                  {Math.floor(coveredPercentage)}%
-                </Typography>
-              </Stack>
-              <LinearProgress
-                variant="determinate"
-                value={coveredPercentage}
-                sx={{ height: 8, borderRadius: 4 }}
-              />
-              {limitedRow && (
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ display: 'block', mt: 1 }}
-                >
-                  {t('goals.coverageLimited', {
-                    count: preview[limitedRowIndex].earlierGoals.length,
-                    account:
-                      accountsById.get(limitedRow.accountId)?.name ??
-                      t('goals.accountFallback', { id: limitedRow.accountId }),
-                    gives: formatNumberAsCurrency.invoke(
-                      preview[limitedRowIndex].gives,
-                    ),
-                    share: formatNumberAsCurrency.invoke(
-                      preview[limitedRowIndex].configured,
-                    ),
-                    goals: new Intl.ListFormat(i18n.language, {
-                      type: 'conjunction',
-                    }).format(preview[limitedRowIndex].earlierGoals),
-                  })}
-                </Typography>
-              )}
+                {t('goals.noAccountsYet')}
+              </Typography>
+              {addAccountButton('outlined')}
             </Box>
-          </>
-        )}
+          ) : (
+            <>
+              {state.fundingAccounts.map((fa, index) => {
+                const account = accountsById.get(fa.accountId);
+                const error = validateFundingAccount(fa);
+                return (
+                  <Box key={fa.accountId}>
+                    {index > 0 && <Divider />}
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      flexWrap={{ xs: 'wrap', sm: 'nowrap' }}
+                      columnGap={2}
+                      rowGap={1}
+                      sx={{ py: 1.25 }}
+                    >
+                      <Box
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: '50%',
+                          display: 'grid',
+                          placeItems: 'center',
+                          bgcolor: alpha(theme.palette.primary.main, 0.1),
+                          color: 'primary.main',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <AccountBalance fontSize="small" />
+                      </Box>
+                      <Box sx={{ flex: 1, minWidth: 140 }}>
+                        <Typography variant="body1" noWrap>
+                          {account?.name ??
+                            t('goals.accountFallback', { id: fa.accountId })}
+                        </Typography>
+                        {account && (
+                          <Typography variant="caption" color="text.secondary">
+                            {t('goals.accountBalance', {
+                              balance: formatNumberAsCurrency.invoke(
+                                account.balance,
+                              ),
+                            })}
+                          </Typography>
+                        )}
+                      </Box>
+                      <ToggleButtonGroup
+                        size="small"
+                        exclusive
+                        color="primary"
+                        value={fa.funding_type}
+                        onChange={(_, value: FundingType | null) => {
+                          if (value === null) return;
+                          dispatch({
+                            type: StateActionType.UpdateFundingAccount,
+                            payload: { index, field: 'funding_type', value },
+                          });
+                        }}
+                      >
+                        <ToggleButton
+                          value="absolute"
+                          aria-label={t('goals.fundingTypeAbsolute')}
+                          sx={{ px: 1.5 }}
+                        >
+                          {currencySymbol}
+                        </ToggleButton>
+                        <ToggleButton
+                          value="relative"
+                          aria-label={t('goals.shareOfBalance')}
+                          sx={{ px: 1.5 }}
+                        >
+                          %
+                        </ToggleButton>
+                      </ToggleButtonGroup>
+                      <NumericFormat
+                        required
+                        size="small"
+                        customInput={TextField}
+                        value={fa.funding_amount}
+                        decimalScale={2}
+                        fixedDecimalScale={fa.funding_type === 'absolute'}
+                        thousandSeparator
+                        error={!!error}
+                        title={error ?? undefined}
+                        aria-label={
+                          fa.funding_type === 'absolute'
+                            ? t('goals.fundingAmount')
+                            : t('goals.fundingPercentage')
+                        }
+                        onFocus={(event) => event.target.select()}
+                        onValueChange={(values) =>
+                          dispatch({
+                            type: StateActionType.UpdateFundingAccount,
+                            payload: {
+                              index,
+                              field: 'funding_amount',
+                              value: values.floatValue ?? '',
+                            },
+                          })
+                        }
+                        sx={{ width: 130 }}
+                        slotProps={{
+                          input: {
+                            endAdornment: (
+                              <InputAdornment position="end">
+                                {fa.funding_type === 'relative'
+                                  ? '%'
+                                  : currencySymbol}
+                              </InputAdornment>
+                            ),
+                            sx: { '& input': { textAlign: 'right' } },
+                          },
+                        }}
+                      />
+                      <Typography
+                        variant="body2"
+                        fontWeight={600}
+                        sx={{ minWidth: 90, textAlign: 'right' }}
+                      >
+                        {formatNumberAsCurrency.invoke(preview[index].gives)}
+                      </Typography>
+                      <IconButton
+                        size="small"
+                        aria-label={t('goals.removeAccount')}
+                        onClick={() =>
+                          dispatch({
+                            type: StateActionType.RemoveFundingAccount,
+                            payload: index,
+                          })
+                        }
+                      >
+                        <Close fontSize="small" />
+                      </IconButton>
+                    </Stack>
+                    {error && (
+                      <Typography
+                        variant="caption"
+                        color="error"
+                        sx={{
+                          display: 'block',
+                          textAlign: 'right',
+                          mt: -0.5,
+                          mb: 1,
+                        }}
+                      >
+                        {error}
+                      </Typography>
+                    )}
+                  </Box>
+                );
+              })}
+              <Box sx={{ mt: 1 }}>{addAccountButton('text')}</Box>
+              <Box
+                sx={{
+                  mt: 2,
+                  p: 2,
+                  borderRadius: 3,
+                  bgcolor: alpha(theme.palette.primary.main, 0.06),
+                }}
+              >
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  gap={2}
+                  sx={{ mb: 1 }}
+                >
+                  <Typography variant="body2">
+                    <Trans
+                      i18nKey="goals.coversOfTarget"
+                      values={{
+                        covered: formatNumberAsCurrency.invoke(covered),
+                        target: formatNumberAsCurrency.invoke(target),
+                      }}
+                      components={{ b: <strong /> }}
+                    />
+                  </Typography>
+                  <Typography variant="body2" fontWeight={600}>
+                    {Math.floor(coveredPercentage)}%
+                  </Typography>
+                </Stack>
+                <LinearProgress
+                  variant="determinate"
+                  value={coveredPercentage}
+                  sx={{ height: 8, borderRadius: 4 }}
+                />
+                {limitedRow && (
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ display: 'block', mt: 1 }}
+                  >
+                    {t('goals.coverageLimited', {
+                      count: preview[limitedRowIndex].earlierGoals.length,
+                      account:
+                        accountsById.get(limitedRow.accountId)?.name ??
+                        t('goals.accountFallback', {
+                          id: limitedRow.accountId,
+                        }),
+                      gives: formatNumberAsCurrency.invoke(
+                        preview[limitedRowIndex].gives,
+                      ),
+                      share: formatNumberAsCurrency.invoke(
+                        preview[limitedRowIndex].configured,
+                      ),
+                      goals: new Intl.ListFormat(i18n.language, {
+                        type: 'conjunction',
+                      }).format(preview[limitedRowIndex].earlierGoals),
+                    })}
+                  </Typography>
+                )}
+              </Box>
+            </>
+          )}
+        </Section>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2, flexWrap: 'wrap', gap: 1 }}>
         {isEditForm && (

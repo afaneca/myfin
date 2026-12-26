@@ -1489,7 +1489,7 @@
     "dueDateCovered": "Já está coberto",
     "priorityPosition": "Números maiores recebem dinheiro primeiro. Com {{priority}}, este objetivo é o {{position}} de {{total}}.",
     "priorityTie": "Com o mesmo número, o objetivo mais antigo vem primeiro.",
-    "priorityHelperShort": "Números maiores recebem dinheiro primeiro.",
+    "priorityHelperShort": "Maior vem primeiro",
     "paidFrom": "Financiado por",
     "paidFromHint": "Escolha as contas onde está o dinheiro deste objetivo. Use {{currency}} para um montante fixo ou % para uma parte do saldo.",
     "accountBalance": "Saldo {{balance}}",
@@ -1504,7 +1504,8 @@
     "archive": "Arquivar",
     "unarchive": "Desarquivar",
     "save": "Guardar",
-    "addGoalButton": "Adicionar objetivo"
+    "addGoalButton": "Adicionar objetivo",
+    "priorityPositionShort": "{{position}} de {{total}} · maior vem primeiro"
   },
   "setup": {
     "welcome": "Bem-vindo ao MyFin!",
