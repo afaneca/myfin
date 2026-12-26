@@ -966,6 +966,7 @@
       "overIn": "A mais em {{month}}",
       "spentIn": "Gasto em {{year}}",
       "yearSpentOf": "{{spent}} gastos de {{planned}} este ano",
+      "yearOverBudget": "<b>{{amount}} acima do orçamento</b> este ano: {{spent}} de {{planned}}",
       "howWeGotThere": "Como chegámos aos {{amount}}",
       "howWeGotThereOver": "Como gastámos {{amount}} a mais",
       "moves": "Movimentos manuais",

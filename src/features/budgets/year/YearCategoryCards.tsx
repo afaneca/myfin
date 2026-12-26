@@ -206,6 +206,36 @@ export const TileStatus = ({ view }: { view: YearCategoryView }) => {
   );
 };
 
+/** The year of a category without a margin: spent of budgeted, or how much over it went, in bold. */
+export const YearSpentLine = ({
+  planned,
+  spent,
+}: {
+  planned: number;
+  spent: number;
+}) => {
+  const { t } = useTranslation();
+  const formatWhole = useFormatWholeCurrency();
+  const status = getSpendStatus(planned, spent);
+  const values = {
+    spent: formatWhole(spent),
+    planned: formatWhole(planned),
+    amount: formatWhole(spent - planned),
+  };
+  if (planned > 0 && (status === 'over' || status === 'wayOver')) {
+    return (
+      <Box component="span" sx={{ '& b': { fontWeight: 700 } }}>
+        <Trans
+          i18nKey="budgetYear.dialog.yearOverBudget"
+          values={values}
+          components={{ b: <b /> }}
+        />
+      </Box>
+    );
+  }
+  return <>{t('budgetYear.dialog.yearSpentOf', values)}</>;
+};
+
 const tileAmountSx = {
   fontWeight: 700,
   letterSpacing: '-0.03em',
@@ -239,10 +269,12 @@ const useTileFigures = () => {
             },
           ),
           yearKey: undefined,
-          spentOf: t('budgetYear.dialog.yearSpentOf', {
-            spent: formatWhole(view.category.actual_ytd),
-            planned: formatWhole(view.category.planned_ytd),
-          }),
+          spentOf: (
+            <YearSpentLine
+              planned={view.category.planned_ytd}
+              spent={view.category.actual_ytd}
+            />
+          ),
         };
       }
       return {

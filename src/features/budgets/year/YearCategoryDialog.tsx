@@ -25,6 +25,7 @@ import {
   FavoriteButton,
   monthFillPercent,
   TileStatus,
+  YearSpentLine,
   useMonthInSentence,
 } from './YearCategoryCards.tsx';
 import {
@@ -449,14 +450,16 @@ const DialogSummary = ({
           )}
           {!plan && (
             <Typography sx={{ mt: 0.5 }}>
-              {showMonth
-                ? t('budgetYear.dialog.yearSpentOf', {
-                    spent: formatWhole(category.actual_ytd),
-                    planned: formatWhole(category.planned_ytd),
-                  })
-                : t('budgetYear.ofPlannedSoFar', {
-                    planned: formatWhole(category.planned_ytd),
-                  })}
+              {showMonth ? (
+                <YearSpentLine
+                  planned={category.planned_ytd}
+                  spent={category.actual_ytd}
+                />
+              ) : (
+                t('budgetYear.ofPlannedSoFar', {
+                  planned: formatWhole(category.planned_ytd),
+                })
+              )}
             </Typography>
           )}
           {plan && showMonth && (
