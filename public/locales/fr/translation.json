@@ -699,7 +699,8 @@
         "spent": "<b>{{amount}}</b> dépensés",
         "cap": "sur <b>{{amount}}</b> avec la marge"
       },
-      "noMarginTitle": "Sans marge annuelle"
+      "noMarginTitle": "Sans marge annuelle",
+      "pageDescription": "Pour chaque catégorie avec une marge annuelle : ce qu’il reste à dépenser ce mois-ci et jusqu’en décembre, et si les dépenses sont sous ou au-dessus du prévu. Les autres catégories comparent les dépenses de l’année à leurs budgets. Touchez un mois pour ouvrir son budget."
     },
     "leftBudget": {
       "title": "Sorti du budget, mois par mois"
@@ -957,7 +958,9 @@
       "moves": "Mouvements manuels",
       "overYear": "En trop sur l’année",
       "overInYear": "En trop en {{year}}"
-    }
+    },
+    "about": "À propos de cette page",
+    "description": "Chaque catégorie compare les dépenses de l’année à ses budgets, mois par mois. Touchez un mois pour ouvrir son budget."
   },
   "investments": {
     "holdings": {

@@ -703,7 +703,8 @@
         "spent": "<b>{{amount}}</b> gasto",
         "cap": "de <b>{{amount}}</b> com margem"
       },
-      "noMarginTitle": "Sem margem anual"
+      "noMarginTitle": "Sem margem anual",
+      "pageDescription": "Para cada categoria com margem anual: quanto há para gastar este mês e até dezembro, e se o gasto está abaixo ou acima do previsto. As outras categorias comparam o gasto do ano com os orçamentos. Toque num mês para abrir o orçamento."
     },
     "leftBudget": {
       "title": "Saiu do orçamento, mês a mês"
@@ -961,7 +962,9 @@
       "moves": "Movimentos manuais",
       "overYear": "A mais no ano",
       "overInYear": "A mais em {{year}}"
-    }
+    },
+    "about": "Sobre esta página",
+    "description": "Cada categoria compara o gasto do ano com os orçamentos, mês a mês. Toque num mês para abrir o orçamento."
   },
   "investments": {
     "holdings": {

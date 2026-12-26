@@ -703,7 +703,8 @@
         "spent": "<b>{{amount}}</b> spent",
         "cap": "of <b>{{amount}}</b> with margin"
       },
-      "noMarginTitle": "Without yearly margin"
+      "noMarginTitle": "Without yearly margin",
+      "pageDescription": "For each category with a yearly margin: how much is left to spend this month and until December, and whether spending is below or above plan. The other categories compare the year's spending with their budgets. Tap a month to open its budget."
     },
     "leftBudget": {
       "title": "Left the budget, month by month"
@@ -961,7 +962,9 @@
       "moves": "Manual moves",
       "overYear": "Over for the year",
       "overInYear": "Over in {{year}}"
-    }
+    },
+    "about": "About this page",
+    "description": "Each category compares the year's spending with its budgets, month by month. Tap a month to open its budget."
   },
   "investments": {
     "holdings": {

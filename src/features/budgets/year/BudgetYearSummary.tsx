@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Close,
+  InfoOutlined,
   Output,
   Savings,
   Search,
@@ -14,6 +15,7 @@ import {
   Box,
   Button,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
   IconButton,
@@ -22,6 +24,7 @@ import {
   Skeleton,
   Stack,
   TextField,
+  Tooltip,
   Typography,
   useTheme,
 } from '@mui/material';
@@ -155,6 +158,7 @@ const BudgetYearSummary = () => {
   const budgetListRequest = useGetBudgetListSummary();
   const [isPlanDialogOpen, setPlanDialogOpen] = useState(false);
   const [isLeftBudgetOpen, setLeftBudgetOpen] = useState(false);
+  const [isAboutOpen, setAboutOpen] = useState(false);
   const [openCategoryId, setOpenCategoryId] = useState<string | null>(null);
 
   const currentYear = getCurrentYear();
@@ -481,6 +485,15 @@ const BudgetYearSummary = () => {
               {t('budgetYear.planner.open')}
             </Button>
           )}
+          <Tooltip title={t('budgetYear.about')}>
+            <IconButton
+              aria-label={t('budgetYear.about')}
+              onClick={() => setAboutOpen(true)}
+              sx={{ color: 'text.secondary' }}
+            >
+              <InfoOutlined />
+            </IconButton>
+          </Tooltip>
         </Stack>
 
         {summaryRequest.isError && (
@@ -689,6 +702,26 @@ const BudgetYearSummary = () => {
           </DialogContent>
         </Dialog>
       )}
+      <Dialog
+        open={isAboutOpen}
+        onClose={() => setAboutOpen(false)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle>{t('budgetYear.title')}</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary">
+            {overview
+              ? t('budgetYear.plan.pageDescription')
+              : t('budgetYear.description')}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setAboutOpen(false)}>
+            {t('common.close')}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Paper>
   );
 };
