@@ -46,7 +46,7 @@ import React, {
   useTransition,
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import SearchBar from '../../../components/SearchBar.tsx';
 import TransactionsTableDialog from '../../../components/TransactionsTableDialog.tsx';
 import { useLoading } from '../../../providers/LoadingProvider.tsx';
@@ -121,9 +121,14 @@ const BudgetDetailsScreen = () => {
   const updateBudgetRequest = useUpdateBudget();
   const getBudgetToCloneRequest = useGetBudgetToClone(budgetToClone);
   const getBudgetListSummaryRequest = useGetBudgetListSummary();
-  const [monthYear, setMonthYear] = useState({
-    month: dayjs().month() + 1,
-    year: dayjs().year(),
+  const [searchParams] = useSearchParams();
+  // A new budget can start on a given month, such as one picked on the year page.
+  const [monthYear, setMonthYear] = useState(() => {
+    const month = Number(searchParams.get('month'));
+    const year = Number(searchParams.get('year'));
+    return Number.isInteger(month) && month >= 1 && month <= 12 && year > 1900
+      ? { month, year }
+      : { month: dayjs().month() + 1, year: dayjs().year() };
   });
   const { userSessionData } = useUserData();
   const descriptionRef = useRef<HTMLTextAreaElement>(null);

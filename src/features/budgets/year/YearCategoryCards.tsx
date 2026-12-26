@@ -1,0 +1,763 @@
+import { CheckCircle, Speed, Star, StarBorder } from '@mui/icons-material';
+import {
+  alpha,
+  Box,
+  ButtonBase,
+  Chip,
+  IconButton,
+  Stack,
+  Tooltip,
+  Typography,
+  useTheme,
+} from '@mui/material';
+import { amber } from '@mui/material/colors';
+import type { Theme } from '@mui/material/styles';
+import type { KeyboardEvent, ReactNode } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import type { AnnualPlanLeftBudgetMonth } from '../../../services/budget/budgetServices.ts';
+import { CategoryIcon } from '../../../services/category/categoryIcons.tsx';
+import { getMonthsFullName } from '../../../utils/dateUtils.ts';
+import { useGoalColors } from '../../goals/goalAppearance.tsx';
+import {
+  structuredTooltipSlotProps,
+  TooltipLines,
+  tooltipText,
+  useFormatWholeCurrency,
+  yearBoardSx,
+} from './AnnualPlanBlocks.tsx';
+import {
+  getSpendStatus,
+  type SpendStatus,
+  type YearCategoryView,
+  type YearPosition,
+} from './yearCategoryView.ts';
+
+/** Month names stay lowercase mid-sentence everywhere but in English. */
+export const useMonthInSentence = () => {
+  const { i18n } = useTranslation();
+  return (month: number) => {
+    const name = getMonthsFullName(month);
+    return i18n.language.startsWith('en') ? name : name.toLocaleLowerCase();
+  };
+};
+
+/** Share of this month's budget already spent, from 0 to 100. */
+export const monthFillPercent = (view: YearCategoryView) => {
+  if (view.thisMonth?.has_budget) {
+    if (view.thisMonth.planned <= 0) return view.thisMonth.actual > 0 ? 100 : 0;
+    return Math.min(
+      Math.max((view.thisMonth.actual / view.thisMonth.planned) * 100, 0),
+      100,
+    );
+  }
+  if (view.yearTotal > 0 && view.thisMonth === undefined) {
+    return Math.min(Math.max((view.spentYear / view.yearTotal) * 100, 0), 100);
+  }
+  return 0;
+};
+
+export const handleCardKeyDown =
+  (onClick: () => void) => (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onClick();
+    }
+  };
+
+type FavoriteButtonProps = {
+  isFavorite: boolean;
+  onToggle: () => void;
+  /** The star of a category that is not a favourite shows only on hover. */
+  revealOnHover?: boolean;
+};
+
+export const FavoriteButton = ({
+  isFavorite,
+  onToggle,
+  revealOnHover = true,
+}: FavoriteButtonProps) => {
+  const { t } = useTranslation();
+  const label = isFavorite
+    ? t('budgetYear.removeFavorite')
+    : t('budgetYear.addFavorite');
+  return (
+    <Tooltip title={label} placement="top">
+      <IconButton
+        size="small"
+        className="favorite-toggle"
+        aria-label={label}
+        aria-pressed={isFavorite}
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggle();
+        }}
+        onKeyDown={(event) => event.stopPropagation()}
+        sx={{
+          color: isFavorite ? amber[600] : 'text.secondary',
+          opacity: revealOnHover && !isFavorite ? 0 : 1,
+          transition: 'opacity 150ms',
+          '&:focus-visible': { opacity: 1 },
+          '@media (hover: none)': { opacity: 1 },
+        }}
+      >
+        {isFavorite ? <Star /> : <StarBorder />}
+      </IconButton>
+    </Tooltip>
+  );
+};
+
+/** Spent against what the plan expected by today, as a badge: "130 € below plan". */
+export const PaceBadge = ({ view }: { view: YearCategoryView }) => {
+  const { t } = useTranslation();
+  const formatWhole = useFormatWholeCurrency();
+  const difference = view.paceDifference;
+  if (difference === undefined || !view.plan) return null;
+  const isOver = difference > 0;
+  const label =
+    difference === 0
+      ? t('budgetYear.pace.onPlan')
+      : isOver
+        ? t('budgetYear.pace.above', { amount: formatWhole(difference) })
+        : t('budgetYear.pace.below', { amount: formatWhole(-difference) });
+  const isOutOfRoom = view.plan.pace === 'red';
+  return (
+    <Chip
+      size="small"
+      icon={
+        isOver ? <Speed fontSize="small" /> : <CheckCircle fontSize="small" />
+      }
+      label={label}
+      sx={(theme) => ({
+        alignSelf: 'flex-start',
+        maxWidth: '100%',
+        height: 'auto',
+        minHeight: 30,
+        px: 0.5,
+        '& .MuiChip-label': { whiteSpace: 'normal', py: 0.5 },
+        fontWeight: 600,
+        fontSize: 13,
+        color: isOutOfRoom ? 'error.main' : 'text.primary',
+        bgcolor: `color-mix(in srgb, ${theme.palette.background.paper} 75%, transparent)`,
+        '& .MuiChip-icon': {
+          color: isOutOfRoom ? 'error.main' : 'text.primary',
+        },
+      })}
+    />
+  );
+};
+
+const tileAmountSx = {
+  fontWeight: 700,
+  letterSpacing: '-0.03em',
+  fontVariantNumeric: 'tabular-nums',
+  lineHeight: 1.1,
+  overflowWrap: 'anywhere',
+} as const;
+
+/** The two lines under a tile's big figure: this month's spending, then the year with the margin. */
+const useTileFigures = () => {
+  const { t } = useTranslation();
+  const formatWhole = useFormatWholeCurrency();
+  const monthName = useMonthInSentence();
+  return (view: YearCategoryView, position: YearPosition) => {
+    const { thisMonth } = view;
+    const yearLine =
+      view.yearLeft < 0 ? 'budgetYear.tile.yearOver' : 'budgetYear.tile.year';
+    if (position.isPast || position.isFuture) {
+      const figure = position.isPast ? view.yearLeft : view.yearTotal;
+      return {
+        figure,
+        caption: position.isPast
+          ? figure < 0
+            ? t('budgetYear.tile.pastYearOver', { year: position.year })
+            : t('budgetYear.tile.pastYear', { year: position.year })
+          : t('budgetYear.tile.futureYear', { year: position.year }),
+        yearKey: undefined,
+        spentOf: position.isPast
+          ? t('budgetYear.tile.spentOf', {
+              spent: formatWhole(view.spentYear),
+              planned: formatWhole(view.yearTotal),
+            })
+          : undefined,
+      };
+    }
+    if (!thisMonth?.has_budget) {
+      return {
+        figure: view.yearLeft,
+        caption:
+          view.yearLeft < 0
+            ? t('budgetYear.tile.untilDecemberOver')
+            : t('budgetYear.tile.untilDecember'),
+        yearKey: undefined,
+        spentOf: t('budgetYear.tile.noBudgetIn', {
+          month: monthName(position.currentMonth),
+        }),
+      };
+    }
+    return {
+      figure: view.thisMonthLeft,
+      caption: t(
+        view.thisMonthLeft < 0
+          ? 'budgetYear.tile.monthOver'
+          : 'budgetYear.tile.month',
+        {
+          month: monthName(position.currentMonth),
+          spent: formatWhole(thisMonth.actual),
+          planned: formatWhole(thisMonth.planned),
+        },
+      ),
+      yearKey: yearLine,
+      spentOf: undefined,
+    };
+  };
+};
+
+type MarginTileProps = {
+  view: YearCategoryView;
+  position: YearPosition;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
+  onOpen: () => void;
+};
+
+/** A category with a yearly margin, tinted like a goal card: the fill rises as this month's budget gets spent. */
+export const MarginTile = ({
+  view,
+  position,
+  isFavorite,
+  onToggleFavorite,
+  onOpen,
+}: MarginTileProps) => {
+  const theme = useTheme();
+  const colors = useGoalColors(view.category.color_gradient);
+  const formatWhole = useFormatWholeCurrency();
+  const tileFigures = useTileFigures();
+  const { figure, caption, yearKey, spentOf } = tileFigures(view, position);
+  const fill = monthFillPercent(view);
+  const isNegative = figure < 0;
+
+  return (
+    <Box
+      role="button"
+      tabIndex={0}
+      aria-label={view.category.name}
+      onClick={onOpen}
+      onKeyDown={handleCardKeyDown(onOpen)}
+      sx={{
+        position: 'relative',
+        overflow: 'hidden',
+        minHeight: 260,
+        borderRadius: 4,
+        cursor: 'pointer',
+        bgcolor: colors.surface,
+        color: colors.ink,
+        transition: 'transform 0.2s, box-shadow 0.2s',
+        '&:hover, &:focus-visible': {
+          transform: 'translateY(-3px)',
+          boxShadow: theme.shadows[6],
+          outline: 'none',
+        },
+        '&:hover .favorite-toggle': { opacity: 1 },
+      }}
+    >
+      <Box
+        aria-hidden="true"
+        sx={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: `${fill}%`,
+          bgcolor: colors.fill,
+          transition: 'height 0.4s',
+        }}
+      />
+      <Stack
+        sx={{ position: 'relative', height: '100%', minHeight: 260, p: 2.5 }}
+        gap={0.5}
+      >
+        <Stack
+          direction="row"
+          alignItems="flex-start"
+          justifyContent="space-between"
+          mb={2}
+        >
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              borderRadius: '50%',
+              display: 'grid',
+              placeItems: 'center',
+              color: colors.ink,
+              bgcolor: colors.badge,
+            }}
+          >
+            <CategoryIcon iconKey={view.category.icon_key} />
+          </Box>
+          <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />
+        </Stack>
+        <Box sx={{ mt: 'auto' }}>
+          <Typography
+            sx={{ fontWeight: 700, fontSize: 17, overflowWrap: 'anywhere' }}
+          >
+            {view.category.name}
+          </Typography>
+          <Typography
+            sx={{
+              ...tileAmountSx,
+              fontSize: 32,
+              color: isNegative ? 'error.main' : colors.ink,
+            }}
+          >
+            {formatWhole(Math.abs(figure))}
+          </Typography>
+          <Typography variant="body2" sx={{ mt: 0.25 }}>
+            {caption}
+          </Typography>
+          {spentOf && (
+            <Typography variant="body2" sx={{ mt: 0.75 }}>
+              {spentOf}
+            </Typography>
+          )}
+          {yearKey && (
+            <Typography
+              variant="body2"
+              sx={{ mt: 0.75, '& b': { fontWeight: 700 } }}
+            >
+              <Trans
+                i18nKey={yearKey}
+                values={{ amount: formatWhole(Math.abs(view.yearLeft)) }}
+                components={{ b: <b /> }}
+              />
+            </Typography>
+          )}
+        </Box>
+        <Box mt={1.5}>
+          <PaceBadge view={view} />
+        </Box>
+      </Stack>
+    </Box>
+  );
+};
+
+const spendColor = (theme: Theme, status: SpendStatus) => {
+  switch (status) {
+    case 'under':
+      return theme.palette.success;
+    case 'over':
+      return theme.palette.warning;
+    case 'wayOver':
+      return theme.palette.error;
+    default:
+      return undefined;
+  }
+};
+
+/** How a category without a yearly margin compares with its budgets so far. */
+export const SpendChip = ({
+  planned,
+  actual,
+}: {
+  planned: number;
+  actual: number;
+}) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const status = getSpendStatus(planned, actual);
+  if (status === 'none') return null;
+  let label = t('budgetYear.chip.onPlan');
+  if (status === 'under') label = t('budgetYear.chip.underPlan');
+  else if (planned <= 0) label = t('budgetYear.chip.noPlan');
+  else if (status !== 'onPlan') {
+    label = t('budgetYear.chip.overPercent', {
+      percentage: Math.round(((actual - planned) / planned) * 100),
+    });
+  }
+  const palette = spendColor(theme, status);
+  const isDark = theme.palette.mode === 'dark';
+  return (
+    <Chip
+      size="small"
+      label={label}
+      sx={{
+        fontWeight: 600,
+        color: palette
+          ? isDark
+            ? palette.light
+            : palette.dark
+          : 'text.primary',
+        bgcolor: palette
+          ? alpha(palette.main, isDark ? 0.2 : 0.14)
+          : 'action.selected',
+      }}
+    />
+  );
+};
+
+/** The category icon in a round badge filled with the category's colour. */
+export const CategoryAvatar = ({
+  iconKey,
+  colorGradient,
+}: {
+  iconKey: string;
+  colorGradient: string;
+}) => {
+  const colors = useGoalColors(colorGradient);
+  return (
+    <Box
+      sx={{
+        width: 40,
+        height: 40,
+        borderRadius: '50%',
+        flexShrink: 0,
+        display: 'grid',
+        placeItems: 'center',
+        color: '#fff',
+        bgcolor: colors.tint,
+        '& svg': { fontSize: 22 },
+      }}
+    >
+      <CategoryIcon iconKey={iconKey} />
+    </Box>
+  );
+};
+
+type PlainRowProps = {
+  view: YearCategoryView;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
+  onOpen: () => void;
+};
+
+/** A category without a yearly margin: spent against budgets so far, as a bar in its own colour. */
+export const PlainCategoryRow = ({
+  view,
+  isFavorite,
+  onToggleFavorite,
+  onOpen,
+}: PlainRowProps) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const formatWhole = useFormatWholeCurrency();
+  const colors = useGoalColors(view.category.color_gradient);
+  const { category } = view;
+  const isExcluded = Number(category.exclude_from_budgets) === 1;
+  const barMax = Math.max(category.planned_ytd, category.actual_ytd, 0.01);
+
+  return (
+    <Box
+      role="button"
+      tabIndex={0}
+      aria-label={category.name}
+      onClick={onOpen}
+      onKeyDown={handleCardKeyDown(onOpen)}
+      sx={{
+        display: 'grid',
+        cursor: 'pointer',
+        width: '100%',
+        textAlign: 'left',
+        alignItems: 'center',
+        columnGap: 3,
+        rowGap: 1,
+        px: { xs: 2, sm: 3 },
+        py: 2,
+        opacity: isExcluded ? 0.6 : 1,
+        gridTemplateColumns: {
+          xs: 'minmax(0, 1fr) auto auto',
+          md: 'minmax(180px, 2fr) minmax(150px, 1.4fr) minmax(120px, 1.6fr) auto minmax(120px, auto)',
+        },
+        gridTemplateAreas: {
+          xs: '"name fav chip" "amount amount amount" "bar bar bar"',
+          md: '"name amount bar fav chip"',
+        },
+        '&:hover, &:focus-visible': {
+          bgcolor: 'action.hover',
+          outline: 'none',
+        },
+        '&:hover .favorite-toggle': { opacity: 1 },
+        '& + &': { borderTop: '1px solid', borderColor: 'divider' },
+      }}
+    >
+      <Stack
+        direction="row"
+        alignItems="center"
+        gap={2}
+        sx={{ gridArea: 'name', minWidth: 0 }}
+      >
+        <CategoryAvatar
+          iconKey={category.icon_key}
+          colorGradient={category.color_gradient}
+        />
+        <Box minWidth={0}>
+          <Typography noWrap title={category.name} sx={{ fontWeight: 600 }}>
+            {category.name}
+          </Typography>
+          {isExcluded && (
+            <Typography variant="caption" color="text.secondary">
+              {t('budgetYear.excludedFromTotals')}
+            </Typography>
+          )}
+        </Box>
+      </Stack>
+      <Typography
+        variant="body2"
+        sx={{
+          gridArea: 'amount',
+          color: 'text.secondary',
+          fontVariantNumeric: 'tabular-nums',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {t('budgetYear.tile.spentOf', {
+          spent: formatWhole(category.actual_ytd),
+          planned: formatWhole(category.planned_ytd),
+        })}
+      </Typography>
+      <Box
+        aria-hidden="true"
+        sx={{
+          gridArea: 'bar',
+          height: 8,
+          borderRadius: 4,
+          bgcolor: alpha(theme.palette.text.primary, 0.08),
+          overflow: 'hidden',
+        }}
+      >
+        <Box
+          sx={{
+            height: '100%',
+            width: `${(Math.max(category.actual_ytd, 0) / barMax) * 100}%`,
+            borderRadius: 4,
+            bgcolor: colors.tint,
+          }}
+        />
+      </Box>
+      <Box sx={{ gridArea: 'fav' }}>
+        <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />
+      </Box>
+      <Box sx={{ gridArea: 'chip', textAlign: 'right' }}>
+        <SpendChip
+          planned={category.planned_ytd}
+          actual={category.actual_ytd}
+        />
+      </Box>
+    </Box>
+  );
+};
+
+export const PlainRowList = ({ children }: { children: ReactNode }) => {
+  const theme = useTheme();
+  return (
+    <Box sx={{ ...yearBoardSx(theme), overflow: 'hidden' }}>{children}</Box>
+  );
+};
+
+/** One figure at the top of the page: an icon in a soft circle, a label, the value and a short note. */
+export const YearStatCard = ({
+  icon,
+  color,
+  label,
+  value,
+  note,
+  valueColor,
+  onClick,
+}: {
+  icon: ReactNode;
+  color: string;
+  label: string;
+  value: string;
+  note?: string;
+  valueColor?: string;
+  onClick?: () => void;
+}) => {
+  const theme = useTheme();
+  const content = (
+    <Stack direction="row" alignItems="center" gap={2} sx={{ minWidth: 0 }}>
+      <Box
+        sx={{
+          width: 52,
+          height: 52,
+          borderRadius: '50%',
+          flexShrink: 0,
+          display: { xs: 'none', sm: 'grid' },
+          placeItems: 'center',
+          color,
+          bgcolor: alpha(color, theme.palette.mode === 'dark' ? 0.2 : 0.12),
+        }}
+      >
+        {icon}
+      </Box>
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="body2" color="text.secondary">
+          {label}
+        </Typography>
+        <Stack
+          direction="row"
+          alignItems="baseline"
+          flexWrap="wrap"
+          columnGap={0.75}
+        >
+          <Typography
+            sx={{
+              ...tileAmountSx,
+              fontSize: 26,
+              whiteSpace: 'nowrap',
+              color: valueColor ?? 'text.primary',
+            }}
+          >
+            {value}
+          </Typography>
+          {note && (
+            <Typography variant="body2" color="text.secondary">
+              {note}
+            </Typography>
+          )}
+        </Stack>
+      </Box>
+    </Stack>
+  );
+  const cardSx = {
+    ...yearBoardSx(theme),
+    px: { xs: 2, sm: 2.5 },
+    py: 2,
+    display: 'flex',
+    alignItems: 'center',
+    textAlign: 'left',
+    justifyContent: 'flex-start',
+  } as const;
+  if (!onClick) return <Box sx={cardSx}>{content}</Box>;
+  return (
+    <ButtonBase
+      onClick={onClick}
+      sx={{ ...cardSx, '&:hover': { bgcolor: 'action.hover' } }}
+    >
+      {content}
+    </ButtonBase>
+  );
+};
+
+export const CountBadge = ({ count }: { count: number }) => (
+  <Box
+    component="span"
+    sx={{
+      display: 'inline-grid',
+      placeItems: 'center',
+      minWidth: 26,
+      height: 22,
+      px: 0.75,
+      ml: 1,
+      borderRadius: 999,
+      fontSize: 13,
+      fontWeight: 600,
+      color: 'text.secondary',
+      bgcolor: 'action.selected',
+      verticalAlign: 'middle',
+    }}
+  >
+    {count}
+  </Box>
+);
+
+/** What left the budget in each closed month, as plain numbers; the tooltip lists the categories. */
+export const LeftBudgetMonths = ({
+  months,
+  categoryNames,
+}: {
+  months: AnnualPlanLeftBudgetMonth[];
+  categoryNames: Map<string, string>;
+}) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const formatWhole = useFormatWholeCurrency();
+  const byMonth = new Map(months.map((month) => [month.month, month]));
+  const negativeColor =
+    theme.palette.mode === 'dark'
+      ? theme.palette.warning.light
+      : theme.palette.warning.dark;
+
+  return (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: 'repeat(2, minmax(0, 1fr))',
+          sm: 'repeat(4, minmax(0, 1fr))',
+        },
+        gap: 1.5,
+      }}
+    >
+      {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => {
+        const entry = byMonth.get(month);
+        const name = getMonthsFullName(month);
+        const card = (
+          <Box
+            tabIndex={entry ? 0 : undefined}
+            aria-label={
+              entry
+                ? tooltipText({
+                    title: name,
+                    rows: entry.categories.map((item) => ({
+                      label:
+                        categoryNames.get(item.category_id.toString()) ??
+                        t('budgetYear.plan.flow.unknownCategory'),
+                      value: formatWhole(item.amount, true),
+                    })),
+                  })
+                : undefined
+            }
+            sx={{
+              p: 1.5,
+              borderRadius: 2,
+              border: '1px solid',
+              borderColor: entry ? 'divider' : 'transparent',
+              bgcolor: entry ? 'background.paper' : 'action.hover',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            <Typography variant="body2" color="text.secondary">
+              {name}
+            </Typography>
+            <Typography
+              sx={{
+                ...tileAmountSx,
+                fontSize: 18,
+                mt: 0.25,
+                color: !entry
+                  ? 'text.disabled'
+                  : entry.amount < 0
+                    ? negativeColor
+                    : theme.palette.success.main,
+              }}
+            >
+              {entry ? formatWhole(entry.amount, true) : '—'}
+            </Typography>
+          </Box>
+        );
+        if (!entry) return <Box key={month}>{card}</Box>;
+        return (
+          <Tooltip
+            key={month}
+            placement="top"
+            slotProps={structuredTooltipSlotProps}
+            title={
+              <TooltipLines
+                content={{
+                  title: name,
+                  rows: entry.categories.map((item) => ({
+                    label:
+                      categoryNames.get(item.category_id.toString()) ??
+                      t('budgetYear.plan.flow.unknownCategory'),
+                    value: formatWhole(item.amount, true),
+                  })),
+                }}
+              />
+            }
+          >
+            {card}
+          </Tooltip>
+        );
+      })}
+    </Box>
+  );
+};

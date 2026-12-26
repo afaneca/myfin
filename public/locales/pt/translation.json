@@ -644,24 +644,17 @@
     "noBudgets": "Não existem orçamentos disponíveis."
   },
   "budgetYear": {
-    "showDetails": "Ver detalhes",
-    "hideDetails": "Esconder detalhes",
     "title": "Acumulado do ano",
-    "strapLine": "Como está a correr o ano, mês a mês",
-    "description": "Compara, para cada categoria, o que os orçamentos mensais planearam com o que foi realmente gasto, de janeiro até ao mês atual. Serve sobretudo para categorias com gastos irregulares: um mês com uma despesa grande não quer dizer que a categoria esteja fora do plano se o ano, no seu conjunto, ainda estiver dentro. Marque com estrela as categorias que acompanha para as ter no topo, com mais detalhe.",
+    "strapLine": "Quanto ainda há para gastar até dezembro, categoria a categoria",
     "previousYear": "Ano anterior",
     "nextYear": "Ano seguinte",
     "nothingToDate": "Este ano ainda não começou, por isso ainda não há gastos. Só são mostrados os valores planeados.",
     "plannedToDateHint": "Inclui todo o planeado do mês atual, mesmo que o mês ainda não tenha terminado.",
-    "unbudgetedShort": "+ {{amount}} em meses sem orçamento",
     "excludedFromTotals": "Excluída dos totais do orçamento",
-    "thisMonth": "{{month}}: gastos {{spent}} de {{planned}}",
-    "barLabel": "Gasto {{spent}} de {{planned}} planeados",
     "searchCategories": "Pesquisar categorias",
     "noMatches": "Nenhuma categoria corresponde à pesquisa.",
     "addFavorite": "Adicionar aos favoritos",
     "removeFavorite": "Remover dos favoritos",
-    "favoritesHint": "Clique na estrela de uma categoria para a fixar no topo. Os favoritos ficam guardados neste dispositivo.",
     "status": {
       "none": "Nada planeado nem gasto",
       "onPlan": "Dentro do planeado",
@@ -669,20 +662,11 @@
       "over": "{{amount}} acima do planeado (+{{percentage}}%)",
       "overWithoutPlan": "{{amount}} gastos sem nada planeado"
     },
-    "legendUnder": "Abaixo do planeado",
-    "legendOnPlan": "No plano (±2%)",
-    "legendOver": "Acima do planeado",
-    "legendWayOver": "Mais de {{percentage}}% acima",
-    "legendNoBudget": "Mês sem orçamento",
     "noData": "Sem despesas planeadas ou gastas em {{year}}.",
     "loadFailed": "Não foi possível carregar o resumo do ano.",
     "plan": {
-      "pageDescription": "Para cada categoria com margem anual: quanto ainda há para gastar este ano sem sair do plano. As outras mostram o gasto do ano face ao orçamentado.",
       "noPlannedCategories": "O Planeador anual está ligado, mas nenhuma categoria tem ainda margem anual para este ano.",
       "otherPlannedTitle": "Com margem anual",
-      "unplannedTitle": "Restantes categorias",
-      "remainingLabel": "Disponível até dezembro",
-      "remainingLabelYearEnded": "Sobrou no fim do ano",
       "perMonth_one": "Cerca de {{amount}}/mês no mês que falta.",
       "perMonth_other": "Cerca de {{amount}}/mês nos {{count}} meses que faltam.",
       "perMonthWithCurrent_one": "{{amount}} para o que resta de {{month}}.",
@@ -701,16 +685,11 @@
         "toSpend": "por gastar"
       },
       "breakdown": {
-        "title": "Ver as contas",
         "budgets": "Orçamentos de janeiro a dezembro",
         "margin": "Margem anual",
         "received": "Recebido de outras categorias",
         "routedOut": "Enviado para outras categorias",
-        "spent": "Já gasto este ano",
-        "remaining": "Disponível",
-        "split": "Destes, {{normal}} são o orçamento normal do que falta do ano. Os outros {{extra}} são a folga: o que se pode gastar a mais sem sair do plano.",
-        "splitShort": "O orçamento normal do que falta do ano é {{normal}}, mas já se gastou {{missing}} a mais do que o ano permite. Para fechar dentro do plano, os próximos meses têm de compensar essa diferença.",
-        "notStarted": "O ano ainda não começou: por agora é só o orçamento do ano mais a margem."
+        "spent": "Já gasto este ano"
       },
       "bar": {
         "spent": "Gasto: {{amount}}",
@@ -718,30 +697,16 @@
         "total": "Orçamentos mais margem: {{amount}}"
       },
       "flow": {
-        "receivedFrom": "Recebido de:",
-        "sentTo": "Enviado para:",
-        "unknownCategory": "Categoria removida",
-        "monthsHint": "Na faixa dos meses, ↗ marca o que foi enviado e ↙ o que foi recebido nesse mês."
+        "unknownCategory": "Categoria removida"
       },
-      "table": {
-        "viewLabel": "Vista",
-        "cardsView": "Cartões",
-        "tableView": "Tabela do ano",
-        "description": "O que cada mês deixou. Mês atual: o que falta gastar. Meses seguintes: o orçamento.",
-        "category": "Categoria",
-        "remaining": "Disponível",
-        "legend": "↗ enviado para outros destinos. ↙ recebido de outras categorias. ≈ mês sem orçamento, conta o último."
-      },
-      "untilDecember": "Até dezembro",
-      "yearEnd": "No fim do ano",
       "meter": {
         "spent": "<b>{{amount}}</b> gasto",
         "cap": "de <b>{{amount}}</b> com margem"
-      }
+      },
+      "noMarginTitle": "Sem margem anual"
     },
     "leftBudget": {
-      "title": "Saiu do orçamento, mês a mês",
-      "description": "Excedente das categorias sem margem, menos o que gastaram a mais."
+      "title": "Saiu do orçamento, mês a mês"
     },
     "tooltip": {
       "budget": "Orçamento",
@@ -752,27 +717,17 @@
       "overspent": "Gasto a mais",
       "sentTo": "Enviado para {{category}}",
       "receivedFrom": "Recebido de {{category}}",
-      "total": "Total",
       "currentMonth": "{{month}} (mês atual)",
       "estimateNote": "Ainda sem orçamento: conta o último orçamento.",
-      "noBudgetNote": "Sem orçamento: não conta para o ano.",
-      "notClosedNote": "Mês ainda não fechado ou sem orçamento."
+      "noBudgetNote": "Sem orçamento: não conta para o ano."
     },
-    "about": "Sobre esta página",
-    "favoritesTitle": "Favoritas",
     "categoriesTitle": "Categorias",
-    "legendLabel": "O que significam as cores",
-    "spentThisYear": "Gasto este ano",
     "ofPlannedSoFar": "de {{planned}} planeados até agora",
     "chip": {
-      "under": "Abaixo",
       "onPlan": "No plano",
-      "over": "+{{percentage}}%",
-      "noPlan": "Sem plano"
-    },
-    "row": {
-      "spentOfPlanned": "Gasto / planeado",
-      "byMonth": "Por mês"
+      "noPlan": "Sem plano",
+      "underPlan": "Abaixo do plano",
+      "overPercent": "{{percentage}}% acima"
     },
     "pulse": {
       "period": "{{from}} a {{to}} de {{year}}",
@@ -949,6 +904,63 @@
       "noMatches": "Nenhum registo corresponde a estes filtros.",
       "rowsPerPage": "Linhas por página",
       "displayedRows": "{{from}}–{{to}} de {{count}}"
+    },
+    "stats": {
+      "freeUntilDecember": "Livres até dezembro",
+      "leftAtYearEnd": "Excedente no fim do ano",
+      "toSpendInYear": "Para gastar no ano",
+      "inCategories": "em {{count}}",
+      "belowPlan": "Abaixo do previsto",
+      "abovePlan": "Acima do previsto",
+      "categoriesWord_one": "categoria",
+      "categoriesWord_other": "categorias",
+      "period": "de {{from}} a {{to}}",
+      "inMonth": "em {{month}}",
+      "ofPlanned": "de {{planned}}",
+      "categoriesWord_zero": "categorias"
+    },
+    "pace": {
+      "onPlan": "No previsto",
+      "above": "{{amount}} acima do previsto",
+      "below": "{{amount}} abaixo do previsto"
+    },
+    "tile": {
+      "month": "livres em {{month}}, {{spent}} gastos de {{planned}}",
+      "monthOver": "a mais em {{month}}, {{spent}} gastos de {{planned}}",
+      "year": "<b>{{amount}}</b> até dezembro, com margem",
+      "yearOver": "<b>{{amount}}</b> a mais no ano, com margem",
+      "untilDecember": "livres até dezembro, com margem",
+      "untilDecemberOver": "a mais no ano, com margem",
+      "noBudgetIn": "Sem orçamento em {{month}}",
+      "pastYear": "excedente de {{year}}",
+      "pastYearOver": "a mais em {{year}}",
+      "futureYear": "para {{year}}, com margem",
+      "spentOf": "{{spent}} gastos de {{planned}}"
+    },
+    "month": {
+      "noBudget": "Sem orçamento",
+      "spent": "{{amount}} gastos",
+      "create": "Criar",
+      "createFor": "Criar o orçamento de {{month}}",
+      "now": "{{month}}, agora",
+      "left": "faltam {{amount}}",
+      "over": "{{amount}} a mais",
+      "ofPlanned": "{{spent}} de {{planned}}",
+      "budget": "orçamento",
+      "open": "Abrir o orçamento de {{month}}"
+    },
+    "dialog": {
+      "perMonth_one": "≈ {{amount}} no mês que falta",
+      "perMonth_other": "≈ {{amount}}/mês nos {{count}} meses que faltam",
+      "monthByMonth": "Mês a mês",
+      "freeIn": "Livres em {{month}}",
+      "overIn": "A mais em {{month}}",
+      "spentIn": "Gasto em {{year}}",
+      "yearSpentOf": "{{spent}} gastos de {{planned}} este ano",
+      "howWeGotThere": "Como chegámos aos {{amount}}",
+      "moves": "Movimentos manuais",
+      "overYear": "A mais no ano",
+      "overInYear": "A mais em {{year}}"
     }
   },
   "investments": {
