@@ -946,7 +946,6 @@
       "spent": "{{amount}} spent",
       "create": "Create",
       "createFor": "Create the {{month}} budget",
-      "now": "{{month}}, now",
       "left": "{{amount}} left",
       "over": "{{amount}} over",
       "ofPlanned": "{{spent}} of {{planned}}",

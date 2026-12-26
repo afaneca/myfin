@@ -107,7 +107,7 @@ const MonthCard = ({ month, position, onOpen, onCreate }: MonthCardProps) => {
     );
   }
 
-  let title: ReactNode = name;
+  const title: ReactNode = name;
   let figure: ReactNode;
   let detail: string;
   let figureColor: string = theme.palette.text.primary;
@@ -119,7 +119,6 @@ const MonthCard = ({ month, position, onOpen, onCreate }: MonthCardProps) => {
   const left = roundCents(month.planned - month.actual);
 
   if (isCurrent) {
-    title = t('budgetYear.month.now', { month: name });
     figure =
       left < 0
         ? t('budgetYear.month.over', { amount: formatWhole(-left) })
