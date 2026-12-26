@@ -729,7 +729,13 @@
       "onPlan": "On plan",
       "noPlan": "No plan",
       "underPlan": "Below plan",
-      "overPercent": "{{percentage}}% over"
+      "overPercent": "{{percentage}}% over",
+      "year": {
+        "underPlan": "Below plan this year",
+        "onPlan": "On plan this year",
+        "noPlan": "No plan this year",
+        "overPercent": "{{percentage}}% over this year"
+      }
     },
     "pulse": {
       "period": "{{from}} to {{to}} {{year}}",

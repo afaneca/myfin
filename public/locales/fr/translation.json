@@ -725,7 +725,13 @@
       "onPlan": "Conforme",
       "noPlan": "Sans prévision",
       "underPlan": "Sous le plan",
-      "overPercent": "{{percentage}} % au-dessus"
+      "overPercent": "{{percentage}} % au-dessus",
+      "year": {
+        "underPlan": "Sous le plan cette année",
+        "onPlan": "Conforme cette année",
+        "noPlan": "Sans prévision cette année",
+        "overPercent": "{{percentage}} % au-dessus cette année"
+      }
     },
     "pulse": {
       "period": "{{from}} à {{to}} {{year}}",

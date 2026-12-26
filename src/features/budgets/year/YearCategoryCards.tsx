@@ -170,17 +170,17 @@ export const PaceBadge = ({ view }: { view: YearCategoryView }) => {
 /** The label of a category without a yearly margin against its budgets so far, or undefined without any. */
 const useSpendLabel = () => {
   const { t } = useTranslation();
-  return (planned: number, actual: number) => {
+  /** With inYear, the label says it is about the year, for tiles whose figure and fill are about this month. */
+  return (planned: number, actual: number, inYear = false) => {
     const status = getSpendStatus(planned, actual);
     if (status === 'none') return undefined;
-    if (status === 'under')
-      return { status, label: t('budgetYear.chip.underPlan') };
-    if (status === 'onPlan')
-      return { status, label: t('budgetYear.chip.onPlan') };
-    if (planned <= 0) return { status, label: t('budgetYear.chip.noPlan') };
+    const prefix = inYear ? 'budgetYear.chip.year.' : 'budgetYear.chip.';
+    if (status === 'under') return { status, label: t(`${prefix}underPlan`) };
+    if (status === 'onPlan') return { status, label: t(`${prefix}onPlan`) };
+    if (planned <= 0) return { status, label: t(`${prefix}noPlan`) };
     return {
       status,
-      label: t('budgetYear.chip.overPercent', {
+      label: t(`${prefix}overPercent`, {
         percentage: Math.round(((actual - planned) / planned) * 100),
       }),
     };
@@ -192,7 +192,11 @@ export const TileStatus = ({ view }: { view: YearCategoryView }) => {
   const spendLabel = useSpendLabel();
   if (view.plan) return <PaceBadge view={view} />;
   if (Number(view.category.exclude_from_budgets) === 1) return null;
-  const spend = spendLabel(view.category.planned_ytd, view.category.actual_ytd);
+  const spend = spendLabel(
+    view.category.planned_ytd,
+    view.category.actual_ytd,
+    true,
+  );
   if (!spend) return null;
   return (
     <TileBadge
