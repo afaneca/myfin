@@ -652,6 +652,7 @@
     "plannedToDateHint": "Includes the whole plan of the current month, even though the month isn't over yet.",
     "excludedFromTotals": "Excluded from budget totals",
     "searchCategories": "Search categories",
+    "favoritesTitle": "Favorites",
     "noMatches": "No categories match your search.",
     "addFavorite": "Add to favorites",
     "removeFavorite": "Remove from favorites",
@@ -936,7 +937,9 @@
       "pastYear": "left from {{year}}",
       "pastYearOver": "over in {{year}}",
       "futureYear": "for {{year}}, with margin",
-      "spentOf": "{{spent}} spent of {{planned}}"
+      "spentOf": "{{spent}} spent of {{planned}}",
+      "spentIn": "spent in {{year}}",
+      "ofBudgeted": "of {{planned}} budgeted"
     },
     "month": {
       "noBudget": "No budget",

@@ -50,6 +50,11 @@ export const monthFillPercent = (view: YearCategoryView) => {
       100,
     );
   }
+  if (!view.plan) {
+    const { planned_ytd: planned, actual_ytd: spent } = view.category;
+    if (planned <= 0) return spent > 0 ? 100 : 0;
+    return Math.min(Math.max((spent / planned) * 100, 0), 100);
+  }
   if (view.yearTotal > 0 && view.thisMonth === undefined) {
     return Math.min(Math.max((view.spentYear / view.yearTotal) * 100, 0), 100);
   }
@@ -106,6 +111,40 @@ export const FavoriteButton = ({
   );
 };
 
+/** A nearly white badge that reads on every category colour. */
+const TileBadge = ({
+  label,
+  isOver,
+  isOutOfRoom = false,
+}: {
+  label: string;
+  isOver: boolean;
+  isOutOfRoom?: boolean;
+}) => (
+  <Chip
+    size="small"
+    icon={
+      isOver ? <Speed fontSize="small" /> : <CheckCircle fontSize="small" />
+    }
+    label={label}
+    sx={(theme) => ({
+      alignSelf: 'flex-start',
+      maxWidth: '100%',
+      height: 'auto',
+      minHeight: 30,
+      px: 0.5,
+      '& .MuiChip-label': { whiteSpace: 'normal', py: 0.5 },
+      fontWeight: 600,
+      fontSize: 13,
+      color: isOutOfRoom ? 'error.main' : 'text.primary',
+      bgcolor: `color-mix(in srgb, ${theme.palette.background.paper} 75%, transparent)`,
+      '& .MuiChip-icon': {
+        color: isOutOfRoom ? 'error.main' : 'text.primary',
+      },
+    })}
+  />
+);
+
 /** Spent against what the plan expected by today, as a badge: "130 € below plan". */
 export const PaceBadge = ({ view }: { view: YearCategoryView }) => {
   const { t } = useTranslation();
@@ -119,29 +158,46 @@ export const PaceBadge = ({ view }: { view: YearCategoryView }) => {
       : isOver
         ? t('budgetYear.pace.above', { amount: formatWhole(difference) })
         : t('budgetYear.pace.below', { amount: formatWhole(-difference) });
-  const isOutOfRoom = view.plan.pace === 'red';
   return (
-    <Chip
-      size="small"
-      icon={
-        isOver ? <Speed fontSize="small" /> : <CheckCircle fontSize="small" />
-      }
+    <TileBadge
       label={label}
-      sx={(theme) => ({
-        alignSelf: 'flex-start',
-        maxWidth: '100%',
-        height: 'auto',
-        minHeight: 30,
-        px: 0.5,
-        '& .MuiChip-label': { whiteSpace: 'normal', py: 0.5 },
-        fontWeight: 600,
-        fontSize: 13,
-        color: isOutOfRoom ? 'error.main' : 'text.primary',
-        bgcolor: `color-mix(in srgb, ${theme.palette.background.paper} 75%, transparent)`,
-        '& .MuiChip-icon': {
-          color: isOutOfRoom ? 'error.main' : 'text.primary',
-        },
-      })}
+      isOver={isOver}
+      isOutOfRoom={view.plan.pace === 'red'}
+    />
+  );
+};
+
+/** The label of a category without a yearly margin against its budgets so far, or undefined without any. */
+const useSpendLabel = () => {
+  const { t } = useTranslation();
+  return (planned: number, actual: number) => {
+    const status = getSpendStatus(planned, actual);
+    if (status === 'none') return undefined;
+    if (status === 'under')
+      return { status, label: t('budgetYear.chip.underPlan') };
+    if (status === 'onPlan')
+      return { status, label: t('budgetYear.chip.onPlan') };
+    if (planned <= 0) return { status, label: t('budgetYear.chip.noPlan') };
+    return {
+      status,
+      label: t('budgetYear.chip.overPercent', {
+        percentage: Math.round(((actual - planned) / planned) * 100),
+      }),
+    };
+  };
+};
+
+/** The badge of a tile: the pace with a yearly margin, the budgets so far without one. */
+const TileStatus = ({ view }: { view: YearCategoryView }) => {
+  const spendLabel = useSpendLabel();
+  if (view.plan) return <PaceBadge view={view} />;
+  if (Number(view.category.exclude_from_budgets) === 1) return null;
+  const spend = spendLabel(view.category.planned_ytd, view.category.actual_ytd);
+  if (!spend) return null;
+  return (
+    <TileBadge
+      label={spend.label}
+      isOver={spend.status === 'over' || spend.status === 'wayOver'}
     />
   );
 };
@@ -163,6 +219,38 @@ const useTileFigures = () => {
     const { thisMonth } = view;
     const yearLine =
       view.yearLeft < 0 ? 'budgetYear.tile.yearOver' : 'budgetYear.tile.year';
+    if (!view.plan) {
+      // Without a yearly margin: this month when it has a budget, otherwise the year's spending.
+      if (thisMonth?.has_budget && !position.isPast && !position.isFuture) {
+        return {
+          figure: view.thisMonthLeft,
+          caption: t(
+            view.thisMonthLeft < 0
+              ? 'budgetYear.tile.monthOver'
+              : 'budgetYear.tile.month',
+            {
+              month: monthName(position.currentMonth),
+              spent: formatWhole(thisMonth.actual),
+              planned: formatWhole(thisMonth.planned),
+            },
+          ),
+          yearKey: undefined,
+          spentOf: t('budgetYear.dialog.yearSpentOf', {
+            spent: formatWhole(view.category.actual_ytd),
+            planned: formatWhole(view.category.planned_ytd),
+          }),
+        };
+      }
+      return {
+        figure: view.category.actual_ytd,
+        isSpending: true,
+        caption: t('budgetYear.tile.spentIn', { year: position.year }),
+        yearKey: undefined,
+        spentOf: t('budgetYear.tile.ofBudgeted', {
+          planned: formatWhole(view.category.planned_ytd),
+        }),
+      };
+    }
     if (position.isPast || position.isFuture) {
       const figure = position.isPast ? view.yearLeft : view.yearTotal;
       return {
@@ -220,7 +308,7 @@ type MarginTileProps = {
   onOpen: () => void;
 };
 
-/** A category with a yearly margin, tinted like a goal card: the fill rises as this month's budget gets spent. */
+/** A category with a yearly margin or a favourite, tinted like a goal card: the fill rises as the budget gets spent. */
 export const MarginTile = ({
   view,
   position,
@@ -232,9 +320,12 @@ export const MarginTile = ({
   const colors = useGoalColors(view.category.color_gradient);
   const formatWhole = useFormatWholeCurrency();
   const tileFigures = useTileFigures();
-  const { figure, caption, yearKey, spentOf } = tileFigures(view, position);
+  const { figure, caption, yearKey, spentOf, isSpending } = tileFigures(
+    view,
+    position,
+  );
   const fill = monthFillPercent(view);
-  const isNegative = figure < 0;
+  const isNegative = !isSpending && figure < 0;
 
   return (
     <Box
@@ -334,7 +425,7 @@ export const MarginTile = ({
           )}
         </Box>
         <Box mt={1.5}>
-          <PaceBadge view={view} />
+          <TileStatus view={view} />
         </Box>
       </Stack>
     </Box>
@@ -363,17 +454,10 @@ export const SpendChip = ({
   actual: number;
 }) => {
   const theme = useTheme();
-  const { t } = useTranslation();
-  const status = getSpendStatus(planned, actual);
-  if (status === 'none') return null;
-  let label = t('budgetYear.chip.onPlan');
-  if (status === 'under') label = t('budgetYear.chip.underPlan');
-  else if (planned <= 0) label = t('budgetYear.chip.noPlan');
-  else if (status !== 'onPlan') {
-    label = t('budgetYear.chip.overPercent', {
-      percentage: Math.round(((actual - planned) / planned) * 100),
-    });
-  }
+  const spendLabel = useSpendLabel();
+  const spend = spendLabel(planned, actual);
+  if (!spend) return null;
+  const { status, label } = spend;
   const palette = spendColor(theme, status);
   const isDark = theme.palette.mode === 'dark';
   return (
@@ -579,8 +663,8 @@ export const YearStatCard = ({
     <Stack direction="row" alignItems="center" gap={2} sx={{ minWidth: 0 }}>
       <Box
         sx={{
-          width: 52,
-          height: 52,
+          width: 48,
+          height: 48,
           borderRadius: '50%',
           flexShrink: 0,
           display: { xs: 'none', sm: 'grid' },
@@ -592,19 +676,25 @@ export const YearStatCard = ({
         {icon}
       </Box>
       <Box sx={{ minWidth: 0 }}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography
+          variant="caption"
+          component="p"
+          color="text.secondary"
+          sx={{ lineHeight: 1.4 }}
+        >
           {label}
         </Typography>
         <Stack
           direction="row"
           alignItems="baseline"
           flexWrap="wrap"
-          columnGap={0.75}
+          columnGap={1}
         >
           <Typography
+            variant="h5"
             sx={{
-              ...tileAmountSx,
-              fontSize: 26,
+              fontWeight: 700,
+              fontVariantNumeric: 'tabular-nums',
               whiteSpace: 'nowrap',
               color: valueColor ?? 'text.primary',
             }}
@@ -612,7 +702,7 @@ export const YearStatCard = ({
             {value}
           </Typography>
           {note && (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="caption" color="text.secondary">
               {note}
             </Typography>
           )}
@@ -621,7 +711,7 @@ export const YearStatCard = ({
     </Stack>
   );
   const cardSx = {
-    ...(inline ? { borderRadius: 2, minWidth: 0 } : yearBoardSx(theme)),
+    ...(inline ? { minWidth: 0 } : yearBoardSx(theme)),
     px: inline ? 0 : { xs: 2, sm: 2.5 },
     py: inline ? 0.5 : 2,
     display: 'flex',

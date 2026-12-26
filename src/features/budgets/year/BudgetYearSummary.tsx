@@ -113,6 +113,17 @@ const useFavoriteCategories = () => {
   return { favoriteIds, toggleFavorite };
 };
 
+const tileGridSx = {
+  display: 'grid',
+  gridTemplateColumns: {
+    xs: 'minmax(0, 1fr)',
+    sm: 'repeat(2, minmax(0, 1fr))',
+    md: 'repeat(3, minmax(0, 1fr))',
+    lg: 'repeat(4, minmax(0, 1fr))',
+  },
+  gap: 2,
+} as const;
+
 const SectionTitle = ({
   title,
   count,
@@ -232,7 +243,7 @@ const BudgetYearSummary = () => {
     );
   }, [summary, planById, position.currentMonth, year]);
 
-  const { marginViews, plainViews } = useMemo(() => {
+  const { favoriteViews, marginViews, plainViews } = useMemo(() => {
     const normalizedQuery = normalizeText(query.trim());
     const isFavorite = (view: YearCategoryView) =>
       favoriteIds.includes(view.id);
@@ -241,24 +252,15 @@ const BudgetYearSummary = () => {
         !normalizedQuery ||
         normalizeText(view.category.name).includes(normalizedQuery),
     );
-    const favoritesFirst =
-      (compare: (a: YearCategoryView, b: YearCategoryView) => number) =>
-      (left: YearCategoryView, right: YearCategoryView) =>
-        Number(isFavorite(right)) - Number(isFavorite(left)) ||
-        compare(left, right);
+    const byPace = (left: YearCategoryView, right: YearCategoryView) =>
+      paceRank(left.plan?.pace) - paceRank(right.plan?.pace) ||
+      sortBySpending(left, right);
+    const others = matches.filter((view) => !isFavorite(view));
     return {
-      marginViews: matches
-        .filter((view) => view.plan)
-        .sort(
-          favoritesFirst(
-            (left, right) =>
-              paceRank(left.plan?.pace) - paceRank(right.plan?.pace) ||
-              sortBySpending(left, right),
-          ),
-        ),
-      plainViews: matches
-        .filter((view) => !view.plan)
-        .sort(favoritesFirst(sortBySpending)),
+      // Favourites come first as tiles, with or without a yearly margin.
+      favoriteViews: matches.filter(isFavorite).sort(byPace),
+      marginViews: others.filter((view) => view.plan).sort(byPace),
+      plainViews: others.filter((view) => !view.plan).sort(sortBySpending),
     };
   }, [views, query, favoriteIds]);
 
@@ -335,35 +337,26 @@ const BudgetYearSummary = () => {
     summary &&
     summary.totals.planned_ytd + summary.totals.actual_ytd > 0
   ) {
-    const budgeted = views.filter((view) => view.category.planned_ytd > 0);
-    const statuses = budgeted.map((view) =>
-      getSpendStatus(view.category.planned_ytd, view.category.actual_ytd),
-    );
+    // Without yearly margins these compare spending with the budgets so far, so they stay in December.
+    // The year's spending is already in the chart's sentence.
+    const statuses = views
+      .filter((view) => Number(view.category.exclude_from_budgets) !== 1)
+      .map((view) =>
+        getSpendStatus(view.category.planned_ytd, view.category.actual_ytd),
+      );
+    const below = statuses.filter((status) => status === 'under').length;
     const above = statuses.filter(
       (status) => status === 'over' || status === 'wayOver',
     ).length;
     statCards.push(
       <YearStatCard
         inline
-        key="spent"
-        icon={<Savings />}
-        color={theme.palette.info.main}
-        label={t('budgetYear.dialog.spentIn', { year })}
-        value={formatWhole(summary.totals.actual_ytd)}
-        note={t('budgetYear.stats.ofPlanned', {
-          planned: formatWhole(summary.totals.planned_ytd),
-        })}
-      />,
-      <YearStatCard
-        inline
         key="below"
         icon={<CheckCircle />}
         color={theme.palette.success.main}
         label={t('budgetYear.stats.belowPlan')}
-        value={String(budgeted.length - above)}
-        note={t('budgetYear.stats.categoriesWord', {
-          count: budgeted.length - above,
-        })}
+        value={String(below)}
+        note={t('budgetYear.stats.categoriesWord', { count: below })}
       />,
       <YearStatCard
         inline
@@ -424,9 +417,33 @@ const BudgetYearSummary = () => {
       }}
     />
   ) : undefined;
-  const hasMatches = marginViews.length + plainViews.length > 0;
+  const hasMatches =
+    favoriteViews.length + marginViews.length + plainViews.length > 0;
+  const hasFavorites = views.some((view) => favoriteIds.includes(view.id));
+  const showFavoriteSection = hasFavorites && favoriteViews.length > 0;
+  const showMarginSection =
+    Boolean(overview) &&
+    plannedViews.some((view) => !favoriteIds.includes(view.id)) &&
+    (marginViews.length > 0 || !query);
+  const showPlainSection =
+    plainViews.length > 0 ||
+    (hasCategories && !showFavoriteSection && !showMarginSection);
   // The search sits on the first section's title.
-  const showMarginSection = Boolean(overview) && plannedViews.length > 0;
+  const firstSection = showFavoriteSection
+    ? 'favorites'
+    : showMarginSection
+      ? 'margin'
+      : 'plain';
+  const renderTile = (view: YearCategoryView) => (
+    <MarginTile
+      key={view.id}
+      view={view}
+      position={position}
+      isFavorite={favoriteIds.includes(view.id)}
+      onToggleFavorite={() => toggleFavorite(view.id)}
+      onOpen={() => setOpenCategoryId(view.id)}
+    />
+  );
 
   return (
     <Paper
@@ -559,37 +576,28 @@ const BudgetYearSummary = () => {
               </Typography>
             )}
 
+            {showFavoriteSection && (
+              <Stack gap={2}>
+                <SectionTitle
+                  title={t('budgetYear.favoritesTitle')}
+                  count={favoriteViews.length}
+                  action={
+                    firstSection === 'favorites' ? searchField : undefined
+                  }
+                />
+                <Box sx={tileGridSx}>{favoriteViews.map(renderTile)}</Box>
+              </Stack>
+            )}
+
             {showMarginSection && (
               <Stack gap={2}>
                 <SectionTitle
                   title={t('budgetYear.plan.otherPlannedTitle')}
                   count={marginViews.length}
-                  action={searchField}
+                  action={firstSection === 'margin' ? searchField : undefined}
                 />
                 {marginViews.length > 0 && (
-                  <Box
-                    sx={{
-                      display: 'grid',
-                      gridTemplateColumns: {
-                        xs: 'minmax(0, 1fr)',
-                        sm: 'repeat(2, minmax(0, 1fr))',
-                        md: 'repeat(3, minmax(0, 1fr))',
-                        lg: 'repeat(4, minmax(0, 1fr))',
-                      },
-                      gap: 2,
-                    }}
-                  >
-                    {marginViews.map((view) => (
-                      <MarginTile
-                        key={view.id}
-                        view={view}
-                        position={position}
-                        isFavorite={favoriteIds.includes(view.id)}
-                        onToggleFavorite={() => toggleFavorite(view.id)}
-                        onOpen={() => setOpenCategoryId(view.id)}
-                      />
-                    ))}
-                  </Box>
+                  <Box sx={tileGridSx}>{marginViews.map(renderTile)}</Box>
                 )}
               </Stack>
             )}
@@ -600,8 +608,7 @@ const BudgetYearSummary = () => {
               </Typography>
             )}
 
-            {(plainViews.length > 0 ||
-              (!showMarginSection && hasCategories)) && (
+            {showPlainSection && (
               <Stack gap={2}>
                 <SectionTitle
                   title={
@@ -610,7 +617,7 @@ const BudgetYearSummary = () => {
                       : t('budgetYear.categoriesTitle')
                   }
                   count={plainViews.length}
-                  action={showMarginSection ? undefined : searchField}
+                  action={firstSection === 'plain' ? searchField : undefined}
                 />
                 {plainViews.length > 0 && (
                   <PlainRowList>

@@ -997,7 +997,7 @@ const YearPulse = ({
                   component="p"
                   sx={{
                     ...headlineSx,
-                    fontSize: compact ? { xs: 18, sm: 21 } : { xs: 20, sm: 24 },
+                    fontSize: compact ? { xs: 15, sm: 16 } : { xs: 18, sm: 20 },
                     lineHeight: 1.4,
                     textWrap: 'balance',
                   }}
@@ -1059,12 +1059,7 @@ const YearPulse = ({
                   md: `repeat(${stats.length}, max-content)`,
                 },
                 rowGap: 2,
-                columnGap: { xs: 2, md: 3 },
-                '& > * + *': {
-                  borderLeft: { md: '1px solid' },
-                  borderColor: { md: 'divider' },
-                  pl: { md: 3 },
-                },
+                columnGap: { xs: 2, md: 5 },
               }}
             >
               {stats}
