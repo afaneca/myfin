@@ -74,6 +74,7 @@ import {
   type YearPosition,
 } from './yearCategoryView.ts';
 import YearPlanDialog from './YearPlanDialog.tsx';
+import YearPulse from './YearPulse.tsx';
 
 const normalizeText = (value: string) =>
   value
@@ -281,6 +282,7 @@ const BudgetYearSummary = () => {
     );
     statCards.push(
       <YearStatCard
+        inline
         key="total"
         icon={<Savings />}
         color={theme.palette.info.main}
@@ -305,6 +307,7 @@ const BudgetYearSummary = () => {
       const below = plannedViews.length - above.length;
       statCards.push(
         <YearStatCard
+          inline
           key="below"
           icon={<CheckCircle />}
           color={theme.palette.success.main}
@@ -313,6 +316,7 @@ const BudgetYearSummary = () => {
           note={t('budgetYear.stats.categoriesWord', { count: below })}
         />,
         <YearStatCard
+          inline
           key="above"
           icon={<Speed />}
           color={theme.palette.warning.main}
@@ -339,6 +343,7 @@ const BudgetYearSummary = () => {
     ).length;
     statCards.push(
       <YearStatCard
+        inline
         key="spent"
         icon={<Savings />}
         color={theme.palette.info.main}
@@ -349,6 +354,7 @@ const BudgetYearSummary = () => {
         })}
       />,
       <YearStatCard
+        inline
         key="below"
         icon={<CheckCircle />}
         color={theme.palette.success.main}
@@ -359,6 +365,7 @@ const BudgetYearSummary = () => {
         })}
       />,
       <YearStatCard
+        inline
         key="above"
         icon={<Speed />}
         color={theme.palette.warning.main}
@@ -375,6 +382,7 @@ const BudgetYearSummary = () => {
     const to = Math.max(...monthNumbers);
     statCards.push(
       <YearStatCard
+        inline
         key="leftBudget"
         icon={<Output />}
         color={theme.palette.secondary.main}
@@ -535,19 +543,13 @@ const BudgetYearSummary = () => {
               </Alert>
             )}
 
-            {statCards.length > 0 && (
-              <Box
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: {
-                    xs: 'repeat(2, minmax(0, 1fr))',
-                    lg: `repeat(${Math.max(statCards.length, 3)}, minmax(0, 1fr))`,
-                  },
-                  gap: { xs: 1, sm: 2 },
-                }}
-              >
-                {statCards}
-              </Box>
+            {hasCategories && (
+              <YearPulse
+                summary={summary}
+                overview={overview}
+                compact
+                figures={statCards.length > 0 ? statCards : undefined}
+              />
             )}
 
             {!hasCategories && (

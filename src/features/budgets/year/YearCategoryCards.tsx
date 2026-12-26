@@ -562,7 +562,10 @@ export const YearStatCard = ({
   note,
   valueColor,
   onClick,
+  inline = false,
 }: {
+  /** Without its own border, for a row of figures inside another card. */
+  inline?: boolean;
   icon: ReactNode;
   color: string;
   label: string;
@@ -618,9 +621,9 @@ export const YearStatCard = ({
     </Stack>
   );
   const cardSx = {
-    ...yearBoardSx(theme),
-    px: { xs: 2, sm: 2.5 },
-    py: 2,
+    ...(inline ? { borderRadius: 2, minWidth: 0 } : yearBoardSx(theme)),
+    px: inline ? 0 : { xs: 2, sm: 2.5 },
+    py: inline ? 0.5 : 2,
     display: 'flex',
     alignItems: 'center',
     textAlign: 'left',
