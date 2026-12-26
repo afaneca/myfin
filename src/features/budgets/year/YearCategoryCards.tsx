@@ -461,12 +461,14 @@ export const MarginTile = ({
           transition: 'width 0.4s',
         }}
       />
-      <Stack sx={{ position: 'relative', height: '100%', p: 2.5 }}>
+      <Stack
+        sx={{ position: 'relative', height: '100%', p: { xs: 2, sm: 2.5 } }}
+      >
         <Stack direction="row" alignItems="center" gap={1.5}>
           <Box
             sx={{
-              width: 48,
-              height: 48,
+              width: { xs: 40, sm: 48 },
+              height: { xs: 40, sm: 48 },
               flexShrink: 0,
               borderRadius: '50%',
               display: 'grid',
@@ -483,7 +485,7 @@ export const MarginTile = ({
                 flex: 1,
                 minWidth: 0,
                 fontWeight: 700,
-                fontSize: 17,
+                fontSize: { xs: 16, sm: 17 },
                 lineHeight: 1.3,
                 display: '-webkit-box',
                 WebkitLineClamp: 2,
@@ -608,7 +610,7 @@ export const CategoryAvatar = ({
 
 type PlainRowProps = {
   view: YearCategoryView;
-  /** Needed for a category with a yearly margin, whose row leads with this month. */
+  /** Where the year stands: a row with a yearly margin leads with this month, and a year ahead shows its budgets. */
   position?: YearPosition;
   isFavorite: boolean;
   onToggleFavorite: () => void;
@@ -755,17 +757,18 @@ export const PlainCategoryRow = ({
         width: '100%',
         textAlign: 'left',
         alignItems: 'center',
-        columnGap: 3,
+        columnGap: { xs: 2, lg: 3 },
         rowGap: 1,
         px: { xs: 2, sm: 3 },
         py: 2,
         opacity: isExcluded ? 0.6 : 1,
         gridTemplateColumns: {
           xs: 'minmax(0, 1fr) auto auto',
-          md: 'minmax(180px, 2fr) minmax(150px, 1.4fr) minmax(120px, 1.6fr) auto minmax(120px, auto)',
+          md: 'minmax(120px, 2fr) minmax(120px, 1.4fr) minmax(60px, 1.6fr) auto auto',
         },
         gridTemplateAreas: {
-          xs: '"name fav chip" "amount amount amount" "bar bar bar"',
+          // On a phone the chip sits by the amount, so the name keeps the first line.
+          xs: '"name name fav" "amount chip chip" "bar bar bar"',
           md: '"name amount bar fav chip"',
         },
         '&:hover, &:focus-visible': {
@@ -803,11 +806,13 @@ export const PlainCategoryRow = ({
           gridArea: 'amount',
           color: 'text.secondary',
           fontVariantNumeric: 'tabular-nums',
-          whiteSpace: view.plan && position ? 'normal' : 'nowrap',
+          whiteSpace: 'normal',
         }}
       >
         {view.plan && position ? (
           <MarginRowAmount view={view} position={position} />
+        ) : position?.isFuture ? (
+          `${formatWhole(category.planned_year)} ${t('budgetYear.tile.budgetedFor', { year: position.year })}`
         ) : (
           t('budgetYear.tile.spentOf', {
             spent: formatWhole(category.actual_ytd),

@@ -684,6 +684,7 @@ const BudgetYearSummary = () => {
                       <PlainCategoryRow
                         key={view.id}
                         view={view}
+                        position={position}
                         isFavorite={favoriteIds.includes(view.id)}
                         onToggleFavorite={() => toggleFavorite(view.id)}
                         onOpen={() => setOpenCategoryId(view.id)}
