@@ -1,7 +1,7 @@
 import { axios } from '../../data/axios.ts';
 import { AccountType } from '../auth/authServices.ts';
 import { Category } from '../category/categoryServices.ts';
-import { Entity, Tag } from '../trx/trxServices.ts';
+import { Entity, Tag, type Transaction } from '../trx/trxServices.ts';
 
 export interface CategoryWithCalculatedAmounts {
   users_user_id?: number;
@@ -186,7 +186,52 @@ export type TagYearByYearDataItem = {
   description: string;
 };
 
+export type AllocationKind = 'income' | 'spending' | 'savings' | 'investments';
+export type AllocationRow = {
+  id: number | null;
+  name: string | null;
+  net: number;
+  deposits: number;
+  withdrawals: number;
+};
+export type YearAllocation = Record<
+  AllocationKind,
+  {
+    net: number;
+    deposits: number;
+    withdrawals: number;
+    items: AllocationRow[];
+  }
+> & { remaining: number; saved: number; allocated: number };
+
+export type YearTotals = Pick<
+  YearAllocation,
+  'saved' | 'remaining' | 'allocated'
+> &
+  Record<AllocationKind, number> & { year: number };
+const getYearAllocationSummary = () =>
+  axios.get<YearTotals[]>('/stats/year-allocation/summary');
+
+export type AllocationFilter = {
+  year: number;
+  kind: AllocationKind;
+  id?: number;
+  direction: 'all' | 'deposits' | 'withdrawals';
+  page: number;
+  page_size: number;
+};
+const getAllocationTransactions = (params: AllocationFilter) =>
+  axios.get<{
+    results: (Transaction & {
+      signed_amount: number;
+      date_timestamp: number;
+    })[];
+    total: number;
+    count: number;
+  }>('/stats/year-allocation/transactions', { params });
+
 export type YearByYearStatsResponse = {
+  allocation?: YearAllocation;
   categories: CategoryYearByYearDataItem[];
   entities: EntityYearByYearDataItem[];
   tags: TagYearByYearDataItem[];
@@ -226,5 +271,7 @@ export default {
   getEntityIncomeEvolution,
   getTagIncomeEvolution,
   getYearByYearStats,
+  getAllocationTransactions,
+  getYearAllocationSummary,
   getUserStats,
 };

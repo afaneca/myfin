@@ -1,4 +1,5 @@
 import statServices, {
+  type AllocationFilter,
   AccountProjection,
   NamedAccountSnapshot,
 } from './statServices.ts';
@@ -25,7 +26,8 @@ const QUERY_KEY_GET_CATEGORY_INCOME_EVOLUTION =
 const QUERY_KEY_GET_ENTITY_INCOME_EVOLUTION =
   'QUERY_KEY_GET_ENTITY_INCOME_EVOLUTION';
 const QUERY_KEY_GET_TAG_INCOME_EVOLUTION = 'QUERY_KEY_GET_TAG_INCOME_EVOLUTION';
-const QUERY_KEY_GET_YEAR_BY_YEAR_DATA = 'QUERY_KEY_GET_YEAR_BY_YEAR_DATA';
+export const QUERY_KEY_GET_YEAR_BY_YEAR_DATA =
+  'QUERY_KEY_GET_YEAR_BY_YEAR_DATA';
 const QUERY_KEY_GET_USER_STATS = 'QUERY_KEY_GET_USER_STATS';
 
 export function useGetMonthExpensesIncomeDistributionData(
@@ -260,15 +262,40 @@ export function useGetTagIncomeEvolution(tagId: bigint | null) {
   });
 }
 
-export function useGetYearByYearData(year: number) {
-  async function getYearByYearData() {
-    const response = await statServices.getYearByYearStats(year);
-    return response.data;
-  }
+function useYearStatsKey() {
+  const { userSessionData } = useUserData();
+  const username = userSessionData?.username;
+  return {
+    key: [QUERY_KEY_GET_YEAR_BY_YEAR_DATA, username],
+    enabled: Boolean(username),
+  };
+}
 
+export function useYearAllocationSummary() {
+  const { key, enabled } = useYearStatsKey();
   return useQuery({
-    queryKey: [QUERY_KEY_GET_YEAR_BY_YEAR_DATA, year],
-    queryFn: getYearByYearData,
+    queryKey: [...key, 'summary'],
+    enabled,
+    queryFn: async () => (await statServices.getYearAllocationSummary()).data,
+  });
+}
+
+export function useAllocationTransactions(filter: AllocationFilter) {
+  const { key, enabled } = useYearStatsKey();
+  return useQuery({
+    queryKey: [...key, 'transactions', filter],
+    enabled,
+    queryFn: async () =>
+      (await statServices.getAllocationTransactions(filter)).data,
+  });
+}
+
+export function useGetYearByYearData(year: number) {
+  const { key, enabled } = useYearStatsKey();
+  return useQuery({
+    queryKey: [...key, year],
+    enabled,
+    queryFn: async () => (await statServices.getYearByYearStats(year)).data,
   });
 }
 

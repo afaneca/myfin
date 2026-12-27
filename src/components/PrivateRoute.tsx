@@ -32,6 +32,7 @@ import TopSummary from './TopSummary.tsx';
 import { ROUTE_PROFILE, ROUTE_AUTH } from '../providers/RoutesProvider.tsx';
 import { useTranslation } from 'react-i18next';
 import { useUserData } from '../providers/UserProvider.tsx';
+import { savePostLoginRedirect, YEAR_COMPARISON_PATH } from '../utils/postLoginRedirect';
 import WhatsNew from '../features/announcements/WhatsNew.tsx';
 
 const PrivateRoute = () => {
@@ -73,6 +74,9 @@ const PrivateRoute = () => {
   useEffect(() => {
     // Navigate to the authentication route if the user is no longer authenticated
     if (!authStatus.isFetching && !authStatus.isAuthenticated) {
+      if (location.pathname + location.search === YEAR_COMPARISON_PATH) {
+        savePostLoginRedirect(YEAR_COMPARISON_PATH);
+      }
       navigate(ROUTE_AUTH);
     }
   }, [authStatus.isFetching, authStatus.isAuthenticated, navigate]);

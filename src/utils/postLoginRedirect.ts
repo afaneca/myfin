@@ -1,9 +1,11 @@
 const STORAGE_KEY = 'myfin.postLoginRedirect';
-const ALLOWED_PREFIXES = ['/oauth/authorize'];
+export const YEAR_COMPARISON_PATH = '/stats/year-by-year?compare=years';
+const allowed = (path: string) =>
+  path === YEAR_COMPARISON_PATH || path.startsWith('/oauth/authorize');
 
 /** Remembers an in-app route to return to after signing in. */
 export const savePostLoginRedirect = (path: string) => {
-  if (!ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix))) return;
+  if (!allowed(path)) return;
   try {
     sessionStorage.setItem(STORAGE_KEY, path);
   } catch {
@@ -16,7 +18,7 @@ export const consumePostLoginRedirect = (): string | null => {
   try {
     const path = sessionStorage.getItem(STORAGE_KEY);
     sessionStorage.removeItem(STORAGE_KEY);
-    if (path && ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix))) {
+    if (path && allowed(path)) {
       return path;
     }
   } catch {
