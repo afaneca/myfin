@@ -7,94 +7,54 @@ export function createCssGradientObject(
 ): string {
   return `linear-gradient(${angle}, ${color1}, ${color2})`;
 }
-export const cssGradients = {
-  [ColorGradient.Red]: createCssGradientObject('#ff5252', '#f48fb1', '45deg'),
-  [ColorGradient.Blue]: createCssGradientObject('#0288d1', '#26c6da', '45deg'),
-  [ColorGradient.Green]: createCssGradientObject('#43a047', '#1de9b6', '45deg'),
-  [ColorGradient.Orange]: createCssGradientObject(
-    '#ff6f00',
-    '#ffca28',
-    '45deg',
-  ),
-  [ColorGradient.DarkGray]: createCssGradientObject(
-    '#424242',
-    '#757575',
-    '45deg',
-  ),
-  [ColorGradient.LightGray]: createCssGradientObject(
-    '#797979',
-    '#b9b7b7',
-    '45deg',
-  ),
-  [ColorGradient.Purple]: createCssGradientObject(
-    '#7b1fa2',
-    '#ba68c8',
-    '45deg',
-  ),
-  [ColorGradient.Pink]: createCssGradientObject('#d81b60', '#f06292', '45deg'),
-  [ColorGradient.DarkBlue]: createCssGradientObject(
-    '#1a237e',
-    '#3949ab',
-    '45deg',
-  ),
-  [ColorGradient.Brown]: createCssGradientObject('#5d4037', '#8d6e63', '45deg'),
-  [ColorGradient.LightGreen]: createCssGradientObject(
-    '#689f38',
-    '#aed581',
-    '45deg',
-  ),
-  [ColorGradient.DarkRed]: createCssGradientObject(
-    '#b71c1c',
-    '#e57373',
-    '45deg',
-  ),
-  [ColorGradient.Yellow]: createCssGradientObject(
-    '#fdd835',
-    '#fff176',
-    '45deg',
-  ),
-  [ColorGradient.Roseanna]: createCssGradientObject(
-    '#ffafbd',
-    '#ffc3a0',
-    '45deg',
-  ),
-  [ColorGradient.Mauve]: createCssGradientObject('#42275a', '#734b6d', '45deg'),
-  [ColorGradient.Lush]: createCssGradientObject('#56ab2f', '#a8e063', '45deg'),
-  [ColorGradient.PaleWood]: createCssGradientObject(
-    '#eacda3',
-    '#d6ae7b',
-    '45deg',
-  ),
-  [ColorGradient.Aubergine]: createCssGradientObject(
-    '#aa076b',
-    '#61045f',
-    '45deg',
-  ),
-  [ColorGradient.OrangeCoral]: createCssGradientObject(
-    '#ff9966',
-    '#ff5e62',
-    '45deg',
-  ),
-  [ColorGradient.Decent]: createCssGradientObject(
-    '#4ca1af',
-    '#c4e0e5',
-    '45deg',
-  ),
-  [ColorGradient.Dusk]: createCssGradientObject('#2c3e50', '#bdc3c7', '45deg'),
-  [ColorGradient.Dull]: createCssGradientObject('#C9D6FF', '#E2E2E2', '45deg'),
-  [ColorGradient.BlueColor]: '#a6cee3',
-  [ColorGradient.GreenColor]: '#7fc97f',
-  [ColorGradient.TealColor]: '#61cdbb',
-  [ColorGradient.CoralColor]: '#f47560',
-  [ColorGradient.YellowColor]: '#f1e15b',
-  [ColorGradient.OrangeColor]: '#e8a838',
-  [ColorGradient.AquaColor]: '#97e3d5',
-  [ColorGradient.PaleColor]: '#e8c1a0',
-  [ColorGradient.BrownColor]: '#9c755f',
-  [ColorGradient.PinkColor]: '#bc80bd',
-  [ColorGradient.RedColor]: '#ff596f',
-  [ColorGradient.None]: 'transparent',
+
+type PaletteId = Exclude<ColorGradient, ColorGradient.None>;
+
+export const paletteStops: Record<PaletteId, [string, string?]> = {
+  [ColorGradient.Red]: ['#e77881', '#d7829e'],
+  [ColorGradient.Blue]: ['#4e9ad0', '#51b9c9'],
+  [ColorGradient.Green]: ['#4eba92', '#40ac9e'],
+  [ColorGradient.Orange]: ['#efa052', '#e9bc67'],
+  [ColorGradient.DarkGray]: ['#465363', '#596578'],
+  [ColorGradient.LightGray]: ['#a5afbb', '#c2cad2'],
+  [ColorGradient.Purple]: ['#996bc1', '#b382c9'],
+  [ColorGradient.Pink]: ['#db70a0', '#e88ab0'],
+  [ColorGradient.DarkBlue]: ['#354a86', '#4962a0'],
+  [ColorGradient.Brown]: ['#714f44', '#87604e'],
+  [ColorGradient.LightGreen]: ['#98ca87', '#75b78f'],
+  [ColorGradient.DarkRed]: ['#923e4a', '#a74949'],
+  [ColorGradient.Yellow]: ['#e8c85b', '#f1db83'],
+  [ColorGradient.Roseanna]: ['#eca1af', '#f2ba9d'],
+  [ColorGradient.Mauve]: ['#624968', '#805778'],
+  [ColorGradient.Lush]: ['#79b654', '#a7ce6a'],
+  [ColorGradient.PaleWood]: ['#e7cda7', '#cfa977'],
+  [ColorGradient.Aubergine]: ['#943e74', '#713962'],
+  [ColorGradient.OrangeCoral]: ['#f59b73', '#e57970'],
+  [ColorGradient.Decent]: ['#69b2be', '#a4d3d9'],
+  [ColorGradient.Dusk]: ['#40546a', '#576b82'],
+  [ColorGradient.Dull]: ['#b5c5d9', '#94a9c2'],
+  [ColorGradient.BlueColor]: ['#92bedb'],
+  [ColorGradient.GreenColor]: ['#81bf81'],
+  [ColorGradient.TealColor]: ['#54bbaa'],
+  [ColorGradient.CoralColor]: ['#ed8875'],
+  [ColorGradient.YellowColor]: ['#e7d371'],
+  [ColorGradient.OrangeColor]: ['#e6a650'],
+  [ColorGradient.AquaColor]: ['#8ad6cb'],
+  [ColorGradient.PaleColor]: ['#e1bb98'],
+  [ColorGradient.BrownColor]: ['#bc937e'],
+  [ColorGradient.PinkColor]: ['#ca8abb'],
+  [ColorGradient.RedColor]: ['#e67583'],
 };
+
+export const cssGradients = {
+  ...Object.fromEntries(
+    Object.entries(paletteStops).map(([id, [start, end]]) => [
+      id,
+      end ? createCssGradientObject(start, end, '45deg') : start,
+    ]),
+  ),
+  [ColorGradient.None]: 'transparent',
+} as Record<ColorGradient, string>;
 
 const getRelativeLuminance = (hexColor: string) => {
   const channels = [0, 2, 4].map((offset) =>
