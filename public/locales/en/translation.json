@@ -1379,6 +1379,74 @@
       "applySuccess": "Past months filled from market prices."
     }
   },
+  "compareYears": {
+    "link": "Compare",
+    "title": "Compare years",
+    "transfers": "Net transfers",
+    "cashFlow": "Cash flow",
+    "rates": "Rates",
+    "retry": "Try again",
+    "select": "Select a year to open its breakdown.",
+    "columns": {
+      "income": "Income",
+      "spending": "Spending",
+      "savings": "Net savings",
+      "investments": "Net invested",
+      "allocated": "Net transfers",
+      "remaining": "Remaining cash",
+      "rate": "Savings rate",
+      "transferRate": "Transfer rate"
+    },
+    "short": {
+      "income": "Income",
+      "spending": "Spending",
+      "savings": "Savings",
+      "investments": "Invested",
+      "allocated": "Total",
+      "remaining": "Remaining cash",
+      "rate": "Savings rate",
+      "transferRate": "Transfer rate",
+      "saved": "Unspent"
+    },
+    "help": {
+      "transfers": "Savings and investments are net of withdrawals. Percentages show their combined share of income.",
+      "cashFlow": "Remaining cash is income less spending and net transfers to savings and investments.",
+      "rates": "The savings rate includes all unspent income. The transfer rate counts only net deposits into savings and investments."
+    }
+  },
+  "allocation": {
+    "tablesNote": "The tables below count transfers to accounts excluded from budgets as expenses. The spending total above excludes transfers.",
+    "income": "Income",
+    "spending": "Spending",
+    "savings": "Net savings deposits",
+    "investments": "Net investments",
+    "remaining": "Remaining cash",
+    "rate": "Savings rate",
+    "saved": "Income after spending: {{value}}.",
+    "allocated": "Net transfers to savings and investments: {{value}}",
+    "flow": "Where your money went",
+    "available": "Available funds",
+    "fromSavings": "From savings",
+    "fromInvestments": "From investments",
+    "fromCash": "Cash used",
+    "all": "All",
+    "deposits": "Deposits",
+    "withdrawals": "Withdrawals",
+    "net": "Net",
+    "filteredTotal": "Filtered total",
+    "share": "{{value}} of income",
+    "flows": "{{added}} deposited, {{removed}} withdrawn",
+    "breakdown": "Breakdown",
+    "uncategorized": "Uncategorized",
+    "explain": "How this is calculated",
+    "help": {
+      "income": "All recorded income, including uncategorized transactions.",
+      "spending": "All expenses. Transfers between accounts are excluded.",
+      "savings": "Transfers into savings accounts less withdrawals. Transfers between savings accounts cancel out.",
+      "investments": "Transfers into investment accounts less withdrawals, including categories excluded from budgets. Transfers between investment accounts and market returns are excluded.",
+      "remaining": "Income less spending and net transfers to savings and investments. A negative amount represents cash used."
+    }
+  },
   "stats": {
     "stats": "Stats",
     "strapLine": "Look into the past and future here",

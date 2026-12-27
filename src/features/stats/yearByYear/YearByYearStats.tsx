@@ -1,342 +1,248 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useReducer } from 'react';
-import Grid from '@mui/material/Grid';
+import { useQueryClient } from '@tanstack/react-query';
 import {
-  CategoryYearByYearDataItem,
+  Alert,
+  Box,
+  Divider,
+  Grid,
+  LinearProgress,
+  MenuItem,
+  TextField,
+  Typography,
+} from '@mui/material';
+import { getCurrentYear } from '../../../utils/dateUtils';
+import {
+  QUERY_KEY_GET_YEAR_BY_YEAR_DATA,
+  useGetYearByYearData,
+} from '../../../services/stats/statHooks';
+import type {
   YearByYearStatsResponse,
-} from '../../../services/stats/statServices.ts';
-import { getCurrentYear } from '../../../utils/dateUtils.ts';
-import {
-  AlertSeverity,
-  useSnackbar,
-} from '../../../providers/SnackbarProvider.tsx';
-import { useGetYearByYearData } from '../../../services/stats/statHooks.ts';
-import YearByYearSearchableList, {
-  YearByYearSearchableListItem,
-} from './YearByYearSearchableList.tsx';
-import TextField from '@mui/material/TextField';
-import { Autocomplete, Divider } from '@mui/material';
-import Typography from '@mui/material/Typography';
+  AllocationRow,
+} from '../../../services/stats/statServices';
 import MyFinSankeyDiagram, {
-  SankeyDiagramData,
-  SankeyLink,
-  SankeyNode,
-} from '../../../components/MyFinSankeyDiagram.tsx';
-import i18n from 'i18next';
-import { useLoading } from '../../../providers/LoadingProvider.tsx';
+  type SankeyDiagramData,
+} from '../../../components/MyFinSankeyDiagram';
+import YearByYearSearchableList from './YearByYearSearchableList';
+import YearAllocationSummary from './YearAllocationSummary';
 
-type UiState = {
-  isLoading: boolean;
-  selectedYear: number;
-  moneyFlowData?: SankeyDiagramData;
-  categoryIncomeData?: YearByYearSearchableListItem[];
-  categoryExpensesData?: YearByYearSearchableListItem[];
-  entityIncomeData?: YearByYearSearchableListItem[];
-  entityExpensesData?: YearByYearSearchableListItem[];
-  tagIncomeData?: YearByYearSearchableListItem[];
-  tagExpensesData?: YearByYearSearchableListItem[];
-  minYear?: number;
-  yearList?: number[];
-};
-
-const enum StateActionType {
-  YearSelected,
-  RequestStarted,
-  RequestSuccess,
+function useMoneyFlow(report?: YearByYearStatsResponse) {
+  const { t } = useTranslation();
+  const chart: SankeyDiagramData = { nodes: [], links: [] };
+  if (!report) return chart;
+  const data = report.allocation;
+  const center = 'total';
+  chart.nodes.push({
+    id: center,
+    caption: t(
+      data &&
+        (data.investments.net < 0 || data.savings.net < 0 || data.remaining < 0)
+        ? 'allocation.available'
+        : 'allocation.income',
+    ),
+    shade: '#6daeea',
+  });
+  function add(id: string, label: string, value: number, color: string) {
+    if (!value) return;
+    chart.nodes.push({ id, caption: label, shade: color });
+    chart.links.push({
+      source: value > 0 ? center : id,
+      target: value > 0 ? id : center,
+      value: Math.abs(value),
+    });
+  }
+  function categories(
+    items: Pick<AllocationRow, 'name' | 'net'>[],
+    incoming: boolean,
+  ) {
+    const key = incoming ? 'in' : 'out';
+    const colors = incoming
+      ? ['#55b6cf', '#79a6e2', '#a39bce']
+      : ['#ed838f', '#ed967d', '#e8af72', '#d892ae', '#b98ca8'];
+    items
+      .slice(0, 5)
+      .forEach(({ name, net }, i) =>
+        add(
+          key + i,
+          name ?? t('allocation.uncategorized'),
+          incoming ? -net : net,
+          colors[i % colors.length],
+        ),
+      );
+    const other =
+      items
+        .slice(5)
+        .reduce((sum, item) => sum + Math.round(item.net * 100), 0) / 100;
+    add(
+      key + 'other',
+      t(incoming ? 'stats.otherIncome' : 'stats.otherExpenses'),
+      incoming ? -other : other,
+      colors[2],
+    );
+  }
+  if (!data) {
+    // Older servers only supply category flows.
+    for (const incoming of [true, false]) {
+      const items = report.categories
+        .map((item) => ({
+          name: item.name,
+          net: incoming
+            ? item.category_yearly_income
+            : item.category_yearly_expense,
+        }))
+        .sort((a, b) => b.net - a.net);
+      categories(items, incoming);
+    }
+    return chart;
+  }
+  categories(data.income.items, true);
+  categories(data.spending.items, false);
+  add(
+    'savings',
+    t(data.savings.net < 0 ? 'allocation.fromSavings' : 'allocation.savings'),
+    data.savings.net,
+    '#67dbad',
+  );
+  add(
+    'investments',
+    t(
+      data.investments.net < 0
+        ? 'allocation.fromInvestments'
+        : 'allocation.investments',
+    ),
+    data.investments.net,
+    '#85c5ff',
+  );
+  add(
+    'cash',
+    t(data.remaining < 0 ? 'allocation.fromCash' : 'allocation.remaining'),
+    data.remaining,
+    '#c7adff',
+  );
+  return chart;
 }
 
-type StateAction =
-  | { type: StateActionType.RequestStarted }
-  | { type: StateActionType.RequestSuccess; payload: YearByYearStatsResponse }
-  | { type: StateActionType.YearSelected; payload: number };
-
-const createInitialState = (): UiState => {
-  return {
-    isLoading: true,
-    selectedYear: getCurrentYear(),
-  };
-};
-
-const reduceState = (prevState: UiState, action: StateAction): UiState => {
-  switch (action.type) {
-    case StateActionType.RequestStarted:
-      return {
-        ...prevState,
-        isLoading: true,
-      };
-    case StateActionType.RequestSuccess: {
-      return {
-        ...prevState,
-        isLoading: false,
-        categoryIncomeData: action.payload.categories.map((item) => ({
-          name: item.name,
-          amount: item.category_yearly_income,
-        })),
-        moneyFlowData: generateMoneyFlowData(action.payload.categories),
-        categoryExpensesData: action.payload.categories.map((item) => ({
-          name: item.name,
-          amount: item.category_yearly_expense,
-        })),
-        entityIncomeData: action.payload.entities.map((item) => ({
-          name: item.name,
-          amount: item.entity_yearly_income,
-        })),
-        entityExpensesData: action.payload.entities.map((item) => ({
-          name: item.name,
-          amount: item.entity_yearly_expense,
-        })),
-        tagIncomeData: action.payload.tags.map((item) => ({
-          name: item.name,
-          amount: item.tag_yearly_income,
-        })),
-        tagExpensesData: action.payload.tags.map((item) => ({
-          name: item.name,
-          amount: item.tag_yearly_expense,
-        })),
-        minYear: action.payload.year_of_first_trx,
-        yearList: generateYearList(action.payload.year_of_first_trx),
-      };
-    }
-    case StateActionType.YearSelected:
-      return {
-        ...prevState,
-        selectedYear: action.payload,
-      };
-  }
-};
-
-const generateMoneyFlowData = (
-  categories: CategoryYearByYearDataItem[],
-): SankeyDiagramData => {
-  const nodes: SankeyNode[] = [];
-  const links: SankeyLink[] = [];
-  const incomeNodeId = i18n.t('stats.income');
-
-  nodes.push({ id: incomeNodeId, color: '' });
-
-  let otherExpensesAcc = 0;
-  categories
-    .sort((a, b) => b.category_yearly_expense - a.category_yearly_expense)
-    .forEach((category, index) => {
-      if (index < 5) {
-        const expenseId = `💸 ${category.name}`;
-        nodes.push({ id: expenseId, color: '' });
-        links.push({
-          source: incomeNodeId,
-          target: expenseId,
-          value: category.category_yearly_expense,
-        });
-      } else {
-        otherExpensesAcc += category.category_yearly_expense;
-      }
-    });
-  // push others
-  nodes.push({ id: i18n.t('stats.otherExpenses'), color: '' });
-  links.push({
-    source: incomeNodeId,
-    target: i18n.t('stats.otherExpenses'),
-    value: otherExpensesAcc,
-  });
-
-  let otherIncomeAcc = 0;
-  categories
-    .sort((a, b) => b.category_yearly_income - a.category_yearly_income)
-    .forEach((category, index) => {
-      if (index < 5) {
-        const incomeId = `💰 ${category.name}`;
-        nodes.push({ id: incomeId, color: '' });
-        links.push({
-          source: incomeId,
-          target: incomeNodeId,
-          value: category.category_yearly_income,
-        });
-      } else {
-        otherIncomeAcc += category.category_yearly_income;
-      }
-    });
-  // push others
-  nodes.push({ id: i18n.t('stats.otherIncome'), color: '' });
-  links.push({
-    source: i18n.t('stats.otherIncome'),
-    target: incomeNodeId,
-    value: otherIncomeAcc,
-  });
-
-  return { nodes, links };
-};
-
-const generateYearList = (minYear: number) => {
-  const yearList = [];
-  for (let year = minYear; year <= getCurrentYear(); year++) {
-    yearList.push(year);
-  }
-  return yearList;
-};
-
-const YearByYearStats = () => {
-  const snackbar = useSnackbar();
+export default function YearByYearStats() {
   const { t } = useTranslation();
-  const loader = useLoading();
-
-  const [state, dispatch] = useReducer(reduceState, null, createInitialState);
-  const getYearByYearStatsRequest = useGetYearByYearData(state.selectedYear);
-
-  // Loading
-  useEffect(() => {
-    if (state.isLoading) loader.showLoading();
-    else loader.hideLoading();
-  }, [state.isLoading]);
-
-  // Error
-  useEffect(() => {
-    if (getYearByYearStatsRequest.isError) {
-      snackbar.showSnackbar(
-        t('common.somethingWentWrongTryAgain'),
-        AlertSeverity.ERROR,
-      );
-    }
-  }, [getYearByYearStatsRequest.isError]);
-
-  // Success
-  useEffect(() => {
-    if (!getYearByYearStatsRequest.data) return;
-    dispatch({
-      type: StateActionType.RequestSuccess,
-      payload: getYearByYearStatsRequest.data,
-    });
-  }, [getYearByYearStatsRequest.data]);
-
-  useEffect(() => {
-    dispatch({
-      type: StateActionType.RequestStarted,
-    });
-  }, [state.selectedYear]);
-
+  const [year, setYear] = useState(getCurrentYear);
+  const queryClient = useQueryClient();
+  const { data, isError, isFetching } = useGetYearByYearData(year);
+  const chart = useMoneyFlow(data);
+  if (isError)
+    return (
+      <Alert severity="error">{t('common.somethingWentWrongTryAgain')}</Alert>
+    );
+  if (!data) return <LinearProgress />;
+  const years = [];
+  for (
+    let y = getCurrentYear();
+    y >= Math.min(data.year_of_first_trx, year);
+    y--
+  )
+    years.push(y);
+  const lists = [
+    [
+      'stats.incomeByCategory',
+      data.categories.map((item) => ({
+        name: item.name,
+        amount: item.category_yearly_income,
+      })),
+    ],
+    [
+      'stats.expensesByCategory',
+      data.categories.map((item) => ({
+        name: item.name,
+        amount: item.category_yearly_expense,
+      })),
+    ],
+    [
+      'stats.incomeByEntity',
+      data.entities.map((item) => ({
+        name: item.name,
+        amount: item.entity_yearly_income,
+      })),
+    ],
+    [
+      'stats.expensesByEntity',
+      data.entities.map((item) => ({
+        name: item.name,
+        amount: item.entity_yearly_expense,
+      })),
+    ],
+    [
+      'stats.incomeByTag',
+      data.tags.map((item) => ({
+        name: item.name,
+        amount: item.tag_yearly_income,
+      })),
+    ],
+    [
+      'stats.expensesByTag',
+      data.tags.map((item) => ({
+        name: item.name,
+        amount: item.tag_yearly_expense,
+      })),
+    ],
+  ] as const;
   return (
     <Grid container spacing={2}>
-      {/* Year selection */}
-      <Grid size={12}>
-        <Autocomplete
-          fullWidth
-          id="select-year"
-          options={state.yearList ?? []}
-          getOptionLabel={(option) => `${option}`}
-          value={state.selectedYear}
-          onChange={(_event, value) =>
-            dispatch({
-              type: StateActionType.YearSelected,
-              payload: value ?? -1,
-            })
-          }
-          isOptionEqualToValue={(option, value) => option === value}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              fullWidth
-              label={t('stats.year')}
-              required={true}
-            />
-          )}
-        />
-      </Grid>
-      {/* Sankey Chart */}
-      {state.moneyFlowData && (
-        <Grid height={500} size={12}>
-          <MyFinSankeyDiagram chartData={state.moneyFlowData} />
+      {data.allocation ? (
+        <Grid size={12}>
+          <YearAllocationSummary
+            key={year}
+            data={data.allocation}
+            year={year}
+            years={years}
+            onYear={setYear}
+            onSaved={() =>
+              void queryClient.invalidateQueries({
+                queryKey: [QUERY_KEY_GET_YEAR_BY_YEAR_DATA],
+              })
+            }
+          />
+        </Grid>
+      ) : (
+        <Grid size={12}>
+          <TextField
+            select
+            label={t('stats.year')}
+            value={year}
+            fullWidth
+            onChange={(event) => setYear(Number(event.target.value))}
+          >
+            {years.map((value) => (
+              <MenuItem key={value} value={value}>
+                {value}
+              </MenuItem>
+            ))}
+          </TextField>
         </Grid>
       )}
-      {/* Category income */}
-      <Grid
-        mt={2}
-        size={{
-          xs: 12,
-          md: 6,
-        }}
-      >
-        <Typography variant="h5">{t('stats.incomeByCategory')}</Typography>
-        <Divider sx={{ mb: 2, mt: 1 }} />
-        <YearByYearSearchableList
-          list={state.categoryIncomeData ?? []}
-          isLoading={state.isLoading}
-        />
+      <Grid size={12}>
+        {chart.links.length > 0 && (
+          <>
+            <Divider sx={{ my: 2.5 }} />
+            <Typography variant="h6">{t('allocation.flow')}</Typography>
+            <Box sx={{ overflowX: 'auto' }}>
+              <Box mt={2} height={420} minWidth={660}>
+                <MyFinSankeyDiagram chartData={chart} />
+              </Box>
+            </Box>
+          </>
+        )}
+        {data.allocation && (
+          <Typography variant="body2" color="text.secondary" mt={3}>
+            {t('allocation.tablesNote')}
+          </Typography>
+        )}
       </Grid>
-      {/* Category expenses */}
-      <Grid
-        mt={2}
-        size={{
-          xs: 12,
-          md: 6,
-        }}
-      >
-        <Typography variant="h5">{t('stats.expensesByCategory')}</Typography>
-        <Divider sx={{ mb: 2, mt: 1 }} />
-        <YearByYearSearchableList
-          list={state.categoryExpensesData ?? []}
-          isLoading={state.isLoading}
-        />
-      </Grid>
-      {/* Entity income */}
-      <Grid
-        mt={2}
-        size={{
-          xs: 12,
-          md: 6,
-        }}
-      >
-        <Typography variant="h5">{t('stats.incomeByEntity')}</Typography>
-        <Divider sx={{ mb: 2, mt: 1 }} />
-        <YearByYearSearchableList
-          list={state.entityIncomeData ?? []}
-          isLoading={state.isLoading}
-        />
-      </Grid>
-      {/* Entity expenses */}
-      <Grid
-        mt={2}
-        size={{
-          xs: 12,
-          md: 6,
-        }}
-      >
-        <Typography variant="h5">{t('stats.expensesByEntity')}</Typography>
-        <Divider sx={{ mb: 2, mt: 1 }} />
-        <YearByYearSearchableList
-          list={state.entityExpensesData ?? []}
-          isLoading={state.isLoading}
-        />
-      </Grid>
-      {/* Tag income */}
-      <Grid
-        mt={2}
-        size={{
-          xs: 12,
-          md: 6,
-        }}
-      >
-        <Typography variant="h5">{t('stats.incomeByTag')}</Typography>
-        <Divider sx={{ mb: 2, mt: 1 }} />
-        <YearByYearSearchableList
-          list={state.tagIncomeData ?? []}
-          isLoading={state.isLoading}
-        />
-      </Grid>
-      {/* Tag expenses */}
-      <Grid
-        mt={2}
-        size={{
-          xs: 12,
-          md: 6,
-        }}
-      >
-        <Typography variant="h5">{t('stats.expensesByTag')}</Typography>
-        <Divider sx={{ mb: 2, mt: 1 }} />
-        <YearByYearSearchableList
-          list={state.tagExpensesData ?? []}
-          isLoading={state.isLoading}
-        />
-      </Grid>
+      {lists.map(([title, list]) => (
+        <Grid key={title} mt={2} size={{ xs: 12, md: 6 }}>
+          <Typography variant="h5">{t(title)}</Typography>
+          <Divider sx={{ mb: 2, mt: 1 }} />
+          <YearByYearSearchableList list={list} isLoading={isFetching} />
+        </Grid>
+      ))}
     </Grid>
   );
-};
-
-export default YearByYearStats;
+}

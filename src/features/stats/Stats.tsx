@@ -1,6 +1,6 @@
 import { Tab, Tabs, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
 import {
   ROUTE_STATS_EXPENSES,
@@ -32,6 +32,7 @@ const Stats = ({ defaultTab }: { defaultTab?: StatTab }) => {
   const theme = useTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const [selectedTab, setSelectedTab] = useState<StatTab>(defaultTab || 0);
 
@@ -51,7 +52,7 @@ const Stats = ({ defaultTab }: { defaultTab?: StatTab }) => {
         navigate(ROUTE_STATS_INCOME);
         break;
       case StatTab.YearByYear:
-        navigate(ROUTE_STATS_YEAR_BY_YEAR);
+        if (pathname !== ROUTE_STATS_YEAR_BY_YEAR) navigate(ROUTE_STATS_YEAR_BY_YEAR);
         break;
       case StatTab.PatrimonyEvolution:
       default:

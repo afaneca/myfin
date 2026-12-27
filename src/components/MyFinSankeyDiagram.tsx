@@ -4,7 +4,8 @@ import { useFormatNumberAsCurrency } from '../utils/textHooks.ts';
 
 export type SankeyNode = {
   id: string;
-  color: string;
+  caption: string;
+  shade: string;
 };
 
 export type SankeyLink = {
@@ -30,7 +31,9 @@ const MyFinSankeyDiagram = (props: Props) => {
     <ResponsiveSankey
       data={props.chartData}
       align="justify"
-      colors={{ scheme: 'category10' }}
+      colors={(node) => node.shade}
+      label={(node) => node.caption}
+      sort="input"
       nodeOpacity={1}
       nodeHoverOthersOpacity={0.35}
       nodeThickness={18}

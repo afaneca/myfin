@@ -80,6 +80,7 @@ const Dashboard = () => {
       getMonthByMonthData.isLoading
     ) {
       loader.showLoading();
+      return loader.hideLoading;
     } else {
       loader.hideLoading();
     }

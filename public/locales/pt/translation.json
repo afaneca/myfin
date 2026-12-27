@@ -1380,6 +1380,74 @@
       "applySuccess": "Meses anteriores preenchidos com preços de mercado."
     }
   },
+  "compareYears": {
+    "link": "Comparar",
+    "title": "Comparar anos",
+    "transfers": "Transferências líquidas",
+    "cashFlow": "Fluxo de caixa",
+    "rates": "Taxas",
+    "retry": "Tentar novamente",
+    "select": "Selecione um ano para ver os detalhes.",
+    "columns": {
+      "income": "Rendimentos",
+      "spending": "Despesas",
+      "savings": "Poupança líquida",
+      "investments": "Investimento líquido",
+      "allocated": "Transferências líquidas",
+      "remaining": "Dinheiro restante",
+      "rate": "Taxa de poupança",
+      "transferRate": "Taxa de transferência"
+    },
+    "short": {
+      "income": "Rendimentos",
+      "spending": "Despesas",
+      "savings": "Poupança",
+      "investments": "Investido",
+      "allocated": "Total",
+      "remaining": "Dinheiro restante",
+      "rate": "Taxa de poupança",
+      "transferRate": "Taxa de transferência",
+      "saved": "Não gasto"
+    },
+    "help": {
+      "transfers": "A poupança e o investimento descontam os levantamentos. A percentagem indica a parte dos rendimentos destinada aos dois em conjunto.",
+      "cashFlow": "O dinheiro restante corresponde aos rendimentos menos as despesas e as transferências líquidas para poupança e investimento.",
+      "rates": "A taxa de poupança inclui todos os rendimentos não gastos. A taxa de transferência considera apenas os depósitos líquidos em poupança e investimento."
+    }
+  },
+  "allocation": {
+    "tablesNote": "As tabelas abaixo contam as transferências para contas excluídas dos orçamentos como despesas. O total de despesas acima exclui as transferências.",
+    "income": "Rendimentos",
+    "spending": "Despesas",
+    "savings": "Poupança líquida",
+    "investments": "Investimento líquido",
+    "remaining": "Dinheiro restante",
+    "rate": "Taxa de poupança",
+    "saved": "Rendimentos após despesas: {{value}}.",
+    "allocated": "Transferências líquidas para poupança e investimento: {{value}}",
+    "flow": "Destino do dinheiro",
+    "available": "Fundos disponíveis",
+    "fromSavings": "Levantamentos de poupanças",
+    "fromInvestments": "Desinvestimento",
+    "fromCash": "Dinheiro utilizado",
+    "all": "Todas",
+    "deposits": "Depósitos",
+    "withdrawals": "Levantamentos",
+    "net": "Líquido",
+    "filteredTotal": "Total filtrado",
+    "share": "{{value}} dos rendimentos",
+    "flows": "Depósitos de {{added}} e levantamentos de {{removed}}",
+    "breakdown": "Cálculo",
+    "uncategorized": "Sem categoria",
+    "explain": "Como é calculado",
+    "help": {
+      "income": "Todos os rendimentos registados, incluindo os que não têm categoria.",
+      "spending": "Todas as despesas, excluindo transferências entre contas.",
+      "savings": "Transferências para contas poupança menos levantamentos. As transferências entre contas poupança anulam-se.",
+      "investments": "Transferências para contas de investimento menos levantamentos, incluindo categorias excluídas dos orçamentos. Exclui transferências entre contas de investimento e variações de mercado.",
+      "remaining": "Rendimentos menos despesas e transferências líquidas para poupança e investimento. Um valor negativo indica que foi utilizado dinheiro de períodos anteriores."
+    }
+  },
   "stats": {
     "stats": "Estatísticas",
     "strapLine": "Veja o passado e futuro aqui",
