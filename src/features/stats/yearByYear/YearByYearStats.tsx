@@ -7,8 +7,6 @@ import {
   Divider,
   Grid,
   LinearProgress,
-  MenuItem,
-  TextField,
   Typography,
 } from '@mui/material';
 import { getCurrentYear } from '../../../utils/dateUtils';
@@ -17,107 +15,99 @@ import {
   useGetYearByYearData,
 } from '../../../services/stats/statHooks';
 import type {
-  YearByYearStatsResponse,
   AllocationRow,
+  YearAllocation,
 } from '../../../services/stats/statServices';
 import MyFinSankeyDiagram, {
   type SankeyDiagramData,
 } from '../../../components/MyFinSankeyDiagram';
 import YearByYearSearchableList from './YearByYearSearchableList';
-import YearAllocationSummary from './YearAllocationSummary';
+import YearAllocationSummary, {
+  useAllocationColors,
+} from './YearAllocationSummary';
 
-function useMoneyFlow(report?: YearByYearStatsResponse) {
+function useMoneyFlow(allocation?: YearAllocation) {
   const { t } = useTranslation();
+  const colors = useAllocationColors();
   const chart: SankeyDiagramData = { nodes: [], links: [] };
-  if (!report) return chart;
-  const data = report.allocation;
-  const center = 'total';
+  if (!allocation) return chart;
+  const centerId = 'total';
   chart.nodes.push({
-    id: center,
+    id: centerId,
     caption: t(
-      data &&
-        (data.investments.net < 0 || data.savings.net < 0 || data.remaining < 0)
+      allocation.investments.net < 0 ||
+        allocation.savings.net < 0 ||
+        allocation.remaining < 0
         ? 'allocation.available'
         : 'allocation.income',
     ),
-    shade: '#6daeea',
+    shade: colors.income,
   });
-  function add(id: string, label: string, value: number, color: string) {
+  // A positive value flows out of the centre, a negative one into it.
+  function addFlow(id: string, caption: string, value: number, shade: string) {
     if (!value) return;
-    chart.nodes.push({ id, caption: label, shade: color });
+    chart.nodes.push({ id, caption, shade });
     chart.links.push({
-      source: value > 0 ? center : id,
-      target: value > 0 ? id : center,
+      source: value > 0 ? centerId : id,
+      target: value > 0 ? id : centerId,
       value: Math.abs(value),
     });
   }
-  function categories(
-    items: Pick<AllocationRow, 'name' | 'net'>[],
-    incoming: boolean,
-  ) {
-    const key = incoming ? 'in' : 'out';
-    const colors = incoming
+  function addCategoryFlows(items: AllocationRow[], isIncome: boolean) {
+    const idPrefix = isIncome ? 'in' : 'out';
+    const shades = isIncome
       ? ['#55b6cf', '#79a6e2', '#a39bce']
       : ['#ed838f', '#ed967d', '#e8af72', '#d892ae', '#b98ca8'];
     items
       .slice(0, 5)
-      .forEach(({ name, net }, i) =>
-        add(
-          key + i,
+      .forEach(({ name, net }, index) =>
+        addFlow(
+          idPrefix + index,
           name ?? t('allocation.uncategorized'),
-          incoming ? -net : net,
-          colors[i % colors.length],
+          isIncome ? -net : net,
+          shades[index % shades.length],
         ),
       );
-    const other =
+    const otherTotal =
       items
         .slice(5)
         .reduce((sum, item) => sum + Math.round(item.net * 100), 0) / 100;
-    add(
-      key + 'other',
-      t(incoming ? 'stats.otherIncome' : 'stats.otherExpenses'),
-      incoming ? -other : other,
-      colors[2],
+    addFlow(
+      idPrefix + 'other',
+      t(isIncome ? 'stats.otherIncome' : 'stats.otherExpenses'),
+      isIncome ? -otherTotal : otherTotal,
+      shades[2],
     );
   }
-  if (!data) {
-    // Older servers only supply category flows.
-    for (const incoming of [true, false]) {
-      const items = report.categories
-        .map((item) => ({
-          name: item.name,
-          net: incoming
-            ? item.category_yearly_income
-            : item.category_yearly_expense,
-        }))
-        .sort((a, b) => b.net - a.net);
-      categories(items, incoming);
-    }
-    return chart;
-  }
-  categories(data.income.items, true);
-  categories(data.spending.items, false);
-  add(
+  addCategoryFlows(allocation.income.items, true);
+  addCategoryFlows(allocation.spending.items, false);
+  addFlow(
     'savings',
-    t(data.savings.net < 0 ? 'allocation.fromSavings' : 'allocation.savings'),
-    data.savings.net,
-    '#67dbad',
+    t(
+      allocation.savings.net < 0
+        ? 'allocation.fromSavings'
+        : 'allocation.savings',
+    ),
+    allocation.savings.net,
+    colors.savings,
   );
-  add(
+  addFlow(
     'investments',
     t(
-      data.investments.net < 0
+      allocation.investments.net < 0
         ? 'allocation.fromInvestments'
         : 'allocation.investments',
     ),
-    data.investments.net,
-    '#85c5ff',
+    allocation.investments.net,
+    colors.investments,
   );
-  add(
+  addFlow(
     'cash',
-    t(data.remaining < 0 ? 'allocation.fromCash' : 'allocation.remaining'),
-    data.remaining,
-    '#c7adff',
+    t(
+      allocation.remaining < 0 ? 'allocation.fromCash' : 'allocation.remaining',
+    ),
+    allocation.remaining,
+    colors.remaining,
   );
   return chart;
 }
@@ -127,7 +117,7 @@ export default function YearByYearStats() {
   const [year, setYear] = useState(getCurrentYear);
   const queryClient = useQueryClient();
   const { data, isError, isFetching } = useGetYearByYearData(year);
-  const chart = useMoneyFlow(data);
+  const chart = useMoneyFlow(data?.allocation);
   if (isError)
     return (
       <Alert severity="error">{t('common.somethingWentWrongTryAgain')}</Alert>
@@ -140,7 +130,7 @@ export default function YearByYearStats() {
     y--
   )
     years.push(y);
-  const lists = [
+  const tables = [
     [
       'stats.incomeByCategory',
       data.categories.map((item) => ({
@@ -186,38 +176,20 @@ export default function YearByYearStats() {
   ] as const;
   return (
     <Grid container spacing={2}>
-      {data.allocation ? (
-        <Grid size={12}>
-          <YearAllocationSummary
-            key={year}
-            data={data.allocation}
-            year={year}
-            years={years}
-            onYear={setYear}
-            onSaved={() =>
-              void queryClient.invalidateQueries({
-                queryKey: [QUERY_KEY_GET_YEAR_BY_YEAR_DATA],
-              })
-            }
-          />
-        </Grid>
-      ) : (
-        <Grid size={12}>
-          <TextField
-            select
-            label={t('stats.year')}
-            value={year}
-            fullWidth
-            onChange={(event) => setYear(Number(event.target.value))}
-          >
-            {years.map((value) => (
-              <MenuItem key={value} value={value}>
-                {value}
-              </MenuItem>
-            ))}
-          </TextField>
-        </Grid>
-      )}
+      <Grid size={12}>
+        <YearAllocationSummary
+          key={year}
+          data={data.allocation}
+          year={year}
+          years={years}
+          onYear={setYear}
+          onSaved={() =>
+            void queryClient.invalidateQueries({
+              queryKey: [QUERY_KEY_GET_YEAR_BY_YEAR_DATA],
+            })
+          }
+        />
+      </Grid>
       <Grid size={12}>
         {chart.links.length > 0 && (
           <>
@@ -242,13 +214,11 @@ export default function YearByYearStats() {
             </Box>
           </>
         )}
-        {data.allocation && (
-          <Typography variant="body2" color="text.secondary" mt={3}>
-            {t('allocation.tablesNote')}
-          </Typography>
-        )}
+        <Typography variant="body2" color="text.secondary" mt={3}>
+          {t('allocation.tablesNote')}
+        </Typography>
       </Grid>
-      {lists.map(([title, list]) => (
+      {tables.map(([title, list]) => (
         <Grid key={title} mt={2} size={{ xs: 12, md: 6 }}>
           <Typography variant="h5">{t(title)}</Typography>
           <Divider sx={{ mb: 2, mt: 1 }} />

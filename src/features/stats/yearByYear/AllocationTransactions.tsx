@@ -35,15 +35,15 @@ export default function AllocationTransactions({
   onSaved: () => void;
 }) {
   const { t } = useTranslation();
-  const money = useFormatNumberAsCurrency();
+  const formatMoney = useFormatNumberAsCurrency().invoke;
   const [page, setPage] = useState(0);
   const [direction, setDirection] =
     useState<AllocationFilter['direction']>('all');
   const [editing, setEditing] = useState<Transaction | null>(null);
   const { kind, id } = selection;
-  const transfer = kind === 'savings' || kind === 'investments';
-  // The remaining cash calculation subtracts expenses and net deposits.
-  const sign = id === undefined && kind !== 'income' ? -1 : 1;
+  const byAccount = kind === 'savings' || kind === 'investments';
+  // A whole kind other than income is opened from remaining cash, which subtracts it.
+  const displaySign = id === undefined && kind !== 'income' ? -1 : 1;
   const pageSize = 10;
   const { data, isError } = useAllocationTransactions({
     year,
@@ -53,13 +53,13 @@ export default function AllocationTransactions({
     page_size: pageSize,
     direction,
   });
-  const last = Math.max(0, Math.ceil((data?.count ?? 0) / pageSize) - 1);
+  const lastPage = Math.max(0, Math.ceil((data?.count ?? 0) / pageSize) - 1);
   useEffect(() => {
-    if (data && page > last) setPage(last);
-  }, [data, page, last]);
+    if (data && page > lastPage) setPage(lastPage);
+  }, [data, page, lastPage]);
   return (
     <>
-      {transfer && (
+      {byAccount && (
         <Tabs
           value={direction}
           variant="fullWidth"
@@ -92,7 +92,7 @@ export default function AllocationTransactions({
               {t('allocation.filteredTotal')}
             </Typography>
             <Typography variant="h6">
-              {money.invoke(data.total * sign)}
+              {formatMoney(data.total * displaySign)}
             </Typography>
           </Stack>
           {!data.count ? (
@@ -161,8 +161,8 @@ export default function AllocationTransactions({
                           <Typography
                             component="span"
                             color={
-                              transfer
-                                ? row.signed_amount * sign < 0
+                              byAccount
+                                ? row.signed_amount * displaySign < 0
                                   ? 'error.main'
                                   : 'success.main'
                                 : 'text.primary'
@@ -170,10 +170,10 @@ export default function AllocationTransactions({
                             fontWeight={500}
                             variant="body2"
                           >
-                            {transfer && row.signed_amount * sign > 0
+                            {byAccount && row.signed_amount * displaySign > 0
                               ? '+'
                               : ''}
-                            {money.invoke(row.signed_amount * sign)}
+                            {formatMoney(row.signed_amount * displaySign)}
                           </Typography>
                         </Box>
                       </TableCell>
@@ -187,7 +187,7 @@ export default function AllocationTransactions({
             <TablePagination
               component="div"
               count={data.count}
-              page={Math.min(page, last)}
+              page={Math.min(page, lastPage)}
               rowsPerPage={pageSize}
               rowsPerPageOptions={[]}
               onPageChange={(_, p) => setPage(p)}

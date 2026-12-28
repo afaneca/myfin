@@ -231,7 +231,7 @@ const getAllocationTransactions = (params: AllocationFilter) =>
   }>('/stats/year-allocation/transactions', { params });
 
 export type YearByYearStatsResponse = {
-  allocation?: YearAllocation;
+  allocation: YearAllocation;
   categories: CategoryYearByYearDataItem[];
   entities: EntityYearByYearDataItem[];
   tags: TagYearByYearDataItem[];

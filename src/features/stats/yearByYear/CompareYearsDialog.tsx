@@ -26,8 +26,10 @@ import {
 import { useUserData } from '../../../providers/UserProvider';
 import { useYearAllocationSummary } from '../../../services/stats/statHooks';
 import type { YearTotals } from '../../../services/stats/statServices';
+import { useFormatNumberAsCurrency } from '../../../utils/textHooks';
+import { useAllocationColors } from './YearAllocationSummary';
 
-const desktop = [
+const desktopColumns = [
   'income',
   'spending',
   'savings',
@@ -37,14 +39,14 @@ const desktop = [
   'rate',
   'transferRate',
 ] as const;
-const mobile = {
+const phoneColumns = {
   transfers: ['savings', 'investments', 'allocated'],
   cashFlow: ['income', 'spending', 'remaining'],
   rates: ['saved', 'rate', 'transferRate'],
 } as const;
-type View = keyof typeof mobile;
-type Column = (typeof desktop)[number] | 'saved';
-const empty = {
+type View = keyof typeof phoneColumns;
+type Column = (typeof desktopColumns)[number] | 'saved';
+const emptyYear = {
   income: 0,
   spending: 0,
   savings: 0,
@@ -67,35 +69,34 @@ export default function CompareYearsDialog({
 }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const phone = useMediaQuery(theme.breakpoints.down('md'));
+  const isPhone = useMediaQuery(theme.breakpoints.down('md'));
   const [view, setView] = useState<View>('transfers');
   const { userSessionData } = useUserData();
   const { data, isError, refetch } = useYearAllocationSummary();
   const currency = userSessionData?.currency ?? 'EUR';
-  const columns: readonly Column[] = phone ? mobile[view] : desktop;
-  const rows = new Map(data?.map((row) => [row.year, row]));
-  const money = new Intl.NumberFormat(i18n.language, {
-    style: 'currency',
-    currency,
-  });
+  const columns: readonly Column[] = isPhone
+    ? phoneColumns[view]
+    : desktopColumns;
+  const totalsByYear = new Map(data?.map((totals) => [totals.year, totals]));
+  const formatMoney = useFormatNumberAsCurrency().invoke;
+  const colors = useAllocationColors();
   const percent = new Intl.NumberFormat(i18n.language, {
     style: 'percent',
     maximumFractionDigits: 1,
   });
-  const ratio = (amount: number, income: number) =>
+  const shareOfIncome = (amount: number, income: number) =>
     income > 0 ? percent.format(amount / income) : '—';
-  const rateColor = theme.palette.mode === 'light' ? '#1667b0' : '#85c5ff';
-  const savingsColor = theme.palette.mode === 'light' ? '#167451' : '#67dbad';
-  function format(row: Omit<YearTotals, 'year'>, column: Column) {
-    if (column === 'rate') return ratio(row.saved, row.income);
-    if (column === 'transferRate') return ratio(row.allocated, row.income);
-    return money.format(row[column]);
+  function formatCell(totals: Omit<YearTotals, 'year'>, column: Column) {
+    if (column === 'rate') return shareOfIncome(totals.saved, totals.income);
+    if (column === 'transferRate')
+      return shareOfIncome(totals.allocated, totals.income);
+    return formatMoney(totals[column]);
   }
   return (
     <Dialog
       open
       onClose={onClose}
-      fullScreen={phone}
+      fullScreen={isPhone}
       fullWidth
       maxWidth="lg"
       PaperProps={{
@@ -124,7 +125,7 @@ export default function CompareYearsDialog({
           {currency}
         </Typography>
       </DialogTitle>
-      {phone && (
+      {isPhone && (
         <Tabs
           value={view}
           onChange={(_, v) => setView(v)}
@@ -185,7 +186,7 @@ export default function CompareYearsDialog({
                   {columns.map((col) => (
                     <TableCell key={col} align="right">
                       {t(
-                        (phone
+                        (isPhone
                           ? 'compareYears.short.'
                           : 'compareYears.columns.') + col,
                       )}
@@ -195,7 +196,7 @@ export default function CompareYearsDialog({
               </TableHead>
               <TableBody>
                 {years.map((y) => {
-                  const row = rows.get(y) ?? empty;
+                  const totals = totalsByYear.get(y) ?? emptyYear;
                   return (
                     <TableRow
                       key={y}
@@ -209,7 +210,7 @@ export default function CompareYearsDialog({
                           aria-current={year === y ? 'true' : undefined}
                           sx={{
                             fontWeight: 600,
-                            color: rateColor,
+                            color: colors.income,
                             fontSize: 'inherit',
                             '&:focus-visible': {
                               outline: '2px solid currentColor',
@@ -230,22 +231,22 @@ export default function CompareYearsDialog({
                                 : 400,
                             color:
                               col === 'transferRate'
-                                ? rateColor
+                                ? colors.investments
                                 : col === 'rate'
-                                  ? savingsColor
+                                  ? colors.savings
                                   : 'text.primary',
                           }}
                         >
-                          {format(row, col)}
-                          {col === 'allocated' && phone && (
+                          {formatCell(totals, col)}
+                          {col === 'allocated' && isPhone && (
                             <Box
                               component="span"
                               display="block"
-                              color={rateColor}
+                              color={colors.investments}
                               fontSize={12}
                               mt={0.35}
                             >
-                              {ratio(row.allocated, row.income)}
+                              {shareOfIncome(totals.allocated, totals.income)}
                             </Box>
                           )}
                         </TableCell>
@@ -257,7 +258,7 @@ export default function CompareYearsDialog({
             </Table>
             <Box px={{ xs: 2, md: 1.5 }} py={2.25}>
               <Typography variant="body2" color="text.secondary">
-                {t('compareYears.help.' + (phone ? view : 'rates'))}
+                {t('compareYears.help.' + (isPhone ? view : 'rates'))}
               </Typography>
               <Typography variant="body2" mt={1.5} color="text.secondary">
                 {t('compareYears.select')}

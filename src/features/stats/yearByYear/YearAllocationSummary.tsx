@@ -1,5 +1,4 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { YEAR_COMPARISON_PATH } from '../../../utils/postLoginRedirect';
 import CompareYearsDialog from './CompareYearsDialog';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -39,13 +38,26 @@ import AllocationTransactions, {
 } from './AllocationTransactions';
 
 type Detail = AllocationKind | 'remaining';
+
+/** Theme colours for each part of the allocation, shared by the cards, chart and comparison. */
+export function useAllocationColors(): Record<Detail, string> {
+  const { palette } = useTheme();
+  return {
+    income: palette.primary.main,
+    spending: palette.error.main,
+    savings: palette.success.main,
+    investments: palette.info.main,
+    remaining: palette.warning.main,
+  };
+}
+
 const cards = [
   ['spending', ShoppingBagOutlined],
   ['savings', SavingsOutlined],
   ['investments', TrendingUp],
   ['remaining', AccountBalanceWalletOutlined],
 ] as const;
-const components: AllocationKind[] = [
+const remainingBreakdown: AllocationKind[] = [
   'income',
   'spending',
   'savings',
@@ -66,31 +78,15 @@ export default function YearAllocationSummary({
   onSaved: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const theme = useTheme();
   const [params, setParams] = useSearchParams();
   const closeComparison = () => setParams({}, { replace: true });
-  const money = useFormatNumberAsCurrency().invoke;
+  const formatMoney = useFormatNumberAsCurrency().invoke;
   const [detail, setDetail] = useState<Detail | null>(null);
-  const [selection, select] = useState<Selection | null>(null);
-  const [explain, setExplain] = useState(false);
-  const colors =
-    theme.palette.mode === 'light'
-      ? {
-          income: '#155f9b',
-          spending: '#b83b4b',
-          savings: '#167451',
-          investments: '#1667b0',
-          remaining: '#7746a5',
-        }
-      : {
-          income: '#85c5ff',
-          spending: '#ff9399',
-          savings: '#67dbad',
-          investments: '#85c5ff',
-          remaining: '#c7adff',
-        };
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const [showExplanation, setShowExplanation] = useState(false);
+  const colors = useAllocationColors();
   const income = data.income.net;
-  const pct = (amount: number) =>
+  const shareOfIncome = (amount: number) =>
     income > 0
       ? (amount / income).toLocaleString(i18n.language, {
           style: 'percent',
@@ -98,13 +94,13 @@ export default function YearAllocationSummary({
         })
       : '—';
   const label = (kind: Detail) => t('allocation.' + kind);
-  const amount = (kind: Detail) =>
+  const amountOf = (kind: Detail) =>
     kind === 'remaining' ? data.remaining : data[kind].net;
 
   const close = () => {
     setDetail(null);
-    select(null);
-    setExplain(false);
+    setSelection(null);
+    setShowExplanation(false);
   };
 
   return (
@@ -134,12 +130,12 @@ export default function YearAllocationSummary({
           <Typography color="text.secondary" variant="body2">
             {label('income')}
           </Typography>
-          <Typography fontWeight={600}>{money(income)}</Typography>
+          <Typography fontWeight={600}>{formatMoney(income)}</Typography>
           <ChevronRight fontSize="small" color="action" />
         </ButtonBase>
         <Button
           component={Link}
-          to={YEAR_COMPARISON_PATH}
+          to={{ search: '?compare=years' }}
           startIcon={<TableChartOutlined />}
           sx={{ textTransform: 'none', px: 0.5 }}
         >
@@ -162,7 +158,7 @@ export default function YearAllocationSummary({
             component="strong"
             color={data.saved < 0 ? colors.spending : colors.savings}
           >
-            {pct(data.saved)}
+            {shareOfIncome(data.saved)}
           </Box>
         </Typography>
       </Stack>
@@ -219,19 +215,19 @@ export default function YearAllocationSummary({
                 sx={{ fontSize: { xs: 17, sm: 22 }, overflowWrap: 'anywhere' }}
                 fontWeight={600}
               >
-                {money(amount(kind))}
+                {formatMoney(amountOf(kind))}
               </Typography>
               <Typography color={colors[kind]} fontWeight={500} variant="body2">
-                {pct(amount(kind))}
+                {shareOfIncome(amountOf(kind))}
               </Typography>
             </Stack>
           </ButtonBase>
         ))}
       </Box>
       <Typography mt={2} variant="body2" color="text.secondary">
-        {t('allocation.saved', { value: money(data.saved) })}{' '}
-        {t('allocation.allocated', { value: money(data.allocated) })}
-        {income > 0 && ' (' + pct(data.allocated) + ')'}
+        {t('allocation.saved', { value: formatMoney(data.saved) })}{' '}
+        {t('allocation.allocated', { value: formatMoney(data.allocated) })}
+        {income > 0 && ' (' + shareOfIncome(data.allocated) + ')'}
       </Typography>
       <Dialog
         open={detail !== null}
@@ -255,7 +251,7 @@ export default function YearAllocationSummary({
                 {selection && (
                   <IconButton
                     aria-label={t('common.goBack')}
-                    onClick={() => select(null)}
+                    onClick={() => setSelection(null)}
                   >
                     <ArrowBack />
                   </IconButton>
@@ -307,7 +303,7 @@ export default function YearAllocationSummary({
                         overflowWrap: 'anywhere',
                       }}
                     >
-                      {money(amount(detail))}
+                      {formatMoney(amountOf(detail))}
                     </Typography>
                     {income > 0 && detail !== 'income' && (
                       <Typography
@@ -315,23 +311,29 @@ export default function YearAllocationSummary({
                         fontWeight={500}
                         color={colors[detail]}
                       >
-                        {t('allocation.share', { value: pct(amount(detail)) })}
+                        {t('allocation.share', {
+                          value: shareOfIncome(amountOf(detail)),
+                        })}
                       </Typography>
                     )}
                   </Stack>
                   {(detail === 'savings' || detail === 'investments') && (
                     <Typography variant="body2" color="text.secondary" mt={0.7}>
                       {t('allocation.flows', {
-                        added: money(data[detail].deposits),
-                        removed: money(data[detail].withdrawals),
+                        added: formatMoney(data[detail].deposits),
+                        removed: formatMoney(data[detail].withdrawals),
                       })}
                     </Typography>
                   )}
-                  <AllocationRows data={data} detail={detail} select={select} />
+                  <AllocationRows
+                    data={data}
+                    detail={detail}
+                    onSelect={setSelection}
+                  />
                   <Divider />
                   <ButtonBase
-                    onClick={() => setExplain(!explain)}
-                    aria-expanded={explain}
+                    onClick={() => setShowExplanation(!showExplanation)}
+                    aria-expanded={showExplanation}
                     sx={{ gap: 0.5, mt: 2.4, color: colors.income }}
                   >
                     <Typography variant="body2">
@@ -340,11 +342,11 @@ export default function YearAllocationSummary({
                     <ChevronRight
                       sx={{
                         fontSize: 16,
-                        transform: explain ? 'rotate(90deg)' : 'none',
+                        transform: showExplanation ? 'rotate(90deg)' : 'none',
                       }}
                     />
                   </ButtonBase>
-                  {explain && (
+                  {showExplanation && (
                     <Typography variant="body2" mt={1} color="text.secondary">
                       {t('allocation.help.' + detail)}
                     </Typography>
@@ -362,18 +364,18 @@ export default function YearAllocationSummary({
 function AllocationRows({
   data,
   detail,
-  select,
+  onSelect,
 }: {
   data: YearAllocation;
   detail: Detail;
-  select: (selection: Selection) => void;
+  onSelect: (selection: Selection) => void;
 }) {
   const { t } = useTranslation();
-  const money = useFormatNumberAsCurrency().invoke;
-  const transfer = detail === 'savings' || detail === 'investments';
+  const formatMoney = useFormatNumberAsCurrency().invoke;
+  const byAccount = detail === 'savings' || detail === 'investments';
   const rows =
     detail === 'remaining'
-      ? components.map((kind) => ({
+      ? remainingBreakdown.map((kind) => ({
           kind,
           name: t('allocation.' + kind),
           id: undefined,
@@ -393,7 +395,7 @@ function AllocationRows({
     );
   const columns = {
     display: 'grid',
-    gridTemplateColumns: transfer
+    gridTemplateColumns: byAccount
       ? {
           xs: 'minmax(0,1fr) auto',
           sm: 'minmax(0,1.65fr) repeat(3,minmax(0,1fr))',
@@ -406,7 +408,7 @@ function AllocationRows({
     overflowWrap: 'anywhere',
     '& > :first-child': { textAlign: 'left' },
   };
-  const middle = {
+  const middleColumn = {
     display: { xs: 'none', sm: 'block' },
     color: 'text.secondary',
   };
@@ -414,25 +416,25 @@ function AllocationRows({
     <Box mt={3}>
       <Box sx={{ ...columns, color: 'text.secondary', fontSize: 13, pb: 1.25 }}>
         <span>
-          {transfer
+          {byAccount
             ? t('common.account')
             : detail === 'remaining'
               ? t('allocation.breakdown')
               : t('transactions.category')}
         </span>
-        {transfer && (
+        {byAccount && (
           <>
-            <Box sx={middle}>{t('allocation.deposits')}</Box>
-            <Box sx={middle}>{t('allocation.withdrawals')}</Box>
+            <Box sx={middleColumn}>{t('allocation.deposits')}</Box>
+            <Box sx={middleColumn}>{t('allocation.withdrawals')}</Box>
           </>
         )}
-        <span>{transfer ? t('allocation.net') : t('common.amount')}</span>
+        <span>{byAccount ? t('allocation.net') : t('common.amount')}</span>
       </Box>
       {rows.map(({ kind, id, name, net, deposits, withdrawals }) => (
         <Box key={id ?? kind}>
           <Divider />
           <ButtonBase
-            onClick={() => select({ kind, id, name })}
+            onClick={() => onSelect({ kind, id, name })}
             sx={{
               ...columns,
               py: 1.9,
@@ -446,13 +448,17 @@ function AllocationRows({
               />
               {name}
             </Stack>
-            {transfer && (
+            {byAccount && (
               <>
-                <Box sx={middle}>{deposits ? money(deposits) : '—'}</Box>
-                <Box sx={middle}>{withdrawals ? money(withdrawals) : '—'}</Box>
+                <Box sx={middleColumn}>
+                  {deposits ? formatMoney(deposits) : '—'}
+                </Box>
+                <Box sx={middleColumn}>
+                  {withdrawals ? formatMoney(withdrawals) : '—'}
+                </Box>
               </>
             )}
-            <Box fontWeight={600}>{money(net)}</Box>
+            <Box fontWeight={600}>{formatMoney(net)}</Box>
           </ButtonBase>
         </Box>
       ))}
