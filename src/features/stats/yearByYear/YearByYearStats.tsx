@@ -223,9 +223,21 @@ export default function YearByYearStats() {
           <>
             <Divider sx={{ my: 2.5 }} />
             <Typography variant="h6">{t('allocation.flow')}</Typography>
-            <Box sx={{ overflowX: 'auto' }}>
-              <Box mt={2} height={420} minWidth={660}>
-                <MyFinSankeyDiagram chartData={chart} />
+            {/* Scroll only when the chart doesn't fit. A scrollable box also counts the
+                hover tooltip as overflow, so on wide screens its scrollbar would appear
+                and vanish on every hover and push the page down. */}
+            <Box sx={{ containerType: 'inline-size' }}>
+              <Box
+                sx={{
+                  '@container (max-width: 659.98px)': {
+                    overflowX: 'auto',
+                    overflowY: 'hidden',
+                  },
+                }}
+              >
+                <Box mt={2} height={420} minWidth={660}>
+                  <MyFinSankeyDiagram chartData={chart} />
+                </Box>
               </Box>
             </Box>
           </>
