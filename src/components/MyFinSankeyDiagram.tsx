@@ -31,6 +31,8 @@ const MyFinSankeyDiagram = (props: Props) => {
     <ResponsiveSankey
       data={props.chartData}
       align="justify"
+      // Room for the labels of the thin nodes at the top and bottom edges.
+      margin={{ top: 12, right: 0, bottom: 12, left: 0 }}
       colors={(node) => node.shade}
       label={(node) => node.caption}
       sort="input"

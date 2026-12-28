@@ -1343,7 +1343,7 @@
   "compareYears": {
     "link": "Comparer",
     "title": "Comparer les années",
-    "transfers": "Virements nets",
+    "transfers": "Allocation",
     "cashFlow": "Flux de trésorerie",
     "rates": "Taux",
     "retry": "Réessayer",
@@ -1351,12 +1351,12 @@
     "columns": {
       "income": "Revenus",
       "spending": "Dépenses",
-      "savings": "Épargne nette",
-      "investments": "Investissement net",
-      "allocated": "Virements nets",
+      "savings": "Vers l’épargne",
+      "investments": "Vers les placements",
+      "allocated": "Total ajouté",
       "remaining": "Solde restant",
       "rate": "Taux d’épargne",
-      "transferRate": "Taux de transfert"
+      "transferRate": "Taux d’allocation"
     },
     "short": {
       "income": "Revenus",
@@ -1366,46 +1366,46 @@
       "allocated": "Total",
       "remaining": "Solde restant",
       "rate": "Taux d’épargne",
-      "transferRate": "Taux de transfert",
+      "transferRate": "Taux d’allocation",
       "saved": "Non dépensé"
     },
     "help": {
-      "transfers": "Les retraits sont déduits des dépôts. Le pourcentage indique la part des revenus destinée à l’épargne et aux placements réunis.",
-      "cashFlow": "Le solde restant correspond aux revenus moins les dépenses et les virements nets vers l’épargne et les placements.",
-      "rates": "Le taux d’épargne inclut tous les revenus non dépensés. Le taux de transfert tient uniquement compte des dépôts nets sur les comptes d’épargne et de placement."
+      "transfers": "Les retraits sont déduits des dépôts, et les revenus et dépenses enregistrés sur ces comptes sont inclus. Le pourcentage indique la part des revenus destinée à l’épargne et aux placements réunis.",
+      "cashFlow": "Le solde restant correspond aux revenus moins les dépenses et les sommes ajoutées à l’épargne et aux placements.",
+      "rates": "Le taux d’épargne inclut tous les revenus non dépensés. Le taux d’allocation tient uniquement compte des sommes ajoutées à l’épargne et aux placements."
     }
   },
   "allocation": {
     "tablesNote": "Les tableaux ci-dessous comptent les virements vers les comptes exclus des budgets comme des dépenses. Le total des dépenses ci-dessus exclut les virements.",
     "income": "Revenus",
     "spending": "Dépenses",
-    "savings": "Épargne nette",
-    "investments": "Investissements nets",
+    "savings": "Ajouté à l’épargne",
+    "investments": "Ajouté aux investissements",
     "remaining": "Solde restant",
     "rate": "Taux d’épargne",
     "saved": "Revenus après dépenses : {{value}}.",
-    "allocated": "Virements nets vers l’épargne et les investissements : {{value}}",
+    "allocated": "Ajouté à l’épargne et aux investissements : {{value}}",
     "flow": "Répartition de vos revenus",
     "available": "Fonds disponibles",
     "fromSavings": "Retraits d’épargne",
     "fromInvestments": "Retraits de placements",
     "fromCash": "Liquidités utilisées",
     "all": "Tous",
-    "deposits": "Dépôts",
-    "withdrawals": "Retraits",
+    "deposits": "Entrées",
+    "withdrawals": "Sorties",
     "net": "Net",
     "filteredTotal": "Total filtré",
     "share": "{{value}} des revenus",
-    "flows": "{{added}} déposés, {{removed}} retirés",
+    "flows": "{{added}} entrés, {{removed}} sortis",
     "breakdown": "Calcul",
     "uncategorized": "Sans catégorie",
     "explain": "Détail du calcul",
     "help": {
-      "income": "Tous les revenus enregistrés, y compris ceux sans catégorie.",
-      "spending": "Toutes les dépenses, hors virements entre comptes.",
-      "savings": "Dépôts sur les comptes d’épargne moins les retraits. Les virements entre comptes d’épargne s’annulent.",
-      "investments": "Dépôts sur les comptes d’investissement moins les retraits, y compris les catégories exclues des budgets. Les virements entre comptes d’investissement et les variations de marché sont exclus.",
-      "remaining": "Revenus moins dépenses et virements nets vers l’épargne et les investissements. Un montant négatif indique des liquidités utilisées."
+      "income": "Tous les revenus enregistrés, sur tous les comptes, y compris ceux sans catégorie.",
+      "spending": "Toutes les dépenses, sur tous les comptes, hors virements entre comptes.",
+      "savings": "Dépôts sur les comptes d’épargne et revenus enregistrés sur ces comptes, comme les intérêts, moins les retraits et les dépenses enregistrées sur ces comptes. Les virements entre comptes d’épargne s’annulent.",
+      "investments": "Dépôts sur les comptes d’investissement et revenus enregistrés sur ces comptes, comme les dividendes, moins les retraits et les dépenses enregistrées sur ces comptes, comme les frais. Les catégories exclues des budgets sont incluses. Les virements entre comptes d’investissement et les variations de marché sont exclus.",
+      "remaining": "Revenus moins dépenses et sommes ajoutées à l’épargne et aux investissements. Un montant négatif indique des liquidités utilisées."
     }
   },
   "stats": {
