@@ -362,6 +362,7 @@
     "demoShortcutCredentials": "Identifiant : demo / Mot de passe : demo"
   },
   "accounts": {
+    "showInactive": "Afficher les comptes inactifs",
     "accounts": "Comptes",
     "strapLine": "Tout commence ici",
     "addAccount": "Ajouter un compte",
