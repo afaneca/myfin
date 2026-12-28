@@ -6,6 +6,20 @@ const getAccounts = () => {
   return axios.get<Account[]>(`/accounts`);
 };
 
+export type AccountPageRequest = {
+  page: number;
+  page_size: number;
+  include_inactive: boolean;
+  search?: string;
+  types?: AccountType[];
+};
+
+const getAccountPage = (params: AccountPageRequest) =>
+  axios.get<{ results: Account[]; count: number }>('/accounts', {
+    params,
+    paramsSerializer: { indexes: null },
+  });
+
 const removeAccount = (id: bigint) => {
   return axios.delete<string>(`/accounts`, { data: { account_id: id } });
 };
@@ -49,6 +63,7 @@ const autoPopulateWithDemoData = () => {
 
 export default {
   getAccounts,
+  getAccountPage,
   removeAccount,
   addAccount,
   editAccount,

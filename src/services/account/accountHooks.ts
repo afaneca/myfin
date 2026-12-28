@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import AccountServices, {
+  AccountPageRequest,
   AddAccountRequest,
   EditAccountRequest,
 } from './accountServices.ts';
@@ -9,7 +10,7 @@ import { useUserData } from '../../providers/UserProvider.tsx';
 
 const QUERY_KEY_GET_ACCOUNTS = 'QUERY_KEY_GET_ACCOUNTS';
 
-export function useGetAccounts() {
+function useAccountsQueryOptions() {
   const { updateUserAccounts } = useUserData();
 
   async function getAccounts() {
@@ -18,23 +19,42 @@ export function useGetAccounts() {
     return data.data;
   }
 
-  return useQuery({
+  return {
     queryKey: [QUERY_KEY_GET_ACCOUNTS],
     queryFn: getAccounts,
+  };
+}
+
+export function useGetAccounts() {
+  return useQuery(useAccountsQueryOptions());
+}
+
+export function useGetAccountPage(params: AccountPageRequest) {
+  return useQuery({
+    queryKey: [QUERY_KEY_GET_ACCOUNTS, params],
+    queryFn: async () => (await AccountServices.getAccountPage(params)).data,
     placeholderData: keepPreviousData,
   });
 }
 
-export function useRemoveAccount() {
-  async function removeAccount(accountId: bigint) {
-    const result = await AccountServices.removeAccount(accountId);
-
-    void queryClient.invalidateQueries({
-      queryKey: [QUERY_KEY_GET_ACCOUNTS],
-    });
+function useRefreshAccounts() {
+  const options = useAccountsQueryOptions();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: options.queryKey });
+    // Account pickers need the full list even when only the paged table is mounted.
+    void queryClient.prefetchQuery(options);
     void queryClient.invalidateQueries({
       queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
     });
+  };
+}
+
+export function useRemoveAccount() {
+  const refreshAccounts = useRefreshAccounts();
+  async function removeAccount(accountId: bigint) {
+    const result = await AccountServices.removeAccount(accountId);
+
+    refreshAccounts();
     return result;
   }
 
@@ -44,15 +64,11 @@ export function useRemoveAccount() {
 }
 
 export function useAddAccount() {
+  const refreshAccounts = useRefreshAccounts();
   async function addAccount(request: AddAccountRequest) {
     const result = await AccountServices.addAccount(request);
 
-    void queryClient.invalidateQueries({
-      queryKey: [QUERY_KEY_GET_ACCOUNTS],
-    });
-    void queryClient.invalidateQueries({
-      queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
-    });
+    refreshAccounts();
     return result;
   }
 
@@ -62,15 +78,11 @@ export function useAddAccount() {
 }
 
 export function useEditAccount() {
+  const refreshAccounts = useRefreshAccounts();
   async function editAccount(request: EditAccountRequest) {
     const result = await AccountServices.editAccount(request);
 
-    void queryClient.invalidateQueries({
-      queryKey: [QUERY_KEY_GET_ACCOUNTS],
-    });
-    void queryClient.invalidateQueries({
-      queryKey: [QUERY_KEY_GET_BUDGET_MATRIX],
-    });
+    refreshAccounts();
     return result;
   }
 
