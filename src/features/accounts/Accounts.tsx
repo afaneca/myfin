@@ -10,7 +10,7 @@ import Box from '@mui/material/Box';
 import PageHeader from '../../components/PageHeader.tsx';
 import Grid from '@mui/material/Grid';
 import {
-  useGetAccounts,
+  useGetAccountPage,
   useRemoveAccount,
 } from '../../services/account/accountHooks.ts';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -30,10 +30,23 @@ import AddEditAccountDialog from './AddEditAccountDialog.tsx';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import { debounce } from 'lodash';
-import MyFinStaticTable from '../../components/MyFinStaticTable.tsx';
+import MyFinTable from '../../components/MyFinTable.tsx';
 import AccountIconBadge from '../../services/account/AccountIconBadge.tsx';
 import Typography from '@mui/material/Typography';
 import { useFormatStringAsCurrency } from '../../utils/textHooks.ts';
+
+const tabTypes = [
+  undefined,
+  [
+    AccountType.Checking,
+    AccountType.Savings,
+    AccountType.Meal,
+    AccountType.Wallet,
+  ],
+  [AccountType.Credit],
+  [AccountType.Investing],
+  [AccountType.Other],
+];
 
 const Accounts = () => {
   const theme = useTheme();
@@ -41,12 +54,13 @@ const Accounts = () => {
   const snackbar = useSnackbar();
   const { t } = useTranslation();
 
-  const getAccountsRequest = useGetAccounts();
   const removeAccountRequest = useRemoveAccount();
 
-  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [paginationModel, setPaginationModel] = useState({
+    page: 0,
+    pageSize: 20,
+  });
   const [selectedTab, setSelectedTab] = useState(0);
-  const [filter, setFilter] = useState<AccountType[] | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [actionableAccount, setActionableAccount] = useState<Account | null>(
     null,
@@ -54,23 +68,23 @@ const Accounts = () => {
   const [isRemoveDialogOpen, setRemoveDialogOpen] = useState(false);
   const [isAddEditAccountDialogOpen, setAddEditDialogOpen] = useState(false);
   const formatStringAsCurrency = useFormatStringAsCurrency();
-  const debouncedSearchQuery = useMemo(() => debounce(setSearchQuery, 300), []);
+  const debouncedSearchQuery = useMemo(
+    () =>
+      debounce((value: string) => {
+        setSearchQuery(value);
+        setPaginationModel((model) => ({ ...model, page: 0 }));
+      }, 300),
+    [],
+  );
+  useEffect(() => () => debouncedSearchQuery.cancel(), [debouncedSearchQuery]);
 
-  const filteredAccounts = useMemo(() => {
-    let filteredList = accounts;
-
-    if (filter != null || searchQuery != null) {
-      const lowerCaseQuery = searchQuery?.toLowerCase() || '';
-      filteredList = accounts.filter((acc) => {
-        const matchesFilter = !filter || filter.includes(acc.type);
-        const matchesSearchQuery =
-          !searchQuery || acc.name.toLowerCase().includes(lowerCaseQuery);
-        return matchesFilter && matchesSearchQuery;
-      });
-    }
-
-    return filteredList.sort((a, b) => a.status.localeCompare(b.status));
-  }, [filter, searchQuery, accounts]);
+  const getAccountsRequest = useGetAccountPage({
+    page: paginationModel.page,
+    page_size: paginationModel.pageSize,
+    search: searchQuery || undefined,
+    types: tabTypes[selectedTab],
+  });
+  const accounts = getAccountsRequest.data?.results ?? [];
 
   // Loading
   useEffect(() => {
@@ -91,39 +105,6 @@ const Accounts = () => {
     }
   }, [getAccountsRequest.isError, removeAccountRequest.isError]);
 
-  // Success
-  useEffect(() => {
-    if (!getAccountsRequest.data) return;
-    setAccounts(getAccountsRequest.data);
-  }, [getAccountsRequest.data]);
-
-  // Tab filtering
-  useEffect(() => {
-    switch (selectedTab) {
-      case 0:
-        setFilter(null);
-        break;
-      case 1:
-        setFilter([
-          AccountType.Checking,
-          AccountType.Savings,
-          AccountType.Meal,
-          AccountType.Wallet,
-        ]);
-        break;
-      case 2:
-        setFilter([AccountType.Credit]);
-        break;
-      case 3:
-        setFilter([AccountType.Investing]);
-
-        break;
-      case 4:
-        setFilter([AccountType.Other]);
-        break;
-    }
-  }, [selectedTab]);
-
   // Reset actionableAccount
   useEffect(() => {
     if (isRemoveDialogOpen == false && isAddEditAccountDialogOpen == false) {
@@ -136,7 +117,7 @@ const Accounts = () => {
     setAddEditDialogOpen(true);
   };
 
-  const rows = filteredAccounts.map((account: Account) => ({
+  const rows = accounts.map((account: Account) => ({
     id: account.account_id,
     color: {
       accountType: account.type,
@@ -263,6 +244,7 @@ const Accounts = () => {
 
   const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     setSelectedTab(newValue);
+    setPaginationModel((model) => ({ ...model, page: 0 }));
   };
 
   const handleSearchChange = useCallback(
@@ -360,11 +342,13 @@ const Accounts = () => {
           />
         </Grid>
         <Grid size={12}>
-          <MyFinStaticTable
+          <MyFinTable
             isRefetching={getAccountsRequest.isRefetching}
             rows={rows}
             columns={columns}
-            paginationModel={{ pageSize: 100 }}
+            itemCount={getAccountsRequest.data?.count ?? 0}
+            paginationModel={paginationModel}
+            setPaginationModel={setPaginationModel}
             onRowClicked={(id) => {
               const account = accounts.find((acc) => acc.account_id == id);
               if (!account) return;
