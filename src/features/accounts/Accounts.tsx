@@ -1,4 +1,11 @@
-import { Tab, Tabs, useTheme } from '@mui/material';
+import {
+  Checkbox,
+  FormControlLabel,
+  FormGroup,
+  Tab,
+  Tabs,
+  useTheme,
+} from '@mui/material';
 import { useLoading } from '../../providers/LoadingProvider.tsx';
 import {
   AlertSeverity,
@@ -60,6 +67,7 @@ const Accounts = () => {
     page: 0,
     pageSize: 20,
   });
+  const [showInactive, setShowInactive] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [actionableAccount, setActionableAccount] = useState<Account | null>(
@@ -83,6 +91,7 @@ const Accounts = () => {
     page_size: paginationModel.pageSize,
     search: searchQuery || undefined,
     types: tabTypes[selectedTab],
+    include_inactive: showInactive,
   });
   const accounts = getAccountsRequest.data?.results ?? [];
 
@@ -284,17 +293,39 @@ const Accounts = () => {
           subtitle={t('accounts.strapLine')}
         />
       </Box>
-      <Button
-        variant="contained"
-        color="primary"
-        sx={{ mb: 2 }}
-        startIcon={<AddCircleOutline />}
-        onClick={() => {
-          setAddEditDialogOpen(true);
-        }}
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={1}
+        alignItems={{ xs: 'stretch', sm: 'center' }}
+        flexWrap="wrap"
+        mb={2}
       >
-        {t('accounts.addAccount')}
-      </Button>
+        <Button
+          variant="contained"
+          color="primary"
+          startIcon={<AddCircleOutline />}
+          onClick={() => {
+            setAddEditDialogOpen(true);
+          }}
+        >
+          {t('accounts.addAccount')}
+        </Button>
+        <FormGroup sx={{ m: 0 }}>
+          <FormControlLabel
+            sx={{ m: 0 }}
+            control={
+              <Checkbox
+                checked={showInactive}
+                onChange={(_, checked) => {
+                  setShowInactive(checked);
+                  setPaginationModel((model) => ({ ...model, page: 0 }));
+                }}
+              />
+            }
+            label={t('accounts.showInactive')}
+          />
+        </FormGroup>
+      </Stack>
       <Grid container spacing={2}>
         <Grid
           size={{

@@ -366,6 +366,7 @@
     "demoShortcutCredentials": "Username: demo / Password: demo"
   },
   "accounts": {
+    "showInactive": "Show inactive accounts",
     "accounts": "Accounts",
     "strapLine": "It all starts here",
     "addAccount": "Add Account",

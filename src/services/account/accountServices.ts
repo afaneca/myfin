@@ -9,6 +9,7 @@ const getAccounts = () => {
 export type AccountPageRequest = {
   page: number;
   page_size: number;
+  include_inactive: boolean;
   search?: string;
   types?: AccountType[];
 };
