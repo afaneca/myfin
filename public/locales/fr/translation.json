@@ -1740,6 +1740,11 @@
       "title": "ETF, actions et crypto au prix du marché",
       "body": "Associez un ETF, une action ou une crypto à son symbole Yahoo Finance, et MyFin le valorise chaque jour au prix du marché multiplié par vos unités. Remplissez les mois passés en une fois depuis l'historique de valeur. Une valeur saisie manuellement a toujours la priorité. Modifiez un actif pour l'activer.",
       "cta": "Voir les actifs"
+    },
+    "followAssetValue": {
+      "title": "Des comptes d’investissement qui suivent vos actifs",
+      "body": "Choisissez les actifs d’un compte d’investissement, et MyFin indique quand son solde ne correspond plus à leur valeur. Un clic ajoute la différence comme transaction. Ces transactions vont dans la nouvelle catégorie Variations de marché : les hausses et baisses du marché ne comptent plus comme revenus ou dépenses dans les budgets, les statistiques et la vue par année. Modifiez un compte d’investissement pour l’activer.",
+      "cta": "Aller aux comptes"
     }
   }
 }

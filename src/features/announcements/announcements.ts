@@ -59,6 +59,15 @@ const entries: Announcement[] = [
     tag: 'new',
     route: '/invest/assets',
   },
+  {
+    id: 6,
+    key: 'followAssetValue',
+    date: '2026-12-30',
+    version: '10.15.0',
+    tag: 'new',
+    image: '/announcements/follow-asset-value.webp',
+    route: '/accounts',
+  },
 ];
 
 /** Every announcement, newest first. */
