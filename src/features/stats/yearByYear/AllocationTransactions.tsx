@@ -42,8 +42,6 @@ export default function AllocationTransactions({
   const [editing, setEditing] = useState<Transaction | null>(null);
   const { kind, id } = selection;
   const byAccount = kind === 'savings' || kind === 'investments';
-  // A whole kind other than income is opened from remaining cash, which subtracts it.
-  const displaySign = id === undefined && kind !== 'income' ? -1 : 1;
   const pageSize = 10;
   const { data, isError } = useAllocationTransactions({
     year,
@@ -91,9 +89,7 @@ export default function AllocationTransactions({
             <Typography color="text.secondary">
               {t('allocation.filteredTotal')}
             </Typography>
-            <Typography variant="h6">
-              {formatMoney(data.total * displaySign)}
-            </Typography>
+            <Typography variant="h6">{formatMoney(data.total)}</Typography>
           </Stack>
           {!data.count ? (
             <Typography color="text.secondary">
@@ -162,7 +158,7 @@ export default function AllocationTransactions({
                             component="span"
                             color={
                               byAccount
-                                ? row.signed_amount * displaySign < 0
+                                ? row.signed_amount < 0
                                   ? 'error.main'
                                   : 'success.main'
                                 : 'text.primary'
@@ -170,10 +166,8 @@ export default function AllocationTransactions({
                             fontWeight={500}
                             variant="body2"
                           >
-                            {byAccount && row.signed_amount * displaySign > 0
-                              ? '+'
-                              : ''}
-                            {formatMoney(row.signed_amount * displaySign)}
+                            {byAccount && row.signed_amount > 0 ? '+' : ''}
+                            {formatMoney(row.signed_amount)}
                           </Typography>
                         </Box>
                       </TableCell>
