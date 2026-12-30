@@ -177,6 +177,8 @@ export type InvestAsset = {
   type: AssetType;
   units: number;
   withdrawn_amount: number;
+  /** The investment account that follows this asset's value, if any */
+  account_id?: bigint | null;
 };
 
 export type AssetDistributionItem = {

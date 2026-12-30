@@ -404,7 +404,50 @@
     "deleteAccountModalSubtitle": "Are you sure you want to delete this account?",
     "deleteAccountModalAlert": "This action is irreversible!",
     "accountSuccessfullyDeleted": "Account successfully deleted!",
-    "excludeFromBudgetsTooltip": "All transfer transactions that have this specific account marked as the recipient will be treated as an expense when it comes to budget calculations and analysis. As a generic rule of thumb, you should toggle this attribute on for all your credit cards and loan accounts."
+    "excludeFromBudgetsTooltip": "All transfer transactions that have this specific account marked as the recipient will be treated as an expense when it comes to budget calculations and analysis. As a generic rule of thumb, you should toggle this attribute on for all your credit cards and loan accounts.",
+    "assetValue": {
+      "categoryName": "Market changes",
+      "defaultDescription": "Value update",
+      "syncTooltip": "Update to asset value",
+      "toUpdate": "{{amount}} to update",
+      "followTitle": "Follow the value of my assets",
+      "followHint": "Keep the balance in line with your investments",
+      "followTooltipStep1": "1. Pick the assets this account holds.",
+      "followTooltipStep2": "2. The accounts list shows when the balance no longer matches their value.",
+      "followTooltipStep3": "3. Press <icon /> on the account to add the difference as a transaction.",
+      "followTooltipEnd": "These transactions go to the {{category}} category, so they don't count as income or expenses.",
+      "assetsField": "Assets in this account",
+      "assetsPlaceholder": "Search assets",
+      "totalValue": "Total value: {{value}}",
+      "inAnotherAccount": "Already in another account",
+      "noAssets": "No assets found",
+      "moveRowTitle": "Move older updates here",
+      "moveRowHint": "Value changes you already added to this account by hand",
+      "moveRowButton": "Choose",
+      "confirmTitle": "Update {{account}} to asset value",
+      "accountBalance": "Account balance",
+      "valueFor": "Value for {{month}}",
+      "wentUp": "Value went up by",
+      "wentDown": "Value went down by",
+      "noteGain": "Adds {{amount}} to {{account}}. You can edit or delete it later.",
+      "noteLoss": "Takes {{amount}} from {{account}}. You can edit or delete it later.",
+      "addButton": "Add {{amount}}",
+      "outdatedValue": "{{asset}}'s last value is from {{month}}. Update it first for a correct difference.",
+      "upToDate": "The balance already matches the value of the assets.",
+      "differenceChanged": "The value of the assets changed in the meantime. Check the new difference.",
+      "moveTitle": "Move older updates to {{category}}",
+      "fromCategory": "From category",
+      "descriptionContains": "Description contains",
+      "foundAllSelected_one": "1 found in {{account}}, selected",
+      "foundAllSelected_other": "{{count}} found in {{account}}, all selected",
+      "foundSomeSelected": "{{selected}} of {{count}} found in {{account}} selected",
+      "yearRange": "{{from}} to {{to}}",
+      "moveButton_one": "Move 1 transaction",
+      "moveButton_other": "Move {{count}} transactions",
+      "moved_one": "1 transaction moved",
+      "moved_other": "{{count}} transactions moved",
+      "noneFound": "No transactions match in {{account}}."
+    }
   },
   "categories": {
     "categories": "Category",
@@ -426,7 +469,9 @@
     "categorySuccessfullyAdded": "Category successfully added!",
     "editCategoryModalTitle": "Edit category",
     "categorySuccessfullyUpdated": "Category successfully updated!",
-    "excludeFromBudgetsTooltip": "Exclude all transactions associated with this category from budget calculations"
+    "excludeFromBudgetsTooltip": "Exclude all transactions associated with this category from budget calculations",
+    "marketChangesNote": "MyFin puts here the transactions that keep your accounts in line with your investments. Its amounts are not counted as income or expenses, so budgets, stats and Year by Year leave them out. Balances and net worth still include them. You can rename it, but not delete it.",
+    "marketChangesLockedDelete": "MyFin uses this category to keep your investment accounts in line with their assets, so it can't be deleted."
   },
   "entities": {
     "entities": "Entities",
@@ -1441,22 +1486,24 @@
     "uncategorized": "Uncategorized",
     "explain": "How this is calculated",
     "help": {
-      "income": "All recorded income on any account, including uncategorized transactions.",
-      "spending": "All expenses on any account. Transfers between accounts are excluded.",
+      "income": "All recorded income on any account, including uncategorized transactions. Rises in market value are excluded.",
+      "spending": "All expenses on any account. Transfers between accounts and falls in market value are excluded.",
       "savings": "Transfers into savings accounts and income recorded on them, such as interest, less withdrawals and expenses recorded on them. Transfers between savings accounts cancel out.",
-      "investments": "Transfers into investment accounts and income recorded on them, such as dividends, less withdrawals and expenses recorded on them, such as fees. Categories excluded from budgets are included. Transfers between investment accounts and market returns are excluded.",
+      "investments": "Transfers into investment accounts and income recorded on them, such as dividends, less withdrawals and expenses recorded on them, such as fees. Categories excluded from budgets are included. Transfers between investment accounts and rises and falls in market value are excluded.",
       "remaining": "Income less spending and the money added to savings and investments. A negative amount represents cash used."
     },
     "tooltips": {
-      "spending": "All expenses on any account. Transfers between accounts aren’t counted.",
+      "spending": "All expenses on any account, except falls in market value. Transfers between accounts aren’t counted.",
       "savings": "Money moved into savings accounts and interest earned there, less what you took out.",
-      "investments": "Money moved into investment accounts and dividends earned there, less withdrawals and fees. Market gains aren’t counted.",
+      "investments": "Money moved into investment accounts and dividends earned there, less withdrawals and fees. Rises and falls in market value aren’t counted.",
       "allocated": "To savings plus to investments.",
       "remaining": "Income left after spending and what you added to savings and investments. It stays in your other accounts.",
       "rate": "Share of income you didn’t spend, whether you moved it to savings and investments or left it as cash.",
       "transferRate": "Share of income you added to savings and investments. It’s lower than the savings rate when unspent money stays as cash.",
       "saved": "Income less spending."
-    }
+    },
+    "marketChangesLeftOut": "Market changes left out: {{amount}}",
+    "marketChangesTooltip": "Rises and falls in the value of your investments. They are not money you earned or spent, so they are left out here."
   },
   "stats": {
     "stats": "Stats",

@@ -16,6 +16,7 @@ import {
 import type { CategoryIconKey } from './categoryIcons.tsx';
 import TextField from '@mui/material/TextField';
 import {
+  Alert,
   Checkbox,
   ListItemIcon,
   MenuItem,
@@ -37,6 +38,7 @@ import {
   RemoveCircle,
   RemoveCircleOutline,
   Send,
+  TrendingUp,
   Undo,
 } from '@mui/icons-material';
 import DialogTitle from '@mui/material/DialogTitle';
@@ -55,6 +57,8 @@ type Props = {
 
 const AddEditCategoryDialog = (props: Props) => {
   const isEditForm = props.category !== null;
+  // Managed by MyFin: always out of budgets, and it can be renamed but not deleted
+  const isManaged = Boolean(props.category?.system_key);
 
   const { t } = useTranslation();
   const loader = useLoading();
@@ -331,7 +335,8 @@ const AddEditCategoryDialog = (props: Props) => {
                     checkedIcon={<RemoveCircle />}
                   />
                 }
-                checked={excludeFromBudgetsValue}
+                checked={excludeFromBudgetsValue || isManaged}
+                disabled={isManaged}
                 label={t('common.excludeFromBudgets')}
                 name="exclude_from_budgets"
                 onChange={(_e, checked) => setExcludeFromBudgetsValue(checked)}
@@ -389,6 +394,11 @@ const AddEditCategoryDialog = (props: Props) => {
                 ),
               }}
             />
+            {isManaged && (
+              <Alert severity="info" icon={<TrendingUp />} sx={{ mt: 1 }}>
+                {t('categories.marketChangesNote')}
+              </Alert>
+            )}
           </Grid>
         </Grid>
       </DialogContent>

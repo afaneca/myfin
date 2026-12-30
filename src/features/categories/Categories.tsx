@@ -20,6 +20,7 @@ import { GridColDef } from '@mui/x-data-grid';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
 import { AddCircleOutline, Delete, Edit, Search } from '@mui/icons-material';
 import Box from '@mui/material/Box';
 import PageHeader from '../../components/PageHeader.tsx';
@@ -181,16 +182,27 @@ const Categories = () => {
           >
             <Edit fontSize="medium" color="action" />
           </IconButton>
-          <IconButton
-            aria-label={t('common.delete')}
-            onClick={(event) => {
-              event.stopPropagation();
-              setActionableCategory(params.value);
-              setRemoveDialogOpen(true);
-            }}
-          >
-            <Delete fontSize="medium" color="action" />
-          </IconButton>
+          {params.value.system_key ? (
+            <Tooltip title={t('categories.marketChangesLockedDelete')}>
+              {/* A disabled button gets no events, so the span shows the tooltip */}
+              <span>
+                <IconButton aria-label={t('common.delete')} disabled>
+                  <Delete fontSize="medium" />
+                </IconButton>
+              </span>
+            </Tooltip>
+          ) : (
+            <IconButton
+              aria-label={t('common.delete')}
+              onClick={(event) => {
+                event.stopPropagation();
+                setActionableCategory(params.value);
+                setRemoveDialogOpen(true);
+              }}
+            >
+              <Delete fontSize="medium" color="action" />
+            </IconButton>
+          )}
         </Stack>
       ),
     },

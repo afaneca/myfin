@@ -3,6 +3,8 @@ import AccountServices, {
   AccountPageRequest,
   AddAccountRequest,
   EditAccountRequest,
+  OlderAssetValueUpdatesFilter,
+  UpdateToAssetValueRequest,
 } from './accountServices.ts';
 import { queryClient } from '../../data/react-query.ts';
 import { QUERY_KEY_GET_BUDGET_MATRIX } from '../budget/budgetHooks.ts';
@@ -88,6 +90,83 @@ export function useEditAccount() {
 
   return useMutation({
     mutationFn: editAccount,
+  });
+}
+
+const QUERY_KEY_GET_ACCOUNT_ASSET_VALUE = 'QUERY_KEY_GET_ACCOUNT_ASSET_VALUE';
+const QUERY_KEY_GET_OLDER_ASSET_VALUE_UPDATES =
+  'QUERY_KEY_GET_OLDER_ASSET_VALUE_UPDATES';
+
+/** The balance, each linked asset's value and the difference, read fresh for the update dialog. */
+export function useGetAccountAssetValue(accountId: bigint | null) {
+  return useQuery({
+    queryKey: [QUERY_KEY_GET_ACCOUNT_ASSET_VALUE, accountId?.toString()],
+    queryFn: async () =>
+      (await AccountServices.getAccountAssetValue(accountId as bigint)).data,
+    enabled: accountId != null,
+    gcTime: 0,
+  });
+}
+
+/** A new transaction changes balances, budgets and stats, so every cached screen is refreshed. */
+function useRefreshEverything() {
+  const accountsOptions = useAccountsQueryOptions();
+  return () => {
+    void queryClient.invalidateQueries();
+    // The totals in the top bar come from the full account list, which the paged table doesn't mount.
+    void queryClient.prefetchQuery(accountsOptions);
+  };
+}
+
+export function useUpdateToAssetValue() {
+  const refreshEverything = useRefreshEverything();
+  return useMutation({
+    mutationFn: async (request: UpdateToAssetValueRequest) =>
+      (await AccountServices.updateToAssetValue(request)).data,
+    onSuccess: refreshEverything,
+  });
+}
+
+export function useGetOlderAssetValueUpdates(
+  accountId: bigint | null,
+  filter: OlderAssetValueUpdatesFilter,
+) {
+  return useQuery({
+    queryKey: [
+      QUERY_KEY_GET_OLDER_ASSET_VALUE_UPDATES,
+      accountId?.toString(),
+      filter.category_id?.toString(),
+      filter.description,
+    ],
+    queryFn: async () =>
+      (
+        await AccountServices.getOlderAssetValueUpdates(
+          accountId as bigint,
+          filter,
+        )
+      ).data,
+    enabled: accountId != null,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useMoveOlderAssetValueUpdates() {
+  const refreshEverything = useRefreshEverything();
+  return useMutation({
+    mutationFn: async ({
+      accountId,
+      transactionIds,
+    }: {
+      accountId: bigint;
+      transactionIds: bigint[];
+    }) =>
+      (
+        await AccountServices.moveOlderAssetValueUpdates(
+          accountId,
+          transactionIds,
+        )
+      ).data,
+    onSuccess: refreshEverything,
   });
 }
 

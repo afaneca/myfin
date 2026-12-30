@@ -16,7 +16,11 @@ export type Category = {
   status: CategoryStatus;
   type: string;
   users_user_id: bigint;
+  /** Set on categories MyFin manages, which can be renamed but not deleted */
+  system_key?: string | null;
 };
+
+export const MARKET_CHANGES_SYSTEM_KEY = 'market_changes';
 
 const getCategories = () => {
   return axios.get<Category[]>(`/cats`);

@@ -28,7 +28,14 @@ import {
 } from '../../services/auth/authServices.ts';
 import { GridColDef } from '@mui/x-data-grid';
 import IconButton from '@mui/material/IconButton';
-import { AddCircleOutline, Delete, Edit, Search } from '@mui/icons-material';
+import {
+  AddCircleOutline,
+  Delete,
+  Edit,
+  Search,
+  Sync,
+} from '@mui/icons-material';
+import Tooltip from '@mui/material/Tooltip';
 import Stack from '@mui/material/Stack';
 import Chip from '@mui/material/Chip';
 import Button from '@mui/material/Button';
@@ -40,7 +47,11 @@ import { debounce } from 'lodash';
 import MyFinTable from '../../components/MyFinTable.tsx';
 import AccountIconBadge from '../../services/account/AccountIconBadge.tsx';
 import Typography from '@mui/material/Typography';
-import { useFormatStringAsCurrency } from '../../utils/textHooks.ts';
+import {
+  useFormatNumberAsCurrency,
+  useFormatStringAsCurrency,
+} from '../../utils/textHooks.ts';
+import UpdateToAssetValueDialog from './assetValue/UpdateToAssetValueDialog.tsx';
 
 const tabTypes = [
   undefined,
@@ -76,6 +87,10 @@ const Accounts = () => {
   const [isRemoveDialogOpen, setRemoveDialogOpen] = useState(false);
   const [isAddEditAccountDialogOpen, setAddEditDialogOpen] = useState(false);
   const formatStringAsCurrency = useFormatStringAsCurrency();
+  const formatNumberAsCurrency = useFormatNumberAsCurrency();
+  const [updatingAccountId, setUpdatingAccountId] = useState<bigint | null>(
+    null,
+  );
   const debouncedSearchQuery = useMemo(
     () =>
       debounce((value: string) => {
@@ -94,6 +109,9 @@ const Accounts = () => {
     include_inactive: showInactive,
   });
   const accounts = getAccountsRequest.data?.results ?? [];
+  const anyFollowsAssets = accounts.some(
+    (account) => account.follows_asset_value,
+  );
 
   // Loading
   useEffect(() => {
@@ -133,7 +151,12 @@ const Accounts = () => {
       colorGradient: account.color_gradient,
     },
     name: { name: account.name, status: account.status, type: account.type },
-    balance: account.balance,
+    balance: {
+      balance: account.balance,
+      difference: account.follows_asset_value
+        ? (account.asset_value_difference ?? 0)
+        : 0,
+    },
     status: account.status,
     actions: account,
   }));
@@ -185,12 +208,31 @@ const Accounts = () => {
       width: 200,
       editable: false,
       sortable: false,
-      renderCell: (params) => (
-        <Chip
-          variant="outlined"
-          label={formatStringAsCurrency.invoke(params.value)}
-        />
-      ),
+      renderCell: (params) => {
+        const difference: number = params.value.difference;
+        return (
+          <Stack justifyContent="center" alignItems="flex-start" height="100%">
+            <Chip
+              variant="outlined"
+              label={formatStringAsCurrency.invoke(params.value.balance)}
+            />
+            {difference !== 0 && (
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                mt={0.25}
+                ml={1}
+              >
+                {t('accounts.assetValue.toUpdate', {
+                  amount:
+                    (difference > 0 ? '+' : '−') +
+                    formatNumberAsCurrency.invoke(Math.abs(difference)),
+                })}
+              </Typography>
+            )}
+          </Stack>
+        );
+      },
     },
     {
       field: 'status',
@@ -217,11 +259,27 @@ const Accounts = () => {
     {
       field: 'actions',
       headerName: t('common.actions'),
-      minWidth: 100,
+      minWidth: anyFollowsAssets ? 140 : 100,
       editable: false,
       sortable: false,
       renderCell: (params) => (
         <Stack direction="row" gap={0}>
+          {params.value.follows_asset_value ? (
+            <Tooltip title={t('accounts.assetValue.syncTooltip')}>
+              <IconButton
+                aria-label={t('accounts.assetValue.syncTooltip')}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setUpdatingAccountId(params.value.account_id);
+                }}
+              >
+                <Sync fontSize="medium" color="action" />
+              </IconButton>
+            </Tooltip>
+          ) : (
+            // Keeps edit and delete lined up with the rows that have a sync button
+            anyFollowsAssets && <Box width={40} flexShrink={0} />
+          )}
           <IconButton
             aria-label={t('common.edit')}
             onClick={() => {
@@ -272,6 +330,12 @@ const Accounts = () => {
           onPositiveClick={() => setAddEditDialogOpen(false)}
           onNegativeClick={() => setAddEditDialogOpen(false)}
           account={actionableAccount}
+        />
+      )}
+      {updatingAccountId != null && (
+        <UpdateToAssetValueDialog
+          accountId={updatingAccountId}
+          onClose={() => setUpdatingAccountId(null)}
         />
       )}
       {isRemoveDialogOpen && (

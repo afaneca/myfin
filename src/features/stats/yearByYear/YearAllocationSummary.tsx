@@ -27,6 +27,7 @@ import {
   SavingsOutlined,
   ShoppingBagOutlined,
   TrendingUp,
+  ShowChart,
 } from '@mui/icons-material';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks';
 import type {
@@ -235,6 +236,22 @@ export default function YearAllocationSummary({
         {t('allocation.allocated', { value: formatMoney(data.allocated) })}
         {income > 0 && ' (' + shareOfIncome(data.allocated) + ')'}
       </Typography>
+      {Boolean(data.market_changes) && (
+        <Typography
+          mt={0.5}
+          variant="body2"
+          color="text.secondary"
+          sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+        >
+          <ShowChart fontSize="small" />
+          {t('allocation.marketChangesLeftOut', {
+            amount:
+              ((data.market_changes ?? 0) > 0 ? '+' : '') +
+              formatMoney(data.market_changes ?? 0),
+          })}
+          <InfoTooltip title={t('allocation.marketChangesTooltip')} />
+        </Typography>
+      )}
       <Dialog
         open={detail !== null}
         onClose={close}
