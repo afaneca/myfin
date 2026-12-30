@@ -44,6 +44,8 @@ import {
   useAddAccount,
   useEditAccount,
 } from '../../services/account/accountHooks.ts';
+import FollowAssetValueBox from './assetValue/FollowAssetValueBox.tsx';
+import MoveOlderUpdatesDialog from './assetValue/MoveOlderUpdatesDialog.tsx';
 
 type Props = {
   isOpen: boolean;
@@ -81,6 +83,21 @@ const AddEditAccountDialog = (props: Props) => {
     props.account?.type || '',
   );
   const typeOptions = Object.values(AccountType);
+  const [followsAssetValue, setFollowsAssetValue] = useState(
+    props.account?.follows_asset_value == true,
+  );
+  const [assetIds, setAssetIds] = useState<bigint[]>(
+    props.account?.linked_assets?.map((asset) => asset.asset_id) ?? [],
+  );
+  const [isMoveDialogOpen, setMoveDialogOpen] = useState(false);
+  const isInvestment = typeValue === AccountType.Investing;
+  // Only investment accounts follow assets; the API unlinks them when the type changes
+  const assetLinks = isInvestment
+    ? {
+        follows_asset_value: followsAssetValue,
+        asset_ids: followsAssetValue ? assetIds : undefined,
+      }
+    : {};
 
   // Loading
   useEffect(() => {
@@ -227,6 +244,7 @@ const AddEditAccountDialog = (props: Props) => {
                 new_description: descriptionValue,
                 exclude_from_budgets: excludeFromBudgetsValue,
                 color_gradient: colorValue as ColorGradient,
+                ...assetLinks,
               });
             } else {
               // Create
@@ -237,6 +255,7 @@ const AddEditAccountDialog = (props: Props) => {
                 description: descriptionValue,
                 exclude_from_budgets: excludeFromBudgetsValue,
                 color_gradient: colorValue as ColorGradient,
+                ...assetLinks,
               });
             }
           },
@@ -390,9 +409,28 @@ const AddEditAccountDialog = (props: Props) => {
                 }}
               />
             </Grid>
+            {isInvestment && (
+              <Grid size={12}>
+                <FollowAssetValueBox
+                  accountId={props.account?.account_id ?? null}
+                  enabled={followsAssetValue}
+                  onEnabledChange={setFollowsAssetValue}
+                  assetIds={assetIds}
+                  onAssetIdsChange={setAssetIds}
+                  onMoveOlderUpdates={() => setMoveDialogOpen(true)}
+                />
+              </Grid>
+            )}
           </Grid>
         </Grid>
       </DialogContent>
+      {isMoveDialogOpen && props.account && (
+        <MoveOlderUpdatesDialog
+          accountId={props.account.account_id}
+          accountName={props.account.name}
+          onClose={() => setMoveDialogOpen(false)}
+        />
+      )}
       <DialogActions sx={{ pr: 3 }}>
         <Button
           variant="outlined"

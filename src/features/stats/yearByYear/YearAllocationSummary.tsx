@@ -27,12 +27,14 @@ import {
   SavingsOutlined,
   ShoppingBagOutlined,
   TrendingUp,
+  ShowChart,
 } from '@mui/icons-material';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks';
 import type {
   AllocationKind,
   YearAllocation,
 } from '../../../services/stats/statServices';
+import InfoTooltip from './InfoTooltip';
 import AllocationTransactions, {
   type Selection,
 } from './AllocationTransactions';
@@ -153,7 +155,8 @@ export default function YearAllocationSummary({
           />
         )}
         <Typography variant="body2" sx={{ ml: { sm: 'auto' } }}>
-          {t('allocation.rate')}{' '}
+          {t('allocation.rate')}
+          <InfoTooltip title={t('allocation.tooltips.rate')} />{' '}
           <Box
             component="strong"
             color={data.saved < 0 ? colors.spending : colors.savings}
@@ -198,6 +201,10 @@ export default function YearAllocationSummary({
               />
               <Typography variant="body2" fontWeight={500}>
                 {label(kind)}
+                <InfoTooltip
+                  title={t('allocation.tooltips.' + kind)}
+                  focusable={false}
+                />
               </Typography>
               <ChevronRight
                 sx={{ ml: 'auto', fontSize: 18, color: 'text.secondary' }}
@@ -229,6 +236,22 @@ export default function YearAllocationSummary({
         {t('allocation.allocated', { value: formatMoney(data.allocated) })}
         {income > 0 && ' (' + shareOfIncome(data.allocated) + ')'}
       </Typography>
+      {Boolean(data.market_changes) && (
+        <Typography
+          mt={0.5}
+          variant="body2"
+          color="text.secondary"
+          sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+        >
+          <ShowChart fontSize="small" />
+          {t('allocation.marketChangesLeftOut', {
+            amount:
+              ((data.market_changes ?? 0) > 0 ? '+' : '') +
+              formatMoney(data.market_changes ?? 0),
+          })}
+          <InfoTooltip title={t('allocation.marketChangesTooltip')} />
+        </Typography>
+      )}
       <Dialog
         open={detail !== null}
         onClose={close}

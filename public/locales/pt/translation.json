@@ -404,7 +404,50 @@
     "deleteAccountModalSubtitle": "Tem a certeza de que pretende remover esta conta?",
     "deleteAccountModalAlert": "Esta ação é irreversível!",
     "accountSuccessfullyDeleted": "Conta removida com sucesso!",
-    "excludeFromBudgetsTooltip": "Todas as transferências realizadas para esta conta serão tratadas como despesas no que diz respeito a cálculos orçamentais e análises. Como regra geral, deve ativar este atributo para todos os seus cartões de crédito e empréstimos."
+    "excludeFromBudgetsTooltip": "Todas as transferências realizadas para esta conta serão tratadas como despesas no que diz respeito a cálculos orçamentais e análises. Como regra geral, deve ativar este atributo para todos os seus cartões de crédito e empréstimos.",
+    "assetValue": {
+      "categoryName": "Variações de mercado",
+      "defaultDescription": "Atualização de valor",
+      "syncTooltip": "Atualizar para o valor dos ativos",
+      "toUpdate": "{{amount}} por atualizar",
+      "followTitle": "Acompanhar o valor dos meus ativos",
+      "followHint": "Mantenha o saldo alinhado com os seus investimentos",
+      "followTooltipStep1": "1. Escolha os ativos desta conta.",
+      "followTooltipStep2": "2. A lista de contas mostra quando o saldo deixa de corresponder ao valor deles.",
+      "followTooltipStep3": "3. Prima <icon /> na conta para adicionar a diferença como transação.",
+      "followTooltipEnd": "Estas transações vão para a categoria {{category}}, por isso não contam como rendimentos nem despesas.",
+      "assetsField": "Ativos nesta conta",
+      "assetsPlaceholder": "Pesquisar ativos",
+      "totalValue": "Valor total: {{value}}",
+      "inAnotherAccount": "Já está noutra conta",
+      "noAssets": "Nenhum ativo encontrado",
+      "moveRowTitle": "Mover atualizações antigas para aqui",
+      "moveRowHint": "Variações de valor que já adicionou manualmente a esta conta",
+      "moveRowButton": "Escolher",
+      "confirmTitle": "Atualizar {{account}} para o valor dos ativos",
+      "accountBalance": "Saldo da conta",
+      "valueFor": "Valor de {{month}}",
+      "wentUp": "O valor subiu",
+      "wentDown": "O valor desceu",
+      "noteGain": "Adiciona {{amount}} a {{account}}. Pode editar ou eliminar mais tarde.",
+      "noteLoss": "Retira {{amount}} de {{account}}. Pode editar ou eliminar mais tarde.",
+      "addButton": "Adicionar {{amount}}",
+      "outdatedValue": "O último valor de {{asset}} é de {{month}}. Atualize-o primeiro para obter a diferença correta.",
+      "upToDate": "O saldo já corresponde ao valor dos ativos.",
+      "differenceChanged": "O valor dos ativos mudou entretanto. Verifique a nova diferença.",
+      "moveTitle": "Mover atualizações antigas para {{category}}",
+      "fromCategory": "Da categoria",
+      "descriptionContains": "Descrição contém",
+      "foundAllSelected_one": "1 encontrada em {{account}}, selecionada",
+      "foundAllSelected_other": "{{count}} encontradas em {{account}}, todas selecionadas",
+      "foundSomeSelected": "{{selected}} de {{count}} encontradas em {{account}} selecionadas",
+      "yearRange": "{{from}} a {{to}}",
+      "moveButton_one": "Mover 1 transação",
+      "moveButton_other": "Mover {{count}} transações",
+      "moved_one": "1 transação movida",
+      "moved_other": "{{count}} transações movidas",
+      "noneFound": "Nenhuma transação corresponde em {{account}}."
+    }
   },
   "categories": {
     "categories": "Categorias",
@@ -426,7 +469,9 @@
     "categorySuccessfullyAdded": "Categoria adicionada com sucesso!",
     "editCategoryModalTitle": "Editar categoria",
     "categorySuccessfullyUpdated": "Categoria atualizada com sucesso!",
-    "excludeFromBudgetsTooltip": "Excluir todas as transações associadas a esta categoria dos cálculos orçamentais"
+    "excludeFromBudgetsTooltip": "Excluir todas as transações associadas a esta categoria dos cálculos orçamentais",
+    "marketChangesNote": "O MyFin coloca aqui as transações que mantêm as suas contas alinhadas com os investimentos. Os valores não contam como rendimentos nem despesas, por isso ficam fora dos orçamentos, das estatísticas e do Ano-A-Ano. Os saldos e o património continuam a incluí-los. Pode mudar o nome da categoria, mas não eliminá-la.",
+    "marketChangesLockedDelete": "O MyFin usa esta categoria para manter as suas contas de investimento alinhadas com os ativos, por isso não pode ser eliminada."
   },
   "entities": {
     "entities": "Entidades",
@@ -1442,12 +1487,24 @@
     "uncategorized": "Sem categoria",
     "explain": "Como é calculado",
     "help": {
-      "income": "Todos os rendimentos registados, em qualquer conta, incluindo os que não têm categoria.",
-      "spending": "Todas as despesas, em qualquer conta, excluindo transferências entre contas.",
+      "income": "Todos os rendimentos registados, em qualquer conta, incluindo os que não têm categoria. Exclui subidas do valor de mercado.",
+      "spending": "Todas as despesas, em qualquer conta, excluindo transferências entre contas e descidas do valor de mercado.",
       "savings": "Transferências para contas poupança e rendimentos registados nelas, como juros, menos levantamentos e despesas registadas nelas. As transferências entre contas poupança anulam-se.",
-      "investments": "Transferências para contas de investimento e rendimentos registados nelas, como dividendos, menos levantamentos e despesas registadas nelas, como comissões. Inclui categorias excluídas dos orçamentos. Exclui transferências entre contas de investimento e variações de mercado.",
+      "investments": "Transferências para contas de investimento e rendimentos registados nelas, como dividendos, menos levantamentos e despesas registadas nelas, como comissões. Inclui categorias excluídas dos orçamentos. Exclui transferências entre contas de investimento e subidas e descidas do valor de mercado.",
       "remaining": "Rendimentos menos despesas e o que foi adicionado à poupança e ao investimento. Um valor negativo indica que foi utilizado dinheiro de períodos anteriores."
-    }
+    },
+    "tooltips": {
+      "spending": "Todas as despesas, em qualquer conta, exceto descidas do valor de mercado. As transferências entre contas não contam.",
+      "savings": "Dinheiro transferido para contas poupança e juros recebidos nelas, menos o que levantou.",
+      "investments": "Dinheiro transferido para contas de investimento e dividendos recebidos nelas, menos levantamentos e comissões. As subidas e descidas do valor de mercado não contam.",
+      "allocated": "Para poupança mais para investimento.",
+      "remaining": "Rendimentos que sobraram depois das despesas e do que foi adicionado à poupança e ao investimento. Fica nas suas outras contas.",
+      "rate": "Parte dos rendimentos que não gastou, quer a tenha transferido para poupança e investimento quer a tenha deixado em dinheiro.",
+      "transferRate": "Parte dos rendimentos adicionada à poupança e ao investimento. É mais baixa do que a taxa de poupança quando o dinheiro não gasto fica nas outras contas.",
+      "saved": "Rendimentos menos despesas."
+    },
+    "marketChangesLeftOut": "Variações de mercado excluídas: {{amount}}",
+    "marketChangesTooltip": "Subidas e descidas no valor dos seus investimentos. Não é dinheiro que ganhou ou gastou, por isso não é incluído aqui."
   },
   "stats": {
     "stats": "Estatísticas",
@@ -1723,6 +1780,11 @@
       "title": "ETFs, ações e cripto ao preço de mercado",
       "body": "Associe um ETF, ação ou cripto ao seu símbolo no Yahoo Finance, e o MyFin valoriza-o todos os dias pelo preço de mercado vezes as suas unidades. Preencha os meses anteriores de uma vez a partir do histórico de valor. Um valor inserido manualmente prevalece sempre. Edite um ativo para ativar.",
       "cta": "Ir para ativos"
+    },
+    "followAssetValue": {
+      "title": "Contas de investimento que acompanham os seus ativos",
+      "body": "Escolha os ativos de uma conta de investimento e o MyFin mostra quando o saldo deixa de corresponder ao valor deles. Com um clique, a diferença é adicionada como transação. Estas transações vão para a nova categoria Variações de mercado, por isso as subidas e descidas do mercado deixam de contar como rendimentos ou despesas nos orçamentos, nas estatísticas e no Ano-A-Ano. Edite uma conta de investimento para ativar.",
+      "cta": "Ir para contas"
     }
   }
 }

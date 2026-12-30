@@ -202,7 +202,13 @@ export type YearAllocation = Record<
     withdrawals: number;
     items: AllocationRow[];
   }
-> & { remaining: number; saved: number; allocated: number };
+> & {
+  remaining: number;
+  saved: number;
+  allocated: number;
+  /** Net Market changes of the year, left out of every figure above */
+  market_changes?: number;
+};
 
 export type YearTotals = Pick<
   YearAllocation,

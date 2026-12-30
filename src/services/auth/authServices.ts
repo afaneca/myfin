@@ -15,6 +15,24 @@ export type Account = {
   status: AccountStatus;
   color_gradient: string;
   balance: number;
+  /** Investment accounts only: the balance is kept in line with these assets' value */
+  follows_asset_value?: boolean;
+  linked_assets?: LinkedAssetValue[];
+  assets_value?: number;
+  /** Assets' value minus the balance: positive for a gain, negative for a loss */
+  asset_value_difference?: number;
+};
+
+export type LinkedAssetValue = {
+  asset_id: bigint;
+  name: string;
+  ticker: string | null;
+  value: number;
+  /** Month (1-12) and year of the asset's last valuation */
+  value_month: number | null;
+  value_year: number | null;
+  /** The last valuation is from before the current month */
+  is_outdated: boolean;
 };
 
 export enum AccountType {

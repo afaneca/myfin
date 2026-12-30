@@ -400,7 +400,50 @@
     "deleteAccountModalSubtitle": "Êtes-vous sûr de vouloir supprimer ce compte ?",
     "deleteAccountModalAlert": "Cette action est irréversible !",
     "accountSuccessfullyDeleted": "Compte supprimé avec succès !",
-    "excludeFromBudgetsTooltip": "Tous les virements ayant ce compte comme destinataire seront traités comme des dépenses dans les calculs budgétaires. En règle générale, activez cette option pour vos cartes de crédit et comptes de prêt."
+    "excludeFromBudgetsTooltip": "Tous les virements ayant ce compte comme destinataire seront traités comme des dépenses dans les calculs budgétaires. En règle générale, activez cette option pour vos cartes de crédit et comptes de prêt.",
+    "assetValue": {
+      "categoryName": "Variations de marché",
+      "defaultDescription": "Mise à jour de la valeur",
+      "syncTooltip": "Mettre à jour selon la valeur des actifs",
+      "toUpdate": "{{amount}} à mettre à jour",
+      "followTitle": "Suivre la valeur de mes actifs",
+      "followHint": "Gardez le solde aligné sur vos investissements",
+      "followTooltipStep1": "1. Choisissez les actifs de ce compte.",
+      "followTooltipStep2": "2. La liste des comptes indique quand le solde ne correspond plus à leur valeur.",
+      "followTooltipStep3": "3. Appuyez sur <icon /> sur le compte pour ajouter la différence comme transaction.",
+      "followTooltipEnd": "Ces transactions vont dans la catégorie {{category}} et ne comptent donc pas comme revenus ou dépenses.",
+      "assetsField": "Actifs de ce compte",
+      "assetsPlaceholder": "Rechercher des actifs",
+      "totalValue": "Valeur totale : {{value}}",
+      "inAnotherAccount": "Déjà dans un autre compte",
+      "noAssets": "Aucun actif trouvé",
+      "moveRowTitle": "Déplacer ici les anciennes mises à jour",
+      "moveRowHint": "Variations de valeur déjà ajoutées à la main sur ce compte",
+      "moveRowButton": "Choisir",
+      "confirmTitle": "Mettre à jour {{account}} selon la valeur des actifs",
+      "accountBalance": "Solde du compte",
+      "valueFor": "Valeur de {{month}}",
+      "wentUp": "La valeur a augmenté de",
+      "wentDown": "La valeur a baissé de",
+      "noteGain": "Ajoute {{amount}} à {{account}}. Vous pourrez modifier ou supprimer cette transaction plus tard.",
+      "noteLoss": "Retire {{amount}} de {{account}}. Vous pourrez modifier ou supprimer cette transaction plus tard.",
+      "addButton": "Ajouter {{amount}}",
+      "outdatedValue": "La dernière valeur de {{asset}} date de {{month}}. Mettez-la d'abord à jour pour obtenir la bonne différence.",
+      "upToDate": "Le solde correspond déjà à la valeur des actifs.",
+      "differenceChanged": "La valeur des actifs a changé entre-temps. Vérifiez la nouvelle différence.",
+      "moveTitle": "Déplacer les anciennes mises à jour vers {{category}}",
+      "fromCategory": "Depuis la catégorie",
+      "descriptionContains": "La description contient",
+      "foundAllSelected_one": "1 trouvée dans {{account}}, sélectionnée",
+      "foundAllSelected_other": "{{count}} trouvées dans {{account}}, toutes sélectionnées",
+      "foundSomeSelected": "{{selected}} sur {{count}} trouvées dans {{account}} sélectionnées",
+      "yearRange": "De {{from}} à {{to}}",
+      "moveButton_one": "Déplacer 1 transaction",
+      "moveButton_other": "Déplacer {{count}} transactions",
+      "moved_one": "1 transaction déplacée",
+      "moved_other": "{{count}} transactions déplacées",
+      "noneFound": "Aucune transaction ne correspond dans {{account}}."
+    }
   },
   "categories": {
     "categories": "Catégories",
@@ -422,7 +465,9 @@
     "categorySuccessfullyAdded": "Catégorie ajoutée avec succès !",
     "editCategoryModalTitle": "Modifier la catégorie",
     "categorySuccessfullyUpdated": "Catégorie mise à jour avec succès !",
-    "excludeFromBudgetsTooltip": "Exclure toutes les transactions de cette catégorie des calculs budgétaires"
+    "excludeFromBudgetsTooltip": "Exclure toutes les transactions de cette catégorie des calculs budgétaires",
+    "marketChangesNote": "MyFin place ici les transactions qui gardent vos comptes alignés sur vos investissements. Leurs montants ne comptent pas comme revenus ou dépenses : les budgets, les statistiques et la vue par année les excluent. Les soldes et le patrimoine net les incluent toujours. Vous pouvez renommer cette catégorie, mais pas la supprimer.",
+    "marketChangesLockedDelete": "MyFin utilise cette catégorie pour garder vos comptes d'investissement alignés sur leurs actifs, elle ne peut donc pas être supprimée."
   },
   "entities": {
     "entities": "Entités",
@@ -1401,12 +1446,24 @@
     "uncategorized": "Sans catégorie",
     "explain": "Détail du calcul",
     "help": {
-      "income": "Tous les revenus enregistrés, sur tous les comptes, y compris ceux sans catégorie.",
-      "spending": "Toutes les dépenses, sur tous les comptes, hors virements entre comptes.",
+      "income": "Tous les revenus enregistrés, sur tous les comptes, y compris ceux sans catégorie. Les hausses de la valeur de marché sont exclues.",
+      "spending": "Toutes les dépenses, sur tous les comptes, hors virements entre comptes et baisses de la valeur de marché.",
       "savings": "Dépôts sur les comptes d’épargne et revenus enregistrés sur ces comptes, comme les intérêts, moins les retraits et les dépenses enregistrées sur ces comptes. Les virements entre comptes d’épargne s’annulent.",
-      "investments": "Dépôts sur les comptes d’investissement et revenus enregistrés sur ces comptes, comme les dividendes, moins les retraits et les dépenses enregistrées sur ces comptes, comme les frais. Les catégories exclues des budgets sont incluses. Les virements entre comptes d’investissement et les variations de marché sont exclus.",
+      "investments": "Dépôts sur les comptes d’investissement et revenus enregistrés sur ces comptes, comme les dividendes, moins les retraits et les dépenses enregistrées sur ces comptes, comme les frais. Les catégories exclues des budgets sont incluses. Les virements entre comptes d’investissement et les hausses et baisses de la valeur de marché sont exclus.",
       "remaining": "Revenus moins dépenses et sommes ajoutées à l’épargne et aux investissements. Un montant négatif indique des liquidités utilisées."
-    }
+    },
+    "tooltips": {
+      "spending": "Toutes les dépenses, sur tous les comptes, sauf les baisses de la valeur de marché. Les virements entre comptes ne sont pas comptés.",
+      "savings": "Sommes virées sur les comptes d’épargne et intérêts gagnés, moins ce que vous avez retiré.",
+      "investments": "Sommes virées sur les comptes d’investissement et dividendes gagnés, moins les retraits et les frais. Les hausses et baisses de la valeur de marché ne sont pas comptées.",
+      "allocated": "Vers l’épargne plus vers les placements.",
+      "remaining": "Revenus restants après les dépenses et les sommes ajoutées à l’épargne et aux placements. Ils restent sur vos autres comptes.",
+      "rate": "Part des revenus non dépensée, qu’elle ait été placée ou laissée en liquidités.",
+      "transferRate": "Part des revenus ajoutée à l’épargne et aux placements. Il est inférieur au taux d’épargne quand l’argent non dépensé reste en liquidités.",
+      "saved": "Revenus moins dépenses."
+    },
+    "marketChangesLeftOut": "Variations de marché exclues : {{amount}}",
+    "marketChangesTooltip": "Hausses et baisses de la valeur de vos investissements. Ce n'est pas de l'argent gagné ou dépensé, donc elles sont exclues ici."
   },
   "stats": {
     "stats": "Statistiques",
@@ -1683,6 +1740,11 @@
       "title": "ETF, actions et crypto au prix du marché",
       "body": "Associez un ETF, une action ou une crypto à son symbole Yahoo Finance, et MyFin le valorise chaque jour au prix du marché multiplié par vos unités. Remplissez les mois passés en une fois depuis l'historique de valeur. Une valeur saisie manuellement a toujours la priorité. Modifiez un actif pour l'activer.",
       "cta": "Voir les actifs"
+    },
+    "followAssetValue": {
+      "title": "Des comptes d’investissement qui suivent vos actifs",
+      "body": "Choisissez les actifs d’un compte d’investissement, et MyFin indique quand son solde ne correspond plus à leur valeur. Un clic ajoute la différence comme transaction. Ces transactions vont dans la nouvelle catégorie Variations de marché : les hausses et baisses du marché ne comptent plus comme revenus ou dépenses dans les budgets, les statistiques et la vue par année. Modifiez un compte d’investissement pour l’activer.",
+      "cta": "Aller aux comptes"
     }
   }
 }
