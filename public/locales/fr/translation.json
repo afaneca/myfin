@@ -1406,6 +1406,16 @@
       "savings": "Dépôts sur les comptes d’épargne et revenus enregistrés sur ces comptes, comme les intérêts, moins les retraits et les dépenses enregistrées sur ces comptes. Les virements entre comptes d’épargne s’annulent.",
       "investments": "Dépôts sur les comptes d’investissement et revenus enregistrés sur ces comptes, comme les dividendes, moins les retraits et les dépenses enregistrées sur ces comptes, comme les frais. Les catégories exclues des budgets sont incluses. Les virements entre comptes d’investissement et les variations de marché sont exclus.",
       "remaining": "Revenus moins dépenses et sommes ajoutées à l’épargne et aux investissements. Un montant négatif indique des liquidités utilisées."
+    },
+    "tooltips": {
+      "spending": "Toutes les dépenses, sur tous les comptes. Les virements entre comptes ne sont pas comptés.",
+      "savings": "Sommes virées sur les comptes d’épargne et intérêts gagnés, moins ce que vous avez retiré.",
+      "investments": "Sommes virées sur les comptes d’investissement et dividendes gagnés, moins les retraits et les frais. Les gains de marché ne sont pas comptés.",
+      "allocated": "Vers l’épargne plus vers les placements.",
+      "remaining": "Revenus restants après les dépenses et les sommes ajoutées à l’épargne et aux placements. Ils restent sur vos autres comptes.",
+      "rate": "Part des revenus non dépensée, qu’elle ait été placée ou laissée en liquidités.",
+      "transferRate": "Part des revenus ajoutée à l’épargne et aux placements. Il est inférieur au taux d’épargne quand l’argent non dépensé reste en liquidités.",
+      "saved": "Revenus moins dépenses."
     }
   },
   "stats": {

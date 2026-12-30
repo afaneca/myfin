@@ -33,6 +33,7 @@ import type {
   AllocationKind,
   YearAllocation,
 } from '../../../services/stats/statServices';
+import InfoTooltip from './InfoTooltip';
 import AllocationTransactions, {
   type Selection,
 } from './AllocationTransactions';
@@ -153,7 +154,8 @@ export default function YearAllocationSummary({
           />
         )}
         <Typography variant="body2" sx={{ ml: { sm: 'auto' } }}>
-          {t('allocation.rate')}{' '}
+          {t('allocation.rate')}
+          <InfoTooltip title={t('allocation.tooltips.rate')} />{' '}
           <Box
             component="strong"
             color={data.saved < 0 ? colors.spending : colors.savings}
@@ -198,6 +200,10 @@ export default function YearAllocationSummary({
               />
               <Typography variant="body2" fontWeight={500}>
                 {label(kind)}
+                <InfoTooltip
+                  title={t('allocation.tooltips.' + kind)}
+                  focusable={false}
+                />
               </Typography>
               <ChevronRight
                 sx={{ ml: 'auto', fontSize: 18, color: 'text.secondary' }}

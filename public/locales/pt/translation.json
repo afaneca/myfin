@@ -1447,6 +1447,16 @@
       "savings": "Transferências para contas poupança e rendimentos registados nelas, como juros, menos levantamentos e despesas registadas nelas. As transferências entre contas poupança anulam-se.",
       "investments": "Transferências para contas de investimento e rendimentos registados nelas, como dividendos, menos levantamentos e despesas registadas nelas, como comissões. Inclui categorias excluídas dos orçamentos. Exclui transferências entre contas de investimento e variações de mercado.",
       "remaining": "Rendimentos menos despesas e o que foi adicionado à poupança e ao investimento. Um valor negativo indica que foi utilizado dinheiro de períodos anteriores."
+    },
+    "tooltips": {
+      "spending": "Todas as despesas, em qualquer conta. As transferências entre contas não contam.",
+      "savings": "Dinheiro transferido para contas poupança e juros recebidos nelas, menos o que levantou.",
+      "investments": "Dinheiro transferido para contas de investimento e dividendos recebidos nelas, menos levantamentos e comissões. Os ganhos de mercado não contam.",
+      "allocated": "Para poupança mais para investimento.",
+      "remaining": "Rendimentos que sobraram depois das despesas e do que foi adicionado à poupança e ao investimento. Fica nas suas outras contas.",
+      "rate": "Parte dos rendimentos que não gastou, quer a tenha transferido para poupança e investimento quer a tenha deixado em dinheiro.",
+      "transferRate": "Parte dos rendimentos adicionada à poupança e ao investimento. É mais baixa do que a taxa de poupança quando o dinheiro não gasto fica nas outras contas.",
+      "saved": "Rendimentos menos despesas."
     }
   },
   "stats": {

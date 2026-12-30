@@ -1446,6 +1446,16 @@
       "savings": "Transfers into savings accounts and income recorded on them, such as interest, less withdrawals and expenses recorded on them. Transfers between savings accounts cancel out.",
       "investments": "Transfers into investment accounts and income recorded on them, such as dividends, less withdrawals and expenses recorded on them, such as fees. Categories excluded from budgets are included. Transfers between investment accounts and market returns are excluded.",
       "remaining": "Income less spending and the money added to savings and investments. A negative amount represents cash used."
+    },
+    "tooltips": {
+      "spending": "All expenses on any account. Transfers between accounts aren’t counted.",
+      "savings": "Money moved into savings accounts and interest earned there, less what you took out.",
+      "investments": "Money moved into investment accounts and dividends earned there, less withdrawals and fees. Market gains aren’t counted.",
+      "allocated": "To savings plus to investments.",
+      "remaining": "Income left after spending and what you added to savings and investments. It stays in your other accounts.",
+      "rate": "Share of income you didn’t spend, whether you moved it to savings and investments or left it as cash.",
+      "transferRate": "Share of income you added to savings and investments. It’s lower than the savings rate when unspent money stays as cash.",
+      "saved": "Income less spending."
     }
   },
   "stats": {

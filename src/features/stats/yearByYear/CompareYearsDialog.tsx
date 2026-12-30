@@ -27,6 +27,7 @@ import { useUserData } from '../../../providers/UserProvider';
 import { useYearAllocationSummary } from '../../../services/stats/statHooks';
 import type { YearTotals } from '../../../services/stats/statServices';
 import { useFormatNumberAsCurrency } from '../../../utils/textHooks';
+import InfoTooltip from './InfoTooltip';
 import { useAllocationColors } from './YearAllocationSummary';
 
 const desktopColumns = [
@@ -46,6 +47,16 @@ const phoneColumns = {
 } as const;
 type View = keyof typeof phoneColumns;
 type Column = (typeof desktopColumns)[number] | 'saved';
+// Columns whose meaning isn't obvious get a tooltip on their header.
+const explainedColumns: readonly Column[] = [
+  'savings',
+  'investments',
+  'allocated',
+  'remaining',
+  'rate',
+  'transferRate',
+  'saved',
+];
 const emptyYear = {
   income: 0,
   spending: 0,
@@ -183,15 +194,23 @@ export default function CompareYearsDialog({
               <TableHead>
                 <TableRow>
                   <TableCell>{t('stats.year')}</TableCell>
-                  {columns.map((col) => (
-                    <TableCell key={col} align="right">
-                      {t(
-                        (isPhone
-                          ? 'compareYears.short.'
-                          : 'compareYears.columns.') + col,
-                      )}
-                    </TableCell>
-                  ))}
+                  {columns.map((col) => {
+                    const header = t(
+                      (isPhone
+                        ? 'compareYears.short.'
+                        : 'compareYears.columns.') + col,
+                    );
+                    return (
+                      <TableCell key={col} align="right">
+                        {header}
+                        {explainedColumns.includes(col) && (
+                          <InfoTooltip
+                            title={t('allocation.tooltips.' + col)}
+                          />
+                        )}
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               </TableHead>
               <TableBody>
